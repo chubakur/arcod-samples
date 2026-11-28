@@ -20,6 +20,15 @@ export async function dunning(input, io) {
   const sub = await io.fetch('Subscription', inv.subscriptionId);
   if (sub) {
     await io.update('Subscription', sub.id, { status: 'past_due', attempts: attempt });
+    // The last attempt failed, so the customer is told once. A retried job
+    // mails again — at-most-once per call — and past_due is already the state,
+    // so the body keeps the attempt that first reached the limit in the text.
+    await io.mailSend({
+      from: 'billing@arcod.test',
+      to: sub.email,
+      subject: 'Subscription ' + sub.planCode + ' is past due',
+      text: 'We could not charge your card after ' + attempt + ' attempts. Update the card to keep ' + sub.planCode + '.',
+    });
   }
   return { result: true };
 }

@@ -54,22 +54,6 @@ type LotView = { lot: Lot, bids: list<Bid> }
 type Stats = { closedLots: int, bidVolume: int, notifications: int }
 type Ack = { ok: boolean, closed: int }
 
-type Mail = {
-  from: string,
-  to: string,
-  subject: string,
-  text: string
-}
-type MailReply = { id: string }
-
-external service Mailer : http {
-  contract {
-    op send(payload: Mail) -> MailReply {
-      route: "POST /api/v1/send"
-    }
-  }
-}
-
 error Invalid
 error NotFound
 error Conflict
@@ -78,6 +62,9 @@ service Auction : http {
   uses store: sql(ttl: 31536000s)
   uses events: queue
   uses uuid: ids
+  // One letter per call: the transport is the environment's (mailpit in dev,
+  // any SMTP relay in production), so the model names no vendor.
+  uses mail: mail
 
   contract {
     public op createLot(title: string, seller: string, sellerEmail: email, startCents: int, reserveCents: int, durationSec: int) -> Lot {
@@ -148,13 +135,13 @@ service Auction : http {
     job notify(lotId: string) {
       on: events.notify
       retry: 2
-      effects: store.fetch, store.find, store.insert, Mailer.send, uuid.new
+      effects: store.fetch, store.find, store.insert, mail.send, uuid.new
       errors: none
     }
   }
 
   effects {
-    allow store.insert, store.fetch, store.find, store.update, store.count, store.aggregate, events.publish, uuid.new, Mailer.send
+    allow store.insert, store.fetch, store.find, store.update, store.count, store.aggregate, events.publish, uuid.new, mail.send
   }
 }
 
@@ -162,6 +149,6 @@ environment dev {
   bind store -> mysql(host: "db", port: 3306)
   bind events -> redis(host: "queue", port: 6379)
   bind uuid -> local
-  bind Mailer -> endpoint(url: "http://mailer:9096")
+  bind mail -> mailpit
   deploy docker
 }

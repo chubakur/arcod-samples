@@ -12,7 +12,10 @@ export async function notify(input, io) {
 
   async function send(kind, to, subject, text) {
     if (done.has(kind)) return;
-    await io.remote('Mailer', 'send', { from: 'auction@arcod.test', to, subject, text });
+    // Invalid for an address the client cannot use, Unavailable when the relay
+    // refuses: both reach the job as a thrown error, so the queue keeps its
+    // retry budget and the row below is not written.
+    await io.mailSend({ from: 'auction@arcod.test', to, subject, text });
     await io.insert('Notification', { id: await io.new(), lotId, kind, to, subject, at: now });
     done.add(kind);
   }

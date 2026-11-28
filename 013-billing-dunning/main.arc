@@ -76,10 +76,13 @@ service Billing : http {
   uses locks: kv(ttl: 3600s)
   uses events: queue
   uses files: blob
+  // The customer hears about a parked subscription through the mail
+  // capability: mailpit in dev, an SMTP relay in production.
+  uses mail: mail
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, locks.seen, locks.set, events.publish, files.put, files.get, uuid.new, Gateway.charge
+    allow store.insert, store.fetch, store.update, store.find, store.count, locks.seen, locks.set, events.publish, files.put, files.get, uuid.new, Gateway.charge, mail.send
     deny net, fs, exec
   }
 
@@ -182,7 +185,7 @@ service Billing : http {
     job dunning(invoiceId: InvoiceId, attempt: int) {
       on: events.dunning
       retry: 1
-      effects: store.fetch, store.update, events.publish
+      effects: store.fetch, store.update, events.publish, mail.send
       errors: none
     }
   }
@@ -216,5 +219,6 @@ environment dev {
   bind files -> s3(host: "s3", port: 9000)
   bind uuid -> local
   bind Gateway -> endpoint(url: "http://localhost:9099")
+  bind mail -> mailpit
   deploy docker
 }

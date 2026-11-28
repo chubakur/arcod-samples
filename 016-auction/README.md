@@ -13,7 +13,7 @@
                             │  │
               store (sql)   │  │  events (queue)
                             ▼  ▼
-                        MySQL   Redis ──► job notify ──► Mailer (HTTP) ──► SMTP/ESP
+                        MySQL   Redis ──► job notify ──► io.mailSend ──► mailpit (SMTP)
                             ▲                                  ▲
        POST /v1/admin/close │                                  │
    (workflow cron в prod)   └── Lot / Bid / Notification ──────┘
@@ -25,9 +25,10 @@
   эпохой в секундах.
 - **Redis (queue)** — outbox-сообщение `notify` на каждый закрытый лот;
   at-least-once, ретраи 2, dead letter.
-- **Mailer** — внешний почтовый шлюз (`external service Mailer : http`).
-  В примере это мок `mock/mailer.mjs`, повторяющий API вендора
-  (`POST /api/v1/send`), в жизни — ESP/SMTP-прокси.
+- **mail** — возможность `mail` с эффектом `send`: тело зовёт
+  `io.mailSend({ from, to, subject, text })`, а транспорт даёт окружение
+  (`mailpit` в dev, SMTP-релей в проде). Кривой адрес — `Invalid`, отказ
+  релея — `Unavailable`, и job ретраит.
 - **job notify** — фоновый консьюмер: идемпотентен по строке `Notification`,
   поэтому повторная доставка не дублирует письмо.
 
@@ -38,10 +39,15 @@
 | Лоты, ставки, квитанции | `sql` | mysql 8.4 | `bind store -> mysql` |
 | Очередь закрытий | `queue` | redis 7 | `bind events -> redis` |
 | Идентификаторы | `ids` | local | `bind uuid -> local` |
-| Почтовый шлюз | внешний сервис | endpoint | `bind Mailer -> endpoint` |
+| Письма | `mail` | mailpit (dev) / smtp (prod) | `bind mail -> mailpit` |
 
-Внешние системы в docker-compose: **MySQL** и **Redis**; третья — почтовый
-шлюз, поднятый рядом (мок на той же compose-сети под именем `mailer`).
+Внешние системы в docker-compose: **MySQL**, **Redis** и **mailpit** (SMTP
+1025, ящик на 8025).
+
+**Не доделано (следующая смена, B96.3):** `smoke.sh` ещё поднимает мок
+`mock/mailer.mjs` и читает форму ответа мока — перевести на mailpit из compose
+(`/api/v1/messages`, письма смотреть по `To[].Address`). Спек и тело уже на
+`io.mailSend`, `arcod check` — без ошибок.
 
 ## API
 

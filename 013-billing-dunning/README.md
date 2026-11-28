@@ -44,7 +44,8 @@
 Состояния:
 
 - счёт: `pending → retrying → paid` либо `pending → retrying → failed`;
-- подписка: `active → past_due` (после трёх отказов), `past_due → active`
+- подписка: `active → past_due` (после трёх отказов; клиенту уходит письмо
+  через `io.mailSend` — тема называет план, текст число попыток), `past_due → active`
   после успешной ручной оплаты (`POST /v1/invoices/:id/pay`).
 
 ## Компонент → provider
@@ -55,6 +56,7 @@
 | `locks` — идемпотентность списаний | `kv` | `mysql:8.4` | таблица `arcod_kv` в `db` |
 | `events` — задания `charge`/`dunning` | `queue` | `redis:7-alpine` | контейнер `queue` |
 | `files` — чеки | `blob` | `minio` (S3) | контейнер `s3` |
+| `mail` — письмо о `past_due` | `mail` | `mailpit` (dev) / `smtp` (prod) | контейнер `mailpit` |
 | `uuid` | `ids` | `local` | процесс сервиса |
 | `Gateway` — платёжный шлюз | `endpoint` | HTTP-мок | `mock/gateway.mjs`, порт 9099 |
 
