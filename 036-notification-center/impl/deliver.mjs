@@ -24,15 +24,15 @@ export async function deliver(input, io) {
 
   try {
     if (!template) throw new Error('template ' + campaign.templateCode + ' is gone');
-    const reply = await io.remote('Mailer', 'send', {
+    // io.mailSend throws Invalid for an address it cannot use and Unavailable
+    // when the relay refuses, so the catch below keeps the retry budget honest
+    // without reading a status the transport no longer returns.
+    await io.mailSend({
       from: 'campaigns@arcod.test',
       to: delivery.email,
       subject: render(template.subject, delivery, campaign),
       text: render(template.body, delivery, campaign),
     });
-    if (!reply || Number(reply.status) >= 400) {
-      throw new Error('mailer answered ' + (reply ? reply.status : 'nothing'));
-    }
 
     const now = Math.floor(Date.now() / 1000);
     if (delivery.status !== 'sent') {

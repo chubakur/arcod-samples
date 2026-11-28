@@ -28,13 +28,13 @@ HTTP-ответ не ждёт ни одного письма.
   | campaigns |   | <id>.csv  |         |                                         |
   | audience  |   +-----------+         v                                         v
   | deliveries|                  job fanout(campaignId)                 job deliver(deliveryId)
-  | day stats |                  rows -> one per address                render -> Mailer.send
+  | day stats |                  rows -> one per address                render -> mail.send
   +-----------+                  publish deliver                       sent/failed -> stats
                                                                               |
                                                                               v
                                                                   +----------------------+
-                                                                  |  mail gateway (mock) |
-                                                                  |  POST /api/v1/send   |
+                                                                  |  mailpit (SMTP 1025)  |
+                                                                  |  mailbox: API 8025    |
                                                                   +----------------------+
 ```
 
@@ -45,7 +45,7 @@ HTTP-ответ не ждёт ни одного письма.
 2. Консьюмер `fanout` превращает получателей в строки `Delivery` (по одной на
    адрес, повторный запуск ничего не дублирует) и публикует `deliver` на каждую.
 3. Консьюмер `deliver` рендерит `{{name}}`/`{{email}}`/`{{campaign}}`, вызывает
-   `Mailer.send`, фиксирует статус и обновляет дневную статистику.
+   `io.mailSend`, фиксирует статус и обновляет дневную статистику.
 4. Ошибка отправки возвращает сообщение в очередь (retry 2), после третьей
    попытки оно уходит в dead letter и читается через `GET /v1/dead`.
 5. Когда не осталось `queued`/`retrying`, кампания становится `done`.
@@ -59,12 +59,21 @@ HTTP-ответ не ждёт ни одного письма.
 | Шаблоны, кампании, получатели, доставки, дневные счётчики | `sql` | mysql | `bind store -> mysql(host: "db", port: 3306)` |
 | Очередь `fanout`/`deliver`, dead letter | `queue` | redis | `bind events -> redis(host: "queue", port: 6379)` |
 | CSV-отчёты кампании | `blob` | s3 | `bind files -> s3(host: "s3", port: 9000)` |
-| Почтовый шлюз вендора | `endpoint` | endpoint (external) | `bind Mailer -> endpoint(url: "http://mailer:9096")` |
+| Письма | `mail` | mailpit (dev) / smtp (prod) | `bind mail -> mailpit` |
 | Идентификаторы | `ids` | local | `bind uuid -> local` |
 
-Провайдеров, которые поднимают контейнер: три (mysql, redis, s3); почтовый
-шлюз — внешний сервис, в smoke он подменён моком `mock/mailer.mjs` в той же
-compose-сети под именем `mailer`.
+Провайдеров, которые поднимают контейнер: четыре (mysql, redis, s3, mailpit).
+Письмо уходит через `io.mailSend({ from, to, subject, text })`: тема и тело
+рендерятся из шаблона, кириллица не ломается (тема едет словом RFC 2047, тело —
+base64), а отказ транспорта — `Unavailable`, из-за которого job ретраит и после
+третьей попытки уходит в dead letter. Почтовый ящик dev-режима виден на
+`http://localhost:8025` (Mailpit API — `/api/v1/messages`).
+
+**Не доделано (следующая смена, B96.3):** `smoke.sh` ещё поднимает старый мок
+`mock/mailer.mjs` и ждёт форму ответа мока — его надо перевести на mailpit из
+compose (читать письма через `/api/v1/messages`) и заменить «домен, который
+релей отвергает» на адрес, который отвергает клиент (`Invalid`). Сам спек и
+тело уже на `io.mailSend` и проходят `arcod check` без ошибок.
 
 ## API
 

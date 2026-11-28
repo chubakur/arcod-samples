@@ -121,25 +121,6 @@ type Ack = { ok: boolean, enqueued: int }
 
 type Csv = bytes(min: 1, max: 512kb)
 
-type Mail = {
-  from: string,
-  to: string,
-  subject: string,
-  text: string
-}
-
-type MailReply = { id: string }
-
-// The vendor's send API. The provider is an endpoint, so the address lives in
-// the environment, not in the model.
-external service Mailer : http {
-  contract {
-    op send(payload: Mail) -> MailReply {
-      route: "POST /api/v1/send"
-    }
-  }
-}
-
 error Invalid
 error NotFound
 error Conflict
@@ -149,9 +130,12 @@ service Notifications : http {
   uses events: queue
   uses files: blob
   uses uuid: ids
+  // The transport is the environment's business: mailpit in dev, any SMTP
+  // relay in production, and the body never names a vendor.
+  uses mail: mail
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, events.publish, events.dead, files.put, files.get, uuid.new, Mailer.send
+    allow store.insert, store.fetch, store.update, store.find, store.count, events.publish, events.dead, files.put, files.get, uuid.new, mail.send
   }
 
   contract {
@@ -254,7 +238,7 @@ service Notifications : http {
     job deliver(deliveryId: string) {
       on: events.deliver
       retry: 2
-      effects: store.fetch, store.find, store.update, store.count, Mailer.send
+      effects: store.fetch, store.find, store.update, store.count, mail.send
       errors: none
     }
   }
@@ -265,6 +249,6 @@ environment dev {
   bind events -> redis(host: "queue", port: 6379)
   bind files -> s3(host: "s3", port: 9000)
   bind uuid -> local
-  bind Mailer -> endpoint(url: "http://mailer:9096")
+  bind mail -> mailpit
   deploy docker
 }
