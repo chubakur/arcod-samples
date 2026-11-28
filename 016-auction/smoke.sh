@@ -1,21 +1,33 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + redis queue + a mail gateway on the compose network.
+# End-to-end: mysql + redis queue + mailpit on the compose network.
 # Seed -> lot -> bids (floor, self-outbid, anti-sniping) -> closing tick ->
 # consumer mails the seller and the winner -> stats -> idempotent second tick.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 PORT="${PORT:-8093}"
-MAIL_PORT="${MAIL_PORT:-9096}"
 BASE="http://localhost:${PORT}"
-MAIL="http://localhost:${MAIL_PORT}"
 ARCOD="${ARCOD:-arcod}"
 ARCOD_JS="${ARCOD_JS:-}"
 RUN_PID=""
-MAILER_NAME="arcod-016-mailer"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 say() { echo "- $*"; }
+
+# Mailpit is a compose service and its HTTP API is not published to the host,
+# so reads run inside the container. The image ships wget for its healthcheck.
+mailpit() {
+  docker compose -f .arcod/build/docker-compose.yml exec -T mailpit \
+    wget -qO- "http://127.0.0.1:8025$1"
+}
+mail_total() { mailpit /api/v1/messages | jq -r .total; }
+mail_details() {
+  local id
+  for id in $(mailpit /api/v1/messages | jq -r '.messages[].ID'); do
+    mailpit "/api/v1/message/$id"
+    echo
+  done
+}
 
 arcod_run() {
   if [ -n "$ARCOD_JS" ]; then node "$ARCOD_JS" "$@"; else "$ARCOD" "$@"; fi
@@ -26,12 +38,10 @@ cleanup() {
     kill "$RUN_PID" >/dev/null 2>&1 || true
     wait "$RUN_PID" 2>/dev/null || true
   fi
-  docker rm -f "$MAILER_NAME" >/dev/null 2>&1 || true
   docker compose -f .arcod/build/docker-compose.yml down -v >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
-docker rm -f "$MAILER_NAME" >/dev/null 2>&1 || true
 docker compose -f .arcod/build/docker-compose.yml down -v >/dev/null 2>&1 || true
 
 arcod_run check >/dev/null
@@ -46,20 +56,10 @@ done
 curl -fsS "$BASE/healthz" >/dev/null || fail "service did not become healthy (see /tmp/arcod-sample-016.log)"
 say "health: ok (service + mysql + redis queue)"
 
-# The mail gateway joins the same compose network under the name the spec
-# binds. Its image is the service image, only the entrypoint changes.
-IMAGE=$(grep -m1 'image: arcod/auction-service' .arcod/build/docker-compose.yml | awk '{print $2}')
-SERVICE_ID=$(docker compose -f .arcod/build/docker-compose.yml ps -q service)
-NETWORK=$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$SERVICE_ID")
-[ -n "$IMAGE" ] && [ -n "$NETWORK" ] || fail "cannot find the service image/network"
-docker run -d --name "$MAILER_NAME" -p "${MAIL_PORT}:9096" --network "$NETWORK" --network-alias mailer \
-  -v "$PWD/mock:/app" -w /app --entrypoint node "$IMAGE" mailer.mjs >/dev/null
-for _ in $(seq 1 60); do
-  if curl -fsS "$MAIL/healthz" >/dev/null 2>&1; then break; fi
-  sleep 0.5
-done
-curl -fsS "$MAIL/healthz" >/dev/null || fail "mail gateway is not up"
-say "mail gateway: ok (mock of the vendor's send API)"
+# A healthy service already implies a healthy mailpit: compose starts the
+# service only after the mailbox healthcheck passes.
+mailpit /livez >/dev/null || fail "mailpit is not up"
+say "mail: mailpit is up (SMTP 1025, inbox API 8025)"
 
 # 1. Demo lots: one with a reserve above the start, one cheap.
 curl -fsS -X POST "$BASE/v1/dev/seed" | jq -e '.ok == true' >/dev/null || fail "seed"
@@ -127,14 +127,15 @@ curl -fsS -X POST "$BASE/v1/lots/$SOLD_ID/bids" -H 'content-type: application/js
 curl -fsS -X POST "$BASE/v1/dev/lots/$SOLD_ID/expire" >/dev/null
 curl -fsS -X POST "$BASE/v1/admin/close" >/dev/null
 for _ in $(seq 1 80); do
-  MAILS=$(curl -fsS "$MAIL/api/v1/messages" | jq -r .total)
+  MAILS=$(mail_total)
   [ "$MAILS" -ge 3 ] && break
   sleep 0.5
 done
 SOLD_STATE=$(curl -fsS "$BASE/v1/lots/$SOLD_ID" | jq -r .lot.state)
 [ "$SOLD_STATE" = "sold" ] || fail "lot above the reserve is $SOLD_STATE"
 [ "$MAILS" = "3" ] || fail "expected 3 mails (unsold seller, sold seller, winner), got $MAILS"
-curl -fsS "$MAIL/api/v1/messages" | jq -e '[.messages[].to] | sort == ["sam@arcod.test","solo@arcod.test","winner@arcod.test"]' >/dev/null \
+DETAILS=$(mail_details)
+echo "$DETAILS" | jq -s -e '[.[] | .To[0].Address] | sort == ["sam@arcod.test","solo@arcod.test","winner@arcod.test"]' >/dev/null \
   || fail "mail recipients are wrong"
 say "close: sold, consumer mailed seller + winner (3 messages total)"
 
@@ -149,7 +150,7 @@ say "stats: closedLots=2, bidVolume=5300, notifications=3"
 CLOSED=$(curl -fsS -X POST "$BASE/v1/admin/close" | jq -r .closed)
 [ "$CLOSED" = "0" ] || fail "second tick closed $CLOSED lots"
 sleep 1
-[ "$(curl -fsS "$MAIL/api/v1/messages" | jq -r .total)" = "3" ] || fail "second tick sent mail"
+[ "$(mail_total)" = "3" ] || fail "second tick sent mail"
 [ "$(curl -fsS "$BASE/v1/stats" | jq -r .notifications)" = "3" ] || fail "second tick added notifications"
 say "idempotency: second tick closed 0, sent 0"
 
