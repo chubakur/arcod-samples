@@ -27,6 +27,7 @@ OLAP), а не «сервис + kv». Мелкие идеи откладываю
 | 007 | [vector-store](007-vector-store/) | Векторное хранилище: IVF-индекс, фильтры по метаданным, гибридный текст | `kv`, `ids`, составной `unique`, k-means и ANN в песочнице `impl` |
 | 009 | [report-pipeline](009-report-pipeline/) | Отчёт: S3 → очередь → консьюмер → MySQL, retry | `blob`, `queue`, `sql`, `ids`, outbox, consumer |
 | 056 | [usage-billing](056-usage-billing/) | Usage metering: события в ClickHouse, тарифы Go, налог и счёт Python, оплата | `sql`, `queue`, `olap`, `blob`, `mail`, `ids`, 3 языка, 3 консьюмера |
+| 057 | [marketplace-escrow](057-marketplace-escrow/) | Эскроу-маркетплейс: холд оплаты, сплит комиссии в Go, возвраты, выписка Python | `sql`, `queue`, `kv`, `blob`, `mail`, `identity`, 3 языка, Go-консьюмер, `roles: admin` |
 
 Очередь идей — [IDEAS.md](IDEAS.md). Журнал фидбека и перепроверка закрытых issue — [ISSUES.md](ISSUES.md).
 
