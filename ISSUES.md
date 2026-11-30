@@ -71,6 +71,11 @@
 | [#59](https://github.com/chubakur/arcod/issues/59) | job: консьюмер с параметром, вернувший `undefined`, ретраится и уходит в dead-letter | 045, bare job | fixed (проверено 30.11, d0af3fc: bare-job acked, dead 0) | 30.11.2026 |
 | [#60](https://github.com/chubakur/arcod/issues/60) | impl: нет исходящего HTTP — почту и внешний API из op/job не вызвать | 045/047, письма и PagerDuty | fixed (проверено 30.11, d0af3fc: mail + endpoint `io.remote`) | 30.11.2026 |
 | [#69](https://github.com/chubakur/arcod/issues/69) | check: A106 срабатывает на корректно вложенное `impl/<service>/<op>` в мультиязычном модуле | 054, `attempt-multilingual` | open | 30.11.2026 |
+| [#70](https://github.com/chubakur/arcod/issues/70) | check: A097 считает поле записи `status: "<домен>"` исходом HTTP-операции | 055, `impl/Api/createSample.mjs` | open | 30.11.2026 |
+| [#71](https://github.com/chubakur/arcod/issues/71) | python: сервис не может владеть job-консьюмером — очередь только публикуется | 055, `Billing` | open | 30.11.2026 |
+| [#72](https://github.com/chubakur/arcod/issues/72) | olap: `datetime` в `where` уходит как ISO с T/Z, ClickHouse отвергает параметр `DateTime64` | 056, `usageSummary`/`settlePeriod` | open | 30.11.2026 |
+| [#73](https://github.com/chubakur/arcod/issues/73) | olap: `run` не применяет `clickhouse/schema.sql`, compose не публикует 8123 для `migrate` | 056, `smoke.sh` | open | 30.11.2026 |
+| [#74](https://github.com/chubakur/arcod/issues/74) | impl: top-level имя тела совпадает с внутренним именем рантайма — сервис падает на старте | 056, `const METRICS` | open | 30.11.2026 |
 
 ## Перепроверка 19.11.2026 (перед 006)
 
@@ -840,3 +845,41 @@ issue — #69. Он воспроизведён ещё раз на новой м�
 python-счёт с покрытием, письмо, повторный `quote` с тем же id, 400).
 Статус `partial`: работает и проверено end-to-end, но `arcod check` не
 пропускает смешанный модуль из-за #69.
+
+## Перепроверка 30.11.2026 (перед 056) и новые пробелы
+
+Закрытых после проверки перед 055 нет: в трекере остаются открытыми #69, #70,
+#71; все закрытые закрыты 27.11 или раньше и уже перепроверены на чистом
+состоянии (последняя — перед 054, `d0af3fc`). Повторный worktree не
+поднимался: переоткрывать нечего. Компилятор обновлён до `4dba92f`.
+
+#69 перепроверен на новом мультиязычном модуле 056: A106 больше не
+печатается, `check` даёт 0 ошибок; остался ложный W050 на Go-телах
+(`rate`, `ping`), хотя `build` и `run` их видят. Комментарий в #69.
+
+Новые пробелы:
+
+- **#72** — `datetime` в typed OLAP `where` уходит как ISO с `T`/`Z`, а
+  ClickHouse 24.8 парсит параметр `DateTime64(3)` только как
+  `YYYY-MM-DD HH:MM:SS.mmm`; запрос падает `Code: 457 BAD_QUERY_PARAMETER`.
+  Обход — конвертировать перед `olapSelect`.
+- **#73** — `build` пишет `.arcod/build/clickhouse/schema.sql`, но `run`
+  его не применяет, а compose не публикует 8123 для `arcod migrate
+  --olap-url`. Свежий volume: сервис healthy, таблицы нет, OLAP-запрос 503.
+  056 (как и 053) применяет schema вручную в `smoke.sh`.
+- **#74** — top-level имя тела может совпасть с внутренним именем рантайма:
+  `const METRICS` в `recordUsage.mjs` прошёл `check` и `build`, но сервис
+  упал на старте `Identifier 'METRICS' has already been declared`.
+  `A093` ловит только коллизии между телами, не с рантаймом.
+
+Знакомые ограничения, снова всплывшие: #70 (поле `status: '...'` в литерале —
+исход; статусы присваиваются после литерала), #39 (общий модуль: helper
+`chTime` пришлось развести на `chTimeSummary`/`chTimeSettle`), #56 (fixed,
+использован: повтор POST → 200).
+
+Итог: 056-usage-billing — Node edge + Go rater + Python documents, 3
+консьюмера, 6 внешних систем (postgres, redis, clickhouse, minio, mailpit,
+платёжный mock). `smoke.sh` → PASS: идемпотентный приём, OLAP-агрегат,
+идемпотентное закрытие месяца, цена Go 100+150+200, налог Python 90, счёт
+540, байты из S3, письмо, 503 → retry → paid, 409/400/404. Статус `done`:
+`check` — 0 ошибок (W050 на Go — известный шум #69).
