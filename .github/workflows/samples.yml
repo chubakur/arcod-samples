@@ -78,8 +78,12 @@ jobs:
           node-version: '24'
       - name: install the language
         working-directory: arcod
-        run: npm ci --no-audit --no-fund
-      - name: put arcod on PATH without a global install
+        # The commit is printed because a red smoke is only diagnosable against
+        # the language it actually built: run 46374571863 reported a bug that
+        # was fixed in the very commit it should have cloned.
+        run: |
+          npm ci --no-audit --no-fund
+          git log -1 --format='arcod %h %s'
         # npm link writes into the runner's node prefix, which moves between
         # images; a two-line wrapper is stable and easy to read in a log.
         run: |
