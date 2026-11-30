@@ -80,6 +80,25 @@
 | [#76](https://github.com/chubakur/arcod/issues/76) | go: job-консьюмер не читает blob/sql — импорт несёт весь CSV через очередь | 058, `impl/Segmenter/segment.go` | open | 30.11.2026 |
 | [#77](https://github.com/chubakur/arcod/issues/77) | check: A003 срабатывает на слово «Redis» в комментарии внутри `service` | 059, комментарий в блоке `Api` | open | 30.11.2026 |
 | [#78](https://github.com/chubakur/arcod/issues/78) | check: одно имя операции в двух `service` — тело приписывается чужому рантайму (A027/A105) | 059, `Api.stats` + `Progress.stats` | open | 30.11.2026 |
+| [#79](https://github.com/chubakur/arcod/issues/79) | sql: `io.incr` на postgres падает `q is not defined` — счётчик не двигается | 060, компенсация `dropFlight` | open | 30.11.2026 |
+| [#80](https://github.com/chubakur/arcod/issues/80) | saga: у job с `saga:` нет тела и нет наблюдаемого исхода — «провал» пишут шаги вручную | 060, отель 503 / отказ карты | open | 30.11.2026 |
+| [#81](https://github.com/chubakur/arcod/issues/81) | check: `file:` не принимает media type с параметрами (`text/plain; charset=utf-8`) | 060, `voucher` | open | 30.11.2026 |
+
+## Перепроверка 30.11.2026 (перед 060)
+
+Новых закрытых после проверки перед 059 нет: последнее закрытие — #56
+(27.11, 22:07 UTC), оно уже перепроверено на `d0af3fc` и стоит `fixed`.
+Чистый worktree не поднимался — переоткрывать нечего. arcod обновлён до
+`15bc030` (terraform AWS, `store.incr`, olap-datetime, ini-схема ClickHouse).
+
+060-trip-orchestrator — PASS: три рантайма (node + go + python), 6 внешних
+систем (postgres, redis, s3, keycloak, mailpit, мок авиакомпании/отеля/карты),
+сага из 4 шагов с 4 компенсациями и два консьюмера. `check` 0 ошибок.
+Новые пробелы: #79 (`io.incr` на postgres — `q is not defined`; обошли
+`updateWhere { inc }`), #80 (нет хука терминального исхода саги), #81 (`file:`
+отвергает `text/plain; charset=utf-8`). Комментарии: #69 (W050/W011 на Go при
+рабочем консьюмере), #70 (A097 на `where.status` не воспроизводится), #78
+(`Trips.quote` → A105 у `Pricing`; переименовали в `priceTrip`).
 
 ## Перепроверка 30.11.2026 (перед 059)
 
