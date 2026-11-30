@@ -84,6 +84,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           git log -1 --format='arcod %h %s'
+      - name: put arcod on PATH without a global install
         # npm link writes into the runner's node prefix, which moves between
         # images; a two-line wrapper is stable and easy to read in a log.
         run: |
