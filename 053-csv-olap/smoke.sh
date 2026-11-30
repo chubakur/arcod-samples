@@ -20,6 +20,13 @@ arcod_run() {
 }
 
 cleanup() {
+  code=$?
+  # The stack is the only witness to a consumer that died before it could write
+  # a status: tear it down silently and the failure says "stuck in queued" and
+  # nothing else. Print the logs first, only when the run is already failing.
+  if [ "$code" -ne 0 ]; then
+    docker compose -f "$COMPOSE" logs --tail 120 >&2 || true
+  fi
   docker compose -f "$COMPOSE" down -v >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
