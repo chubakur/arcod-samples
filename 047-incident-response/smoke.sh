@@ -2,7 +2,7 @@
 # 047-incident-response: services, on-call shifts, alert ingestion with a
 # five-minute dedup window, ack/resolve state machine, SLA sweep, live
 # websocket feed, markdown postmortem in S3. Four providers: postgres, redis
-# (queue), minio (blob), websocket (stream). Two consumers: notify and
+# (queue), s3 (blob), websocket (stream). Two consumers: notify and
 # postmortemDoc.
 set -euo pipefail
 cd "$(dirname "$0")"

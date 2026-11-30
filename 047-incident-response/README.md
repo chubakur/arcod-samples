@@ -7,7 +7,7 @@
 Живой фид инцидентов идёт по websocket.
 
 Это не «сервис + kv»: состояние в PostgreSQL, очередь в Redis, артефакты в
-MinIO, поток событий — websocket, плюс два фоновых консьюмера и отдельный
+S3, поток событий — websocket, плюс два фоновых консьюмера и отдельный
 SLA-sweep.
 
 ## Компоненты
@@ -24,7 +24,7 @@ SLA-sweep.
         queuePublish    │       │  blobPut/Get
       (notify,          │       ▼
        postmortem)      │   ┌─────────┐
-                        │   │ MinIO   │  postmortems/<id>.md
+                        │   │ S3   │  postmortems/<id>.md
                         ▼   └─────────┘
                  ┌─────────────┐
                  │ Redis lists │──▶ job notify ──────▶ websocket service:<id>
@@ -38,11 +38,11 @@ SLA-sweep.
 |-----------|----------|------|
 | Incidents API + state | `postgres` | services, shifts, incidents, incident_events |
 | Очередь notify / postmortem | `redis` | Redis lists, at-least-once, dead-letter на тему |
-| Постмортемы | `s3` (minio) | markdown-`postmortems/<incidentId>.md` |
+| Постмортемы | `s3` (s3) | markdown-`postmortems/<incidentId>.md` |
 | Live-фид | `websocket` | топик `service:<serviceId>` |
 | Идентификаторы | `local` (ids) | UUID записей и событий |
 
-Внешние системы в docker-compose: **PostgreSQL 16**, **Redis 7**, **MinIO**.
+Внешние системы в docker-compose: **PostgreSQL 16**, **Redis 7**, **S3**.
 Четвёртый провайдер — websocket (транспорт внутри сервиса).
 
 ## Модель

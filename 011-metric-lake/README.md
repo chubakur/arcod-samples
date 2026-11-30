@@ -52,11 +52,11 @@ POST /v1/admin/sweep              ──► удаление Point/Bucket ста
 |-----------|------|------------|----------|
 | `store` | Batch, Point, Bucket, Monitor, Alert, ExportRec, outbox | `sql` | `mysql` 8.4 |
 | `events` | очередь заданий `rollup` (доставка между процессами) | `queue` | `redis` 7 |
-| `archive` | JSONL-экспорты и отчёты retention | `blob` | `s3` (minio) |
+| `archive` | JSONL-экспорты и отчёты retention | `blob` | `s3` (s3) |
 | `uuid` | идентификаторы | `ids` | local |
 | `Alerter` | внешний сервис алертов (в smoke — `mock/alerter.mjs`) | `endpoint` | внешний HTTP |
 
-Внешние системы в `docker-compose`: MySQL, Redis, MinIO и endpoint алертов
+Внешние системы в `docker-compose`: MySQL, Redis, S3 и endpoint алертов
 (последний поднимает smoke, в compose его нет — это чужой сервис).
 
 ## Запуск
@@ -64,7 +64,7 @@ POST /v1/admin/sweep              ──► удаление Point/Bucket ста
 ```bash
 arcod check
 arcod build --impl --port 8096
-arcod run --impl --port 8096        # mysql + redis + minio в compose, сервис в контейнере
+arcod run --impl --port 8096        # mysql + redis + s3 в compose, сервис в контейнере
 ./smoke.sh                          # сборка, старт, HTTP-проверки, PASS
 arcod run --down --impl             # остановка (или docker compose ... down -v)
 ```

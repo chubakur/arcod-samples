@@ -30,10 +30,10 @@ GET /v1/matches/:id ◀── ready-check (4/4) ──▶ live ──▶ result
 | `Arena` | HTTP API, консьюмеры `matchmake` и `archive` | — |
 | `db` | игроки, заявки, матчи, составы, lock-строки | `mysql` |
 | `redis` | очереди `matchmake`/`archive`, fanout websocket между репликами | `queue` (+ stream transport) |
-| `s3` | снимки завершённых матчей | `s3` (MinIO) |
+| `s3` | снимки завершённых матчей | `s3` (S3) |
 | `live` | события матча клиентам | `stream` (websocket) |
 
-Внешних систем в `docker-compose`: три — MySQL, Redis, MinIO; websocket —
+Внешних систем в `docker-compose`: три — MySQL, Redis, S3; websocket —
 внешний транспорт, а не контейнер.
 
 ## Модель

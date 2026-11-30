@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + rabbitmq + minio + websocket.
+# End-to-end: mysql + rabbitmq + s3 + websocket.
 # Doc -> op log -> live fanout -> snapshot in S3 -> queue compaction -> comments
 # with a consumer. Every write is checked twice: the API answer and the read path.
 set -euo pipefail

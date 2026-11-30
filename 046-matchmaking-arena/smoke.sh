@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 046-matchmaking-arena: 2v2 queue, rating-window matchmaking, ready-check,
 # Elo settlement, S3 result archive. Four providers: mysql, redis (queue),
-# minio (blob), websocket (stream). Two queue consumers: matchmake and archive.
+# s3 (blob), websocket (stream). Two queue consumers: matchmake and archive.
 # Checks: validation 400/404, one waiting ticket per player (409), match formed
 # by the consumer with balanced teams, ready-check state machine, live
 # websocket event, zero-sum Elo, result idempotency 409, archive in S3, sweep

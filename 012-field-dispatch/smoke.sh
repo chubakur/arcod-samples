@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + rabbitmq + minio + external routing gateway.
+# End-to-end: mysql + rabbitmq + s3 + external routing gateway.
 # Open ticket -> queue consumer assigns a technician -> complete with photos
 # in S3 -> notification consumer -> queue drained.
 set -euo pipefail
@@ -42,7 +42,7 @@ for _ in $(seq 1 150); do
   sleep 1
 done
 curl -fsS "$BASE/healthz" >/dev/null || fail "service did not become healthy"
-say "health: ok (service + mysql + redis + minio + router mock)"
+say "health: ok (service + mysql + redis + s3 + router mock)"
 
 # 1. Two technicians on shift in Moscow.
 T1=$(curl -fsS -X POST "$BASE/v1/technicians" -H 'content-type: application/json' \

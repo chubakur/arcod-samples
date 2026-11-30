@@ -2,7 +2,7 @@
 # 051-fraud-shield: a payment anti-fraud pipeline. The checkout stores an
 # attempt and returns; a scoring consumer evaluates rules, calls the external
 # risk vendor, writes one decision and opens a review case with evidence in S3.
-# Five external systems: postgres, redis, minio, a risk vendor (host mock),
+# Five external systems: postgres, redis, s3, a risk vendor (host mock),
 # and a websocket feed. Two consumers: score and notify.
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -43,7 +43,7 @@
 | Письмо о доставке | `mail` | mailpit | `bind mail -> mailpit` |
 | Идентификаторы | `ids` | local | `bind uuid -> local` |
 
-Postgres, Redis, MinIO и Mailpit поднимаются в `docker-compose.yml`; сервис
+Postgres, Redis, S3 и Mailpit поднимаются в `docker-compose.yml`; сервис
 ждёт их healthcheck. Redis один на очередь и kv: провайдер дедуплицируется по
 хосту, но у очереди и kv разные переменные (`QUEUE_REDIS_URL` и `KV_HOST`).
 

@@ -11,7 +11,7 @@
              POST /v1/tickets                    ┌──────────────┐
  клиент ───────────────────────────► FieldDispatch ─── insert ──► MySQL (ticket, tech)
              GET  /v1/tickets/:id         │      │
-             POST .../complete            │      ├── blobPut ───► MinIO (ticket/<id>/*)
+             POST .../complete            │      ├── blobPut ───► S3 (ticket/<id>/*)
                                           │      │
                                           │      └── publish ───► Redis queue
                                           │                          │
@@ -33,7 +33,7 @@
 |-----------|-------------|----------------|------------|
 | Заявки, техники | `sql` | MySQL 8.4 | таблицы `ticket`, `tech`, миграции из модели |
 | Очередь задач | `queue` | Redis 7 | `dispatch`, `notify`; at-least-once, retry, dead letter |
-| Фотоотчёты | `blob` | MinIO (S3) | `ticket/<id>/<key>` |
+| Фотоотчёты | `blob` | S3 (moto) | `ticket/<id>/<key>` |
 | Маршрутизация и SMS | `endpoint` (external service) | mock HTTP :9098 | `POST /v1/offers`, `POST /v1/notify` |
 | ID | `ids` | local | uuid заявок и техников |
 
@@ -60,7 +60,7 @@
 ```bash
 arcod check
 arcod build --impl --port 8097
-arcod run --impl --port 8097      # mysql + redis + minio
+arcod run --impl --port 8097      # mysql + redis + s3
 ./smoke.sh                        # сборка, запуск, HTTP-проверки, PASS
 ```
 

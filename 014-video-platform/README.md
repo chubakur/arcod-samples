@@ -8,13 +8,13 @@
 ## Что происходит
 
 ```
-клиент ──POST /v1/videos──► сервис ──PUT──────► MinIO (source)
+клиент ──POST /v1/videos──► сервис ──PUT──────► S3 (source)
                                │
                                └──publish───► Redis queue (transcode)
                                                   │
                                           job transcode
                                      GET source ◄─┤
-                                     PUT 720p/480p ► MinIO
+                                     PUT 720p/480p ► S3
                                      INSERT rendition ► MySQL
                                      UPDATE video=ready
                                                   │
@@ -43,12 +43,12 @@
 |-----------|-------------|-----------------|-------|
 | `store` | `sql` | `mysql:8.4` | видео, renditions, delivery — состояние и переходы |
 | `events` | `queue` | `redis:7` | `transcode` и `ready`, at-least-once, ретраи |
-| `files` | `blob` | `minio` (s3) | источник, пресеты, превью |
+| `files` | `blob` | `s3` (s3) | источник, пресеты, превью |
 | `Hook` | `endpoint` | мок `mock/hook.mjs` | внешний вебхук о готовности |
 | `uuid` | `ids` | `local` | идентификаторы |
 
 Внешние системы в `docker-compose` (генерируется из `bind`): **MySQL, Redis
-(очередь), MinIO** — три контейнера плюс мок вебхука на хосте. `ids` — это
+(очередь), S3** — три контейнера плюс мок вебхука на хосте. `ids` — это
 собственный рантайм компилятора, контейнера нет.
 
 ## API
@@ -76,7 +76,7 @@
 ```bash
 arcod check
 arcod build --impl --port 8093
-arcod run --impl --port 8093        # поднимет mysql, redis, minio
+arcod run --impl --port 8093        # поднимет mysql, redis, s3
 ./smoke.sh                          # сборка + запуск + проверки, в конце PASS
 arcod run --down --impl             # или docker compose -f .arcod/build/docker-compose.yml down -v
 ```
@@ -127,7 +127,7 @@ arcod run --down --impl             # или docker compose -f .arcod/build/dock
 `smoke.sh` на чистом состоянии (`arcod f0119d3`):
 
 ```
-- health: ok (service + mysql + redis queue + minio + webhook mock)
+- health: ok (service + mysql + redis queue + s3 + webhook mock)
 - upload: <id> queued, sourceKey videos/<id>/source
 - consumer: 2 renditions, preview videos/<id>/preview
 - blob: source and rendition round-trip through S3

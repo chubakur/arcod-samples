@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 050-agent-orchestrator: an LLM agent loop with a closed tool list, a token
 # budget, durable steps, traces in S3 and per-run cost accounting.
-# Five external systems: postgres, redis, minio, an OpenAI-compatible model and
+# Five external systems: postgres, redis, s3, an OpenAI-compatible model and
 # a tool sandbox (the last two run on the host, mocks/upstream.mjs).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -185,4 +185,4 @@ MOCK=$(curl -fsS http://localhost:9099/stats)
 [ "$(printf '%s' "$MOCK" | jq -r .llmCalls)" -ge 6 ] || fail "model calls missing"
 [ "$(printf '%s' "$MOCK" | jq -r .toolCalls)" -ge 4 ] || fail "tool calls missing"
 
-printf '\nPASS 050-agent-orchestrator: 5 external systems (postgres, redis, minio, model, tools), 2 consumers, %s\n' "$BASE"
+printf '\nPASS 050-agent-orchestrator: 5 external systems (postgres, redis, s3, model, tools), 2 consumers, %s\n' "$BASE"

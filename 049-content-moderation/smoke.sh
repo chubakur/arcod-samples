@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 049-content-moderation: policy-driven moderation with Keycloak reviewers,
 # Postgres records, Redis consumers (screen, notify, rescreen) and S3 evidence.
-# Four external systems: keycloak, postgres, redis, minio.
+# Four external systems: keycloak, postgres, redis, s3.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -178,4 +178,4 @@ say "audit and dead letters"
 [ "$(getj '/v1/audit?limit=100' "$ALICE" | jq '[.[] | select(.action == "item.rescreened")] | length')" -ge 1 ] || fail "rescreen audit row missing"
 [ "$(getj /v1/dead | jq 'length')" = "0" ] || fail "dead letters must be empty"
 
-printf '\nPASS 049-content-moderation: 4 external systems (keycloak, postgres, redis, minio), 3 consumers, %s\n' "$BASE"
+printf '\nPASS 049-content-moderation: 4 external systems (keycloak, postgres, redis, s3), 3 consumers, %s\n' "$BASE"

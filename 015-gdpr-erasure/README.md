@@ -33,11 +33,11 @@
 |-----------|-----------|----------|-------|
 | Контрольные записи, CRM-таблицы, аудит | `store: sql` | `mysql:8.4` | транзакционные строки и каскад по индексу `subjectHash` |
 | Очередь `events` (`erase`, `erased`) | `events: queue` | `redis:7` | at-least-once доставка двум консьюмерам |
-| Манифест и доказательство | `files: blob` | `minio` (S3) | манифест переживает ретеншн БД; бакет не публичный |
+| Манифест и доказательство | `files: blob` | `s3` (S3) | манифест переживает ретеншн БД; бакет не публичный |
 | Комплаенс-шлюз | `Compliance: endpoint` | внешний HTTP | чужая система, знаем только контракт и адрес |
 | Идентификаторы | `uuid: ids` | `local` | id запросов, клиентов, строк аудита |
 
-Внешних систем четыре: MySQL, Redis, S3 (MinIO) и комплаенс-шлюз (мок в
+Внешних систем четыре: MySQL, Redis, S3 (moto) и комплаенс-шлюз (мок в
 `mock/compliance.mjs`).
 
 ## API
@@ -63,7 +63,7 @@
 cd 015-gdpr-erasure
 arcod check
 arcod build --impl
-arcod run --impl --port 8096          # mysql + redis + minio поднимаются сами
+arcod run --impl --port 8096          # mysql + redis + s3 поднимаются сами
 PORT=9097 FAIL_FIRST=1 node mock/compliance.mjs &   # внешний шлюз
 ./smoke.sh                            # сборка, запуск, HTTP-проверки, PASS
 arcod run --down --impl               # остановка (или docker compose down -v)
@@ -119,7 +119,7 @@ arcod run --down --impl               # остановка (или docker compos
 
 `smoke.sh` (последний прогон — чистое состояние, arcod `f0119d3`):
 
-1. health: сервис + mysql + redis + minio + мок шлюза;
+1. health: сервис + mysql + redis + s3 + мок шлюза;
 2. seed: alice 5 строк, bob 3 строки;
 3. повторный запрос по тому же субъекту → 409, адрес в ответе замаскирован;
 4. каскад: 5 строк по трём таблицам, состояние `certified`;

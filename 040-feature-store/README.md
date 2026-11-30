@@ -17,7 +17,7 @@ capability: `sql`, `kv`, `queue`, `blob`, `ids` плюс `endpoint`.
 | Определения фич, версии, наблюдения, экспорты | `sql` → MySQL |
 | Онлайн-значения `f:<feature>:<entity>` | `kv` → таблица `arcod_kv` в том же MySQL |
 | Очереди `events` и `exports` | `queue` → Redis |
-| Офлайн-объекты и CSV экспортов | `blob` → S3 (minio) |
+| Офлайн-объекты и CSV экспортов | `blob` → S3 (s3) |
 | Атрибуты профиля (segment/country/plan) | `endpoint` → внешний HTTP-сервис |
 | Идентификаторы | `ids` → local |
 

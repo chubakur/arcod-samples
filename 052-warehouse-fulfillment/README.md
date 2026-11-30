@@ -27,7 +27,7 @@ backordered и сам «просыпается» после приёмки.
       │ SQL      │ picklist / label                       │
       ▼          ▼                                        ▼
 ┌───────────┐  ┌────────────────────┐          ┌────────────────────────┐
-│ postgres  │  │ minio (S3)         │          │ allocate (consumer)    │
+│ postgres  │  │ s3 (moto)         │          │ allocate (consumer)    │
 │ Product   │  │ picks/<order>.json │          │ FEFO по партиям        │
 │ Batch     │  │ labels/<order>.txt │          │ reserve / backorder    │
 │ SalesOrder│  └────────────────────┘          └──────────┬─────────────┘
@@ -56,13 +56,13 @@ backordered и сам «просыпается» после приёмки.
 |-----------|----------|------------|
 | Состояние (Product, Batch, SalesOrder, OrderLine, Reservation, PickList, Shipment, Replenishment, Movement) | sql → postgres | строки, unique-ключи, count/aggregate |
 | Очередь (allocate, pick, ship, restock) | queue → redis | доставка из API в консьюмеры, retry и dead letter |
-| Документы сборки и этикетки | blob → s3 (minio) | picks/<orderId>.json, labels/<orderId>.txt |
+| Документы сборки и этикетки | blob → s3 (s3) | picks/<orderId>.json, labels/<orderId>.txt |
 | Перевозчик (3PL) | endpoint → внешний HTTP | POST /v1/shipments через io.remote |
 | Живой фид склада | stream → websocket | топик ops: allocated / backordered / picking / shipped / cancelled / received |
 | Идентификаторы | ids → local | id заказов, партий, резерваций |
 
-Пять внешних систем: postgres, redis, minio, перевозчик, websocket. В
-docker-compose три контейнера (postgres, redis, minio) и мок перевозчика на
+Пять внешних систем: postgres, redis, s3, перевозчик, websocket. В
+docker-compose три контейнера (postgres, redis, s3) и мок перевозчика на
 хосте; endpoint переписывает localhost в host.docker.internal (#42),
 поэтому спека и smoke не знают про Docker.
 

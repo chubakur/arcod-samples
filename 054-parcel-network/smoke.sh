@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: postgres + redis (queue and kv) + minio + mailpit. A parcel is
+# End-to-end: postgres + redis (queue and kv) + s3 + mailpit. A parcel is
 # created once and replayed with 200, its label is a real byte download, a scan
 # moves a counter by updateWhere and the relay job writes the live position into
 # the kv alias; delivered triggers the mail consumer. The stats op uses the

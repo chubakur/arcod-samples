@@ -11,7 +11,7 @@
 - **Postgres** — потоки, события (журнал), проекция заказов, чекпоинты, аудит
   архивов;
 - **Redis** — очередь заданий (project / rebuild / archive) и outbox-relay;
-- **MinIO (S3)** — JSONL-сегменты лога, по одному объекту на упакованную
+- **S3 (moto)** — JSONL-сегменты лога, по одному объекту на упакованную
   версию потока;
 - **три консьюмера** — построение проекции, пересборка проекции, упаковка в S3;
   HTTP-ответ не ждёт ни одного из них.
@@ -33,7 +33,7 @@
   │   Redis     │                                           │ upsert
   │  queue      │──► job project(eventId) ──────────────────┘
   │             │──► job rebuild(streamId) ──► удалить view, свернуть лог
-  │             │──► job pack(streamId) ─────► io.blobPut ──► MinIO (S3)
+  │             │──► job pack(streamId) ─────► io.blobPut ──► S3 (moto)
   └─────────────┘                                   │
                                                     ▼
                                      GET /v1/streams/:id/archive
@@ -46,12 +46,12 @@
 |-----------|----------|-----|
 | Потоки, журнал, проекция, чекпоинты, архивные записи | `sql` (алиас `store`) | Postgres `db:5432` |
 | Очередь project / rebuild / archive | `queue` (алиас `events`) | Redis `queue:6379` |
-| Сегменты лога JSONL | `blob` (алиас `archive`) | MinIO `s3:9000`, ключи `streams/<name>/v<version>.jsonl` |
+| Сегменты лога JSONL | `blob` (алиас `archive`) | S3 `s3:9000`, ключи `streams/<name>/v<version>.jsonl` |
 | Быстрый указатель «до какого seq дочитан поток» | `kv` (алиас `cursor`) | таблица `arcod_kv` в том же Postgres |
 | Идентификаторы событий | `ids` (алиас `uuid`) | локально |
 
 Внешние системы в `docker-compose` (генерируется `arcod build`): `db`
-(Postgres), `queue` (Redis), `s3` (MinIO) — три контейнера плюс сервис.
+(Postgres), `queue` (Redis), `s3` (S3) — три контейнера плюс сервис.
 
 ## API
 

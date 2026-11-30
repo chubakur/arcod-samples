@@ -10,7 +10,7 @@
 |-----------|------|----------|
 | `ReportPipeline` | HTTP API + consumer очереди | — |
 | `db` | отчёты и outbox | `mysql` |
-| `s3` | тело отчёта | `s3` (MinIO) |
+| `s3` | тело отчёта | `s3` (S3) |
 | `queue` | очередь заданий | `redis` |
 
 ```
@@ -43,11 +43,11 @@ docker compose -f .arcod/build/docker-compose.yml up -d
 
 ## Локальный нюанс
 
-В этом окружении Docker не может скачать `minio/minio:latest` (pull access denied),
+В этом окружении Docker не может скачать `motoserver/moto:latest` (pull access denied),
 поэтому для локального прогона образ тегируется из уже имеющегося:
 
 ```bash
-docker tag leto-local-minio:latest minio/minio:latest
+docker tag leto-local-s3:latest motoserver/moto:latest
 ```
 
 На машине с обычным доступом к Docker Hub шаг не нужен.

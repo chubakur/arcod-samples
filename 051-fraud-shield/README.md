@@ -25,7 +25,7 @@
       │ SQL      │ evidence/report JSON            ┌─────────▼──────────┐
       ▼          ▼                                │ score (consumer)   │
 ┌───────────┐  ┌────────────────────┐             │ правила + вендор   │
-│ postgres  │  │ minio (S3)         │             └─────┬───────┬──────┘
+│ postgres  │  │ s3 (moto)         │             └─────┬───────┬──────┘
 │ Merchant  │  │ evidence/<id>.json │                   │       │
 │ Rule      │  │ reports/<day>.json │        io.remote  │       │ publish
 │ Attempt   │  └────────────────────┘                   ▼       ▼
@@ -46,12 +46,12 @@
 |-----------|----------|------------|
 | Состояние (Merchant, Rule, Attempt, Decision, Case) | sql → postgres | строки, unique-ключи, count/aggregate |
 | Очередь (score, notify) | queue → redis | доставка из API в консьюмеры |
-| Доказательства и отчёты | blob → s3 (minio) | evidence/<attemptId>.json, reports/<day>.json |
+| Доказательства и отчёты | blob → s3 (s3) | evidence/<attemptId>.json, reports/<day>.json |
 | Живой фид решений | stream → websocket | топик risk: решение и открытый кейс |
 | Риск-вендор | endpoint → внешний HTTP | POST /v1/score через io.remote |
 | Идентификаторы | ids → local | id попыток, решений, кейсов |
 
-Пять внешних систем: postgres, redis, minio, риск-вендор, websocket. Вендор в
+Пять внешних систем: postgres, redis, s3, риск-вендор, websocket. Вендор в
 примере — mocks/risk.mjs на хосте (порт 9096); в проде это внутренний
 anti-fraud API или облачный скоринг. endpoint переписывает localhost в
 host.docker.internal (#42), поэтому спека и smoke не знают про Docker.

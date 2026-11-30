@@ -14,12 +14,12 @@ pager), два фоновых консьюмера (оценка показан�
 |-----------|----------|
 | Реестр устройств, правила, алерты, отчёты, история показаний | `sql` → `mysql` 8 |
 | Очередь `samples` и `reports` | `queue` → `redis` 7 |
-| CSV-отчёт | `blob` → `s3` (minio) |
+| CSV-отчёт | `blob` → `s3` (s3) |
 | Дежурный сервис (pager) | внешний `endpoint` → `http://host.docker.internal:9096` |
 | Идентификаторы | `ids` → `local` |
 
 `arcod build` генерирует `docker-compose.yml` в `.arcod/build/` — там четыре
-контейнера: `mysql`, `redis`, `s3` (minio) и `service`. Pager в compose не входит:
+контейнера: `mysql`, `redis`, `s3` (s3) и `service`. Pager в compose не входит:
 это чужая система, в smoke её изображает маленький node-сервер.
 
 ## Схема

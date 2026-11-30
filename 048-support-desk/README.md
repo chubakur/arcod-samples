@@ -2,7 +2,7 @@
 
 Система поддержки для нескольких компаний в одном развёртывании: у каждой
 компании свой workspace, свои сотрудники и свои заявки. Вход — через Keycloak,
-метаданные — в Postgres, вложения и выгрузки — в S3 (MinIO), фоновая работа —
+метаданные — в Postgres, вложения и выгрузки — в S3 (moto), фоновая работа —
 три консьюмера в Redis.
 
 Это не «сервис + kv»: здесь четыре внешние системы и три фоновых консьюмера.
@@ -12,7 +12,7 @@
 ```
                  ┌──────────────┐
    клиент ──────►│  Desk (http) │──── SQL ──────► Postgres
-   Bearer JWT    │  auth op     │──── blob ─────► MinIO
+   Bearer JWT    │  auth op     │──── blob ─────► S3
                  │              │──── queue ────► Redis
                  └──────┬───────┘                    │
                         │ JWKS                       ├─ triage  (назначение)
@@ -31,7 +31,7 @@ Audit, Export) несёт `tenantId`; каждая операция сначал
 |-----------|----------|------------|
 | Вход и токены | `identity` → keycloak | JWT проверяется по JWKS, `io.actor()` даёт id/name |
 | Метаданные | `sql` → postgres | tenant, member, ticket, message, attachment, notification, audit, export |
-| Вложения и выгрузки | `blob` → minio (s3) | текст вложений и JSONL-экспорт tenant |
+| Вложения и выгрузки | `blob` → s3 (s3) | текст вложений и JSONL-экспорт tenant |
 | Очередь | `queue` → redis | события triage / notify / exportRun, dead-letter |
 | Идентификаторы | `ids` → local | uuid для строк и объектов |
 

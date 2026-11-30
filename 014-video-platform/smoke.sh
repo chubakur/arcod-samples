@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + redis(kv) + redis(queue) + minio + external webhook.
+# End-to-end: mysql + redis(kv) + redis(queue) + s3 + external webhook.
 # Upload -> S3 -> two consumers -> renditions -> ready -> webhook. A corrupt
 # source burns the retry budget and parks the video as failed; the retry route
 # refuses a ready video with 409.
@@ -44,7 +44,7 @@ for _ in $(seq 1 150); do
   sleep 0.5
 done
 curl -fsS "$BASE/healthz" >/dev/null || fail "service is not up (see /tmp/arcod-sample-014.log)"
-say "health: ok (service + mysql + redis queue + minio + webhook mock)"
+say "health: ok (service + mysql + redis queue + s3 + webhook mock)"
 
 wait_status() {
   local id="$1" want="$2"

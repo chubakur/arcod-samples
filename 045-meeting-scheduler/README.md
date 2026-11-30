@@ -17,7 +17,7 @@
                                  │
               ┌──────────────────┼───────────────────┬─────────────────┐
               ▼                  ▼                   ▼                 ▼
-          Postgres            Redis              S3 (MinIO)          ids
+          Postgres            Redis              S3 (moto)          ids
        (rows, unique)     (queue: invite,      (.ics: invites/,   (uuid v4)
                            reminder)            reminders/)
                                  │
@@ -30,10 +30,10 @@
 |---|---|---|
 | `store` | `postgres` | хосты, брони, ячейки-холды, приглашения, напоминания |
 | `events` | `redis` | очереди `invite` и `reminder`, ретраи, dead-letter |
-| `files` | `s3` (MinIO) | объекты `invites/<booking>/invite.ics`, `cancel.ics`, `reminders/<booking>.ics` |
+| `files` | `s3` (S3) | объекты `invites/<booking>/invite.ics`, `cancel.ics`, `reminders/<booking>.ics` |
 | `uuid` | `local` | идентификаторы строк и сообщений |
 
-Внешние системы в `docker-compose`: **Postgres**, **Redis**, **MinIO** — три.
+Внешние системы в `docker-compose`: **Postgres**, **Redis**, **S3** — три.
 
 ## Как устроено
 
@@ -79,7 +79,7 @@
 ```bash
 arcod check
 arcod build --impl --port 8097
-arcod run --impl --port 8097      # Postgres + Redis + MinIO + сервис
+arcod run --impl --port 8097      # Postgres + Redis + S3 + сервис
 ./smoke.sh                        # сборка, запуск, HTTP-проверки, PASS
 arcod run --down --impl
 ```
@@ -97,7 +97,7 @@ arcod run --down --impl
 - `unique` на ключе холда дал честную защиту от двойной брони без транзакций и
   блокировок: гонка двух гостей — это просто `Conflict` на `insert`.
 - Три провайдера (`sql`, `queue`, `blob`) собираются в compose одной командой,
-  включая MinIO и healthcheck'и; руками ничего поднимать не пришлось.
+  включая S3 и healthcheck'и; руками ничего поднимать не пришлось.
 - Консьюмеры с `retry` и dead-letter работают: упавшее сообщение видно в логе
   (`attempt 1/4 failed ... moved to dead letter`), ошибка не теряется.
 - Часовые пояса нормально живут в impl: `Intl` доступен, `datetime` — это ISO

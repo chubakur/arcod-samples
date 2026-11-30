@@ -7,14 +7,14 @@
 то, что старая политика одобрила автоматически.
 
 Это не «сервис + kv»: здесь **четыре внешние системы** (Keycloak, Postgres,
-Redis, MinIO), **пять провайдеров** и **три фоновых консьюмера**.
+Redis, S3), **пять провайдеров** и **три фоновых консьюмера**.
 
 ## Схема
 
 ```
                        ┌────────────────────┐
    автор/ревьюер ─────►│ Moderation (http)  │──── SQL ─────► Postgres
-   Bearer JWT          │ auth op            │──── blob ────► MinIO
+   Bearer JWT          │ auth op            │──── blob ────► S3
                        │                    │──── queue ───► Redis
                        └─────────┬──────────┘                  │
                                  │ JWKS                        ├─ screen   (оценка + S3)
@@ -46,11 +46,11 @@ Redis, MinIO), **пять провайдеров** и **три фоновых к
 |-----------|----------|------------|
 | Вход и токены | `identity` → keycloak | JWT по JWKS, `io.actor()` даёт id/name |
 | Политики, контент, решения, апелляции, аудит | `sql` → postgres | Reviewer, Policy, Item, Decision, Appeal, Notification, Audit |
-| Снимки проверки | `blob` → minio (s3) | `evidence/<itemId>.json` |
+| Снимки проверки | `blob` → s3 (s3) | `evidence/<itemId>.json` |
 | Очередь и dead-letter | `queue` → redis | screen / notify / rescreen |
 | Идентификаторы | `ids` → local | uuid строк и объектов |
 
-Внешние системы в `docker-compose`: **postgres**, **redis**, **minio**,
+Внешние системы в `docker-compose`: **postgres**, **redis**, **s3**,
 **keycloak** (все четыре поднимает `arcod run --impl`).
 
 ## API

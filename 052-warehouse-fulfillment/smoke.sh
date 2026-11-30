@@ -3,7 +3,7 @@
 # lots by a consumer, picking documents and shipping labels are real objects in
 # S3, the carrier is an external API, an expired lot is written off by the
 # planner, and a receipt wakes backordered orders.
-# Five external systems: postgres, redis, minio, the carrier (host mock) and a
+# Five external systems: postgres, redis, s3, the carrier (host mock) and a
 # websocket feed. Four consumers: allocate, buildPick, shipOrder, restock.
 set -euo pipefail
 cd "$(dirname "$0")"

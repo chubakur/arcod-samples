@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + redis + minio + external alerting endpoint.
+# End-to-end: mysql + redis + s3 + external alerting endpoint.
 # Ingest -> redis queue -> rollup consumer -> buckets -> series/export/retention.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -39,7 +39,7 @@ for _ in $(seq 1 120); do
   sleep 1
 done
 curl -fsS "$BASE/healthz" >/dev/null || fail "service did not become healthy"
-say "health: ok (service + mysql + redis + minio + alerter mock)"
+say "health: ok (service + mysql + redis + s3 + alerter mock)"
 
 # 1. Watch the metric, then ingest two batches through the queue.
 MON=$(curl -fsS -X PUT "$BASE/v1/metrics/api_latency/monitor" \

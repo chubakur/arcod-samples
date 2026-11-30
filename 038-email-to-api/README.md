@@ -7,7 +7,7 @@
 ждёт ни одного письма: он только ставит задание.
 
 Это не «сервис + kv». В работе участвуют **пять внешних систем** (Postgres,
-Redis-очередь, MinIO/S3, почтовый провайдер за HTTP и подписчик за HTTP) и
+Redis-очередь, S3/S3, почтовый провайдер за HTTP и подписчик за HTTP) и
 **два фоновых консьюмера**. Всё состояние — строки: повторная доставка задания
 не создаёт дублей, потому что `(mailboxId, externalId)` — ключ идемпотентности.
 
@@ -27,7 +27,7 @@ Redis-очередь, MinIO/S3, почтовый провайдер за HTTP и
         │ GET /v1/messages/:id   │  attachments │                  │ job deliver
         ▼                        │  deliveries  │                  ▼
    ┌──────────┐   blobGet        └──────────────┘        ┌──────────────────┐
-   │  MinIO   │ ◀────────────────────────────────────── │ job deliver      │
+   │  S3   │ ◀────────────────────────────────────── │ job deliver      │
    │  :9000   │        blobPut (тело, вложения)          │ HMAC + POST      │
    └──────────┘                                          └────────┬─────────┘
                                                                   │ signed JSON
@@ -41,12 +41,12 @@ Redis-очередь, MinIO/S3, почтовый провайдер за HTTP и
 |-----------|-------------|-----------|-----------------|
 | `store` | `sql` | `postgres` | Postgres 16 |
 | `events` | `queue` | `redis` | Redis 7 (publish/consume/retry/dead) |
-| `files` | `blob` | `s3` | MinIO |
+| `files` | `blob` | `s3` | S3 |
 | `Inbox` | внешний сервис | `endpoint` | почтовый провайдер (mock `mock/inbox.mjs`) |
 | `Sink` | внешний сервис | `endpoint` | подписчик (mock `mock/sink.mjs`) |
 | `uuid` | `ids` | `local` | — |
 
-В `docker-compose` поднимаются Postgres, Redis и MinIO. Два HTTP-сервиса —
+В `docker-compose` поднимаются Postgres, Redis и S3. Два HTTP-сервиса —
 «чужая» инфраструктура: в примере это моки, в бою — Postmark/SendGrid inbound
 (или IMAP-поллер) и endpoint клиента.
 
@@ -90,7 +90,7 @@ Redis-очередь, MinIO/S3, почтовый провайдер за HTTP и
 ```bash
 arcod check
 arcod build --impl
-arcod run --impl --port 8098      # Postgres + Redis + MinIO
+arcod run --impl --port 8098      # Postgres + Redis + S3
 ./smoke.sh                        # сборка, запуск, моки, HTTP-проверки
 arcod run --down --impl           # остановка
 ```
@@ -131,4 +131,4 @@ replay и 409 на повторный replay, 404 на чужие id. После
   `if (reply.status >= 400)` недостижима, ошибку ловим `try/catch` (#45).
 
 Статус примера: **done** — все проверки smoke проходят на чистом состоянии
-(arcod `9233d2d`, Postgres 16, Redis 7, MinIO).
+(arcod `9233d2d`, Postgres 16, Redis 7, S3).

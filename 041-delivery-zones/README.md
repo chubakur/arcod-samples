@@ -13,7 +13,7 @@
 | `store` — зоны, котировки | `sql` → postgres | compose `db` |
 | `zoneCache` — разрешённая зона и геокод по координатам | `kv` → `arcod_kv` в той же SQL-БД | compose `db` (см. «Опыт») |
 | `events` — очередь `reindex` | `queue` → redis | compose `redis` |
-| `files` — снапшоты зон | `blob` → s3 (MinIO) | compose `s3` |
+| `files` — снапшоты зон | `blob` → s3 (moto) | compose `s3` |
 | `Geocoder` — reverse geocoding | `endpoint` → внешний HTTP | `mock/geocoder.mjs` на хосте, `:9096` |
 
 В docker-compose три внешние системы: **Postgres**, **Redis**, **S3**. Геокодер —

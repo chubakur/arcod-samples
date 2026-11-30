@@ -15,7 +15,7 @@ consumers, an ordered state machine and an audit trail.
 |-----------|------------|----------|------------------|
 | Envelope, signer, audit, notification rows | `arcod.std.sql` | `mysql` | `mysql:8.4` |
 | `mail` and `seal` topics | `arcod.std.queue` | `redis` | `redis:7-alpine` |
-| Document + sealed manifest | `arcod.std.blob` | `s3` | `minio/minio` |
+| Document + sealed manifest | `arcod.std.blob` | `s3` | `motoserver/moto` |
 | Invitations, reminders, decline notices | `endpoint` (external service `Mailer`) | `endpoint` | `mock/mailbox.mjs` on the compose network |
 | Ids | `arcod.std.ids` | `local` | — |
 
@@ -99,7 +99,7 @@ import `node:crypto` and the `hash` capability is not wired into the runtime
 ```bash
 arcod check
 arcod build --impl --port 8095
-arcod run --impl --port 8095        # compose: mysql + redis + minio + service
+arcod run --impl --port 8095        # compose: mysql + redis + s3 + service
 ./smoke.sh                          # builds, runs, drives the whole flow, PASS
 arcod run --down --impl             # or: docker compose -f .arcod/build/docker-compose.yml down -v
 ```

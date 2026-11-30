@@ -35,7 +35,7 @@
               | publish "dunning"             | blobPut
               |                               v
         +-----+-----------+            +-------------+
-        | consumer:       |            |  MinIO/S3   |
+        | consumer:       |            |  S3/S3   |
         | dunning         |            |  receipts/  |
         | retry or park   |            +-------------+
         +-----------------+
@@ -55,7 +55,7 @@
 | `store` — планы, подписки, счета | `sql` | `mysql:8.4` | контейнер `db` |
 | `locks` — идемпотентность списаний | `kv` | `mysql:8.4` | таблица `arcod_kv` в `db` |
 | `events` — задания `charge`/`dunning` | `queue` | `redis:7-alpine` | контейнер `queue` |
-| `files` — чеки | `blob` | `minio` (S3) | контейнер `s3` |
+| `files` — чеки | `blob` | `s3` (S3) | контейнер `s3` |
 | `mail` — письмо о `past_due` | `mail` | `mailpit` (dev) / `smtp` (prod) | контейнер `mailpit` |
 | `uuid` | `ids` | `local` | процесс сервиса |
 | `Gateway` — платёжный шлюз | `endpoint` | HTTP-мок | `mock/gateway.mjs`, порт 9099 |

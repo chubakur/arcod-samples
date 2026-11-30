@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: postgres + redis queue + minio + an inbound mail provider + a
+# End-to-end: postgres + redis queue + s3 + an inbound mail provider + a
 # subscriber sink on the compose network. Mail arrives at the provider, the
 # cron hook queues ingest, the consumer writes body/attachments to S3 and rows
 # to postgres, the second consumer signs and posts the payload, retries survive

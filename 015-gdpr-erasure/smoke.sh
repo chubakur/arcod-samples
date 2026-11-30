@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + redis(queue) + minio + external compliance gateway.
+# End-to-end: mysql + redis(queue) + s3 + external compliance gateway.
 # Seed PII for two subjects -> one erasure request -> consumer deletes the rows
 # table by table, writes the manifest to S3, the gateway rejects the first
 # certificate (retry) and accepts the second; the other subject stays intact.
@@ -55,7 +55,7 @@ for _ in $(seq 1 150); do
   sleep 1
 done
 curl -fsS "$BASE/healthz" >/dev/null || fail "service did not become healthy"
-say "health: ok (service + mysql + redis queue + minio + gateway mock)"
+say "health: ok (service + mysql + redis queue + s3 + gateway mock)"
 
 # 1. Demo PII: alice has 1 customer + 2 notes + 2 tickets, bob has 3 rows.
 curl -fsS -X POST "$BASE/v1/dev/seed" | jq -e '.ok == true' >/dev/null || fail "seed"

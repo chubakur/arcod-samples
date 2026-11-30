@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 048-support-desk: multi-tenant help desk with Keycloak sign-in, Postgres
-# metadata, MinIO attachments/exports and Redis queue consumers (triage,
-# notify, exportRun). Four providers: keycloak, postgres, redis, minio.
+# metadata, S3 attachments/exports and Redis queue consumers (triage,
+# notify, exportRun). Four providers: keycloak, postgres, redis, s3.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -140,7 +140,7 @@ NID=$(printf '%s' "$N" | jq -r '.[0].id')
 [ "$(J .readAt)" != null ] || fail "notification readAt missing"
 [ "$(getj '/v1/notifications?unread=true' "$CAROL" | jq 'length')" = "0" ] || fail "no unread after read"
 
-say "attachments: text object in MinIO, metadata in Postgres"
+say "attachments: text object in S3, metadata in Postgres"
 ATT=$(printf '{"ticketId":"%s","name":"error.log","content":"stack trace 500"}' "$TICKET")
 [ "$(postc "/v1/tickets/$TICKET/attachments" "$CAROL" "$ATT")" = "201" ] || fail "attach must be 201"
 AID=$(J .id)
@@ -198,4 +198,4 @@ OTID=$(J .tenant.id)
 say "dead letters"
 [ "$(getj /v1/dead | jq 'length')" = "0" ] || fail "dead letters must be empty"
 
-printf '\nPASS 048-support-desk: 4 providers (keycloak, postgres, redis, minio), 3 consumers, %s\n' "$BASE"
+printf '\nPASS 048-support-desk: 4 providers (keycloak, postgres, redis, s3), 3 consumers, %s\n' "$BASE"
