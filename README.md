@@ -4,7 +4,7 @@
 
 Песочница для языка [Arcod](https://github.com/chubakur/arcod): каждый каталог —
 отдельный небольшой backend-проект, описанный одним `.arc`-файлом и реализацией
-операций в `impl/*.mjs`.
+операций в `impl/*` (Node, Go, Python).
 
 Цель — проверять язык на разнообразных и смелых задачах, а не собирать
 коллекцию одинаковых CRUD. Список идей не ограничен текущими возможностями
@@ -28,6 +28,7 @@ OLAP), а не «сервис + kv». Мелкие идеи откладываю
 | 009 | [report-pipeline](009-report-pipeline/) | Отчёт: S3 → очередь → консьюмер → MySQL, retry | `blob`, `queue`, `sql`, `ids`, outbox, consumer |
 | 056 | [usage-billing](056-usage-billing/) | Usage metering: события в ClickHouse, тарифы Go, налог и счёт Python, оплата | `sql`, `queue`, `olap`, `blob`, `mail`, `ids`, 3 языка, 3 консьюмера |
 | 057 | [marketplace-escrow](057-marketplace-escrow/) | Эскроу-маркетплейс: холд оплаты, сплит комиссии в Go, возвраты, выписка Python | `sql`, `queue`, `kv`, `blob`, `mail`, `identity`, 3 языка, Go-консьюмер, `roles: admin` |
+| 058 | [localization-hub](058-localization-hub/) | Локализация: CSV-импорт в Go, QC-скоринг Python, ревью и JSON-бандлы в S3 | `sql`, `queue`, `kv`, `blob`, `mail`, `identity`, 3 языка, Go-консьюмер, Python-сервис, 5 систем |
 
 Очередь идей — [IDEAS.md](IDEAS.md). Журнал фидбека и перепроверка закрытых issue — [ISSUES.md](ISSUES.md).
 

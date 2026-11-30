@@ -76,6 +76,8 @@
 | [#72](https://github.com/chubakur/arcod/issues/72) | olap: `datetime` в `where` уходит как ISO с T/Z, ClickHouse отвергает параметр `DateTime64` | 056, `usageSummary`/`settlePeriod` | open | 30.11.2026 |
 | [#73](https://github.com/chubakur/arcod/issues/73) | olap: `run` не применяет `clickhouse/schema.sql`, compose не публикует 8123 для `migrate` | 056, `smoke.sh` | open | 30.11.2026 |
 | [#74](https://github.com/chubakur/arcod/issues/74) | impl: top-level имя тела совпадает с внутренним именем рантайма — сервис падает на старте | 056, `const METRICS` | open | 30.11.2026 |
+| [#75](https://github.com/chubakur/arcod/issues/75) | build: сервису без sql достаётся весь SQL-чейнджлог в `migrations-service-<name>` | 057, `migrations-service-settlement`; 058, `migrations-service-segmenter` | open | 30.11.2026 |
+| [#76](https://github.com/chubakur/arcod/issues/76) | go: job-консьюмер не читает blob/sql — импорт несёт весь CSV через очередь | 058, `impl/Segmenter/segment.go` | open | 30.11.2026 |
 
 ## Перепроверка 30.11.2026 (перед 057)
 
@@ -895,3 +897,38 @@ python-счёт с покрытием, письмо, повторный `quote` 
 идемпотентное закрытие месяца, цена Go 100+150+200, налог Python 90, счёт
 540, байты из S3, письмо, 503 → retry → paid, 409/400/404. Статус `done`:
 `check` — 0 ошибок (W050 на Go — известный шум #69).
+
+## 058-localization-hub — перепроверка и новые пробелы (30.11.2026)
+
+Компилятор обновлён до `a73c1c2`. Закрытых после проверки перед 057 нет:
+последнее закрытие в трекере — #67 (27.11), все закрытые уже перепроверены на
+чистом состоянии (`d0af3fc`). Отдельный worktree не поднимался: переоткрывать
+нечего.
+
+Собран 058: node edge + Go segmenter + Python quality, 5 внешних систем
+(keycloak, postgres, redis, minio, mailpit), 3 консьюмера. `check` — 0 ошибок /
+17 предупреждений (W012 + два W050 на Go-тела), `smoke.sh` → PASS:
+CSV в S3 → Go split (3 строки, 8 слов) → Node ingest; повторный импорт не
+дублирует; Python даёт 100/70/60 за плейсхолдеры и глоссарий; need_review
+нельзя approve (409), reject возвращает с причиной, исправленные строки
+approve; publish v1/v2, JSON из S3 с `application/json` и `bundle.json`,
+письмо владельцу, stats words=8, 403/404, пустой dead-letter.
+
+Новые пробелы:
+
+- **#76** — Go kit несёт только kv и queue: job-консьюмер не может прочитать
+  S3-объект или SQL, поэтому импорт передаёт весь CSV через сообщение очереди.
+  Для 3 строк нормально, для реального каталога — нет. Спека: 058,
+  `impl/Segmenter/segment.go`, `impl/Api/importCsv.mjs`.
+- **#69** (open) — W050 на `impl/Segmenter/ping.go` и `segment.go`:
+  `check` пишет «no body in impl/», `build`/`run` их видят, smoke PASS.
+  Комментарий с выводом добавлен.
+- **#75** (open) — `migrations-service-segmenter/0001..0006` для Go-сервиса
+  без sql; контейнер не запускается, но дерево сборки вводит в заблуждение.
+  Комментарий добавлен.
+- **#71** (open) — Python не может владеть job: quality-гейт сделан HTTP-
+  сервисом, консьюмер — Node.
+- **#39** (open) — общего impl-модуля нет: проверка членства продублирована
+  в пяти телах под разными именами.
+
+Итог: 058 — `done`, 5 внешних систем, 3 рантайма, 3 консьюмера.
