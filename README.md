@@ -30,6 +30,7 @@ OLAP), а не «сервис + kv». Мелкие идеи откладываю
 | 057 | [marketplace-escrow](057-marketplace-escrow/) | Эскроу-маркетплейс: холд оплаты, сплит комиссии в Go, возвраты, выписка Python | `sql`, `queue`, `kv`, `blob`, `mail`, `identity`, 3 языка, Go-консьюмер, `roles: admin` |
 | 058 | [localization-hub](058-localization-hub/) | Локализация: CSV-импорт в Go, QC-скоринг Python, ревью и JSON-бандлы в S3 | `sql`, `queue`, `kv`, `blob`, `mail`, `identity`, 3 языка, Go-консьюмер, Python-сервис, 5 систем |
 | 059 | [course-platform](059-course-platform/) | Онлайн-курсы: видео в S3 через транскодер, счётчики прогресса в Go, квизы Python, сертификаты | `sql`, `queue`, `kv`, `blob`, `mail`, `identity`, 3 языка, 3 консьюмера, 6 систем |
+| 060 | [trip-orchestrator](060-trip-orchestrator/) | Трэвел-сага: перелёт, отель, оплата и ваучер; компенсации и возврат мест | `sql`, `queue`, `kv`, `blob`, `mail`, `identity`, `saga`, 3 языка, 3 консьюмера, 6 систем |
 
 Очередь идей — [IDEAS.md](IDEAS.md). Журнал фидбека и перепроверка закрытых issue — [ISSUES.md](ISSUES.md).
 
