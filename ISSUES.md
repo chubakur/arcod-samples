@@ -78,6 +78,19 @@
 | [#74](https://github.com/chubakur/arcod/issues/74) | impl: top-level имя тела совпадает с внутренним именем рантайма — сервис падает на старте | 056, `const METRICS` | open | 30.11.2026 |
 | [#75](https://github.com/chubakur/arcod/issues/75) | build: сервису без sql достаётся весь SQL-чейнджлог в `migrations-service-<name>` | 057, `migrations-service-settlement`; 058, `migrations-service-segmenter` | open | 30.11.2026 |
 | [#76](https://github.com/chubakur/arcod/issues/76) | go: job-консьюмер не читает blob/sql — импорт несёт весь CSV через очередь | 058, `impl/Segmenter/segment.go` | open | 30.11.2026 |
+| [#77](https://github.com/chubakur/arcod/issues/77) | check: A003 срабатывает на слово «Redis» в комментарии внутри `service` | 059, комментарий в блоке `Api` | open | 30.11.2026 |
+| [#78](https://github.com/chubakur/arcod/issues/78) | check: одно имя операции в двух `service` — тело приписывается чужому рантайму (A027/A105) | 059, `Api.stats` + `Progress.stats` | open | 30.11.2026 |
+
+## Перепроверка 30.11.2026 (перед 059)
+
+Новых закрытых после предыдущей записи нет: `closedAt` всех закрытых — не позже
+27.11, а комментарии «проверено 30.11» относятся к уже записанным #10, #12,
+#46, #48, #52, #53, #56, #58–#61, #63–#67. Чистый worktree не поднимался.
+
+059 — PASS: 3 рантайма (node+go+python), 6 внешних систем, 3 консьюмера.
+Новые пробелы: #77 (A003 на комментарий внутри service) и #78 (одно имя
+операции в двух service). Дополнены #70 (A097 на `where.status`) и #75
+(чейнджлог у Go-сервиса без sql).
 
 ## Перепроверка 30.11.2026 (перед 057)
 
