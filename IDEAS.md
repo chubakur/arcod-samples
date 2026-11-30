@@ -39,7 +39,7 @@
 | 020 | Аукцион: ставки, антиснайпинг, закрытие лота, уведомления | sql, queue, mail | done — [016-auction](016-auction/) (mail — внешний endpoint: провайдера mail нет) |
 | 021 | Коллаборативный редактор: OT/CRDT, курсоры, история версий | stream, sql, blob, queue | done — [044-collab-editor](044-collab-editor/) (серверный порядок операций, live-курсоры через websocket, снимки в S3 консьюмером; клиентский CRDT-rebase не реализован) |
 | 022 | Планировщик встреч: слоты, часовые пояса, приглашения | sql, mail, queue | done — [045-meeting-scheduler](045-meeting-scheduler/) (mail → .ics в S3, partial) |
-| 023 | Пайплайн CSV→отчёт: валидация, дедуп, агрегаты, ошибки | blob, queue, sql, olap | todo |
+| 023 | Пайплайн CSV→отчёт: валидация, дедуп, агрегаты, ошибки | blob, queue, sql, olap | done — [053-csv-olap](053-csv-olap/) |
 | 024 | Прокси-кэш внешнего API: TTL, stale-while-revalidate, метрики | endpoint, kv, olap | todo |
 | 025 | Модерация контента: очередь, роли, решения, апелляции | queue, identity, sql, mail | done — [049-content-moderation](049-content-moderation/) (4 системы: keycloak, postgres, redis, minio; 3 консьюмера; почта не подключена — уведомления внутри, #60) |
 | 026 | Оркестратор LLM-агентов: инструменты, шаги, бюджет токенов | llm, sql, queue, blob, endpoint | done — [050-agent-orchestrator](050-agent-orchestrator/) (5 систем: postgres, redis, minio, модель, песочница инструментов; 2 консьюмера; бюджет — оценка, `io.chat` без `usage` #65, без `tools` #66) |
@@ -53,7 +53,7 @@
 | 034 | Видеоплатформа: S3, очередь транскодинга, статусы, ссылки | blob, queue, sql, identity | done — [014-video-platform](014-video-platform/) |
 | 035 | Магазин: каталог, заказы в очередь, оплата внешним сервисом, картинки | sql, queue, blob, endpoint, identity | partial — [010-shop-checkout](010-shop-checkout/) (sql, queue, blob, endpoint + consumer; IAM не подключён, find сломан) |
 | 036 | Центр уведомлений: шаблоны, fan-out, почта, ретраи, аналитика | sql, queue, blob, endpoint, ids | done — [036-notification-center](036-notification-center/) (OLAP заменён строками в SQL: адаптера clickhouse нет, #26) |
-| 037 | Приём данных: CSV в S3, задания, агрегаты в ClickHouse, отчёты | blob, queue, olap, sql | todo |
+| 037 | Приём данных: CSV в S3, задания, агрегаты в ClickHouse, отчёты | blob, queue, olap, sql | done — [053-csv-olap](053-csv-olap/) |
 | 038 | Мультитенантный SaaS: IAM, изоляция, квоты, аудит, письма | identity, sql, kv, mail | todo |
 | 039 | Совместная работа: поток, БД, вложения в S3, присутствие | stream, sql, blob, kv | todo |
 | 040 | Подписание документов: S3, IAM, аудит, приглашения, напоминания | blob, identity, sql, mail, queue | todo |
@@ -63,3 +63,4 @@
 | 044 | Диспетчер выездов: заявки, автоподбор техника, фото в S3, уведомления | sql, queue, blob, endpoint | done — [012-field-dispatch](012-field-dispatch/) |
 | 045 | Дежурства и инциденты: on-call, алерты с дедупом, SLA-эскалация, постмортем в S3, live-фид | sql, queue, blob, stream | done — [047-incident-response](047-incident-response/) |
 | 046 | Help desk: мультитенантность, IAM, роли, SLA, вложения, выгрузки | identity, sql, blob, queue | done — [048-support-desk](048-support-desk/) |
+| 047 | Сеть посылок: сканы, live-позиция, этикетка, письма | sql, kv, queue, blob, mail | partial — [054-parcel-network](054-parcel-network/) (node PASS; мультиязычный модуль node+python+go блокирует A106, #69) |

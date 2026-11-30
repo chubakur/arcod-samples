@@ -16,9 +16,9 @@
 | [#7](https://github.com/chubakur/arcod/issues/7) | queue: `io.queueDead()` с redis падает на RESP-массиве | 002, `GET /v1/dead` | fixed | 18.11.2026 |
 | [#8](https://github.com/chubakur/arcod/issues/8) | queue: job с одним параметром получает весь объект сообщения | 002, публикация `{eventId}` | fixed | 18.11.2026 |
 | [#9](https://github.com/chubakur/arcod/issues/9) | sql: `io.find` падает с `TypeError: q is not a function` | 003, `store: sql` + список | fixed | 19.11.2026 |
-| [#10](https://github.com/chubakur/arcod/issues/10) | kv: нет CAS/атомарного счётчика для read-modify-write | 003, параллельные `POST /ops`; 010, остаток `sql`-товара | open | 19.11.2026 (010) |
+| [#10](https://github.com/chubakur/arcod/issues/10) | kv: нет CAS/атомарного счётчика для read-modify-write | 003, параллельные `POST /ops`; 010, остаток `sql`-товара | fixed (проверено 30.11, d0af3fc: 10 параллельных `updateWhere {inc:1}` → seq 10) | 30.11.2026 |
 | [#11](https://github.com/chubakur/arcod/issues/11) | impl: тела операций делят один модуль, top-level имена сталкиваются в рантайме | 004, `const LINES` в `tick` и `replay` | fixed | 19.11.2026 |
-| [#12](https://github.com/chubakur/arcod/issues/12) | timers: нет отложенного запуска at/after, дедлайн нельзя закрыть без запроса | 004, `settle` на каждом `tick` | open | — |
+| [#12](https://github.com/chubakur/arcod/issues/12) | timers: нет отложенного запуска at/after, дедлайн нельзя закрыть без запроса | 004, `settle` на каждом `tick` | fixed (закрыто решением владельца: `queuePublishLater`; проверено 30.11, d0af3fc) | 30.11.2026 |
 | [#13](https://github.com/chubakur/arcod/issues/13) | rules: `unique` не поддерживает составной ключ — модель хранит синтетическое поле | 005, `arcod check` на `unique F.(name, fence)` | fixed | 19.11.2026 |
 | [#14](https://github.com/chubakur/arcod/issues/14) | http: ошибка не может вернуть данные — в 409 нет fence и `expiresAt` | 005, `POST /v1/locks/:name/acquire` | fixed | 19.11.2026 |
 | [#15](https://github.com/chubakur/arcod/issues/15) | store: нет count/агрегата — счётчики индекса считаются полным сканом | 006, `GET /v1/stats` | fixed (проверено 20.11, 59ed63e) | 20.11.2026 |
@@ -40,7 +40,7 @@
 | [#31](https://github.com/chubakur/arcod/issues/31) | sql: `list<string>` в сущности не вставляется в MySQL JSON (3144) | 012, Tech.skills | fixed | 23.11.2026 |
 | [#32](https://github.com/chubakur/arcod/issues/32) | docs: `io.remote` возвращает {status, body}, README показывает тело | 012, Router.offer | fixed | 23.11.2026 |
 | [#33](https://github.com/chubakur/arcod/issues/33) | mail: провайдер mailpit объявлен, но у capability нет эффектов | 012 | fixed | 23.11.2026 |
-| [#46](https://github.com/chubakur/arcod/issues/46) | job: нет отменяемого контекста — выполняющийся внешний вызов не прервать | 037, cancel посреди slow-шага | open | 24.11.2026 |
+| [#46](https://github.com/chubakur/arcod/issues/46) | job: нет отменяемого контекста — выполняющийся внешний вызов не прервать | 037, cancel посреди slow-шага | fixed (проверено 30.11, d0af3fc: `cancelJob` + `io.signal` → phase cancelled) | 30.11.2026 |
 | [#47](https://github.com/chubakur/arcod/issues/47) | contract: POST всегда 201, нельзя объявить 200 для идемпотентного действия | 037, `POST /v1/runs/:id/cancel` → 201 | fixed (проверено 24.11, 6b5e477) | 25.11.2026 |
 | [#34](https://github.com/chubakur/arcod/issues/34) | store: нет агрегата (sum/avg) — деньги в отчёте считаются вычиткой строк и молча занижаются | 013, `impl/stats.mjs` | fixed (проверено 24.11, 411c01d) | 24.11.2026 |
 | [#36](https://github.com/chubakur/arcod/issues/36) | sql: параллельные io-вызовы на одном MySQL-соединении обмениваются наборами строк | 014, job transcode + HTTP | fixed (проверено 24.11, 411c01d) | 24.11.2026 |
@@ -51,23 +51,26 @@
 | [#41](https://github.com/chubakur/arcod/issues/41) | Несколько `service` в одном модуле: `check` чист, но в compose и роутинге только первый | тест Store + Cache | fixed (проверено 27.11, 8216371) | 27.11.2026 |
 | [#42](https://github.com/chubakur/arcod/issues/42) | endpoint: `localhost` → `host.docker.internal`, fetch выбирает IPv6 и падает | 016, `io.remote` Mailer | fixed (проверено 25.11, 0a77141) | 25.11.2026 |
 | [#43](https://github.com/chubakur/arcod/issues/43) | postgres + queue: outbox-DDL с запятой перед `)` — миграции падают | 036, минимальный pgprobe2 | fixed (проверено 24.11, 9233d2d) | 24.11.2026 |
-| [#48](https://github.com/chubakur/arcod/issues/48) | blob: `io.blobPut` принимает только string — бинарные вложения хранятся base64 | 038, вложение письма в S3 | open | 24.11.2026 |
+| [#48](https://github.com/chubakur/arcod/issues/48) | blob: `io.blobPut` принимает только string — бинарные вложения хранятся base64 | 038, вложение письма в S3 | fixed (проверено 30.11, d0af3fc: `blobPutBytes/GetBytes`, 054 этикетка) | 30.11.2026 |
 | [#49](https://github.com/chubakur/arcod/issues/49) | queue: dead letter только читается — запись нельзя снять после replay | 038, `replay` + `GET /v1/dead` | fixed (проверено 24.11, 6b5e477) | 25.11.2026 |
 
 | [#44](https://github.com/chubakur/arcod/issues/44) | hash: `bind sig -> local` проходит check, но `io.hash` в рантайме нет — 500 | 017, первая версия спеки с `sig: hash` | fixed (проверено 25.11, 0a77141) | 25.11.2026 |
-| [#52](https://github.com/chubakur/arcod/issues/52) | impl: kv-алиас (`cache.get/set`) не описан — `io.load/io.save` ждут конверт `{b,h}` и пишут под `msg:` | 040, `impl/online.mjs` | open | 25.11.2026 |
-| [#53](https://github.com/chubakur/arcod/issues/53) | contract: ответ файлом — op с `blob.get` отдаёт JSON-запись с `content`, не байты с content-type | 040, `op exportFile` | open | 25.11.2026 |
+| [#52](https://github.com/chubakur/arcod/issues/52) | impl: kv-алиас (`cache.get/set`) не описан — `io.load/io.save` ждут конверт `{b,h}` и пишут под `msg:` | 040, `impl/online.mjs` | fixed (проверено 30.11, d0af3fc; 054 relayScan `io.set` → `io.get`) | 30.11.2026 |
+| [#53](https://github.com/chubakur/arcod/issues/53) | contract: ответ файлом — op с `blob.get` отдаёт JSON-запись с `content`, не байты с content-type | 040, `op exportFile` | fixed (проверено 30.11, d0af3fc; 054 `file: text/plain`, content-disposition) | 30.11.2026 |
 | [#54](https://github.com/chubakur/arcod/issues/54) | sql: duplicate insert (unique violation) вешает сервис — нет 409, `/healthz` не отвечает | 041, второй `POST /v1/zones` с тем же именем | fixed (проверено 26.11, bbd0a2b) | 26.11.2026 |
 | [#55](https://github.com/chubakur/arcod/issues/55) | job: упавший консьюмер исчезает молча — ошибка только в dead-letter очереди | 042, job с `throw` + `io.queuePublish` | fixed (проверено 27.11, 8216371) | 27.11.2026 |
-| [#56](https://github.com/chubakur/arcod/issues/56) | contract: идемпотентный повтор POST не может ответить 200 — статус всегда объявленный 201 | 042, повтор `POST /v1/events` с тем же `clientEventId` | open | 26.11.2026 |
+| [#56](https://github.com/chubakur/arcod/issues/56) | contract: идемпотентный повтор POST не может ответить 200 — статус всегда объявленный 201 | 042, повтор `POST /v1/events` с тем же `clientEventId` | fixed (проверено 30.11, d0af3fc; 054 201→200) | 30.11.2026 |
 | [#57](https://github.com/chubakur/arcod/issues/57) | Параллельные op с `events.publish`: конфликт в одном откатывает другой и отдаёт 500 (`25P02`) вместо 409 | минимальный спек `Rows.put` + два параллельных POST с одним id; 043, гонка append | fixed (проверено 27.11, 5e12c16) | 27.11.2026 |
-| [#58](https://github.com/chubakur/arcod/issues/58) | sql: `update` без предусловия — параллельные записи теряют обновления (нет CAS) | 044, 10 параллельных `POST /v1/docs/:id/ops` с разными `clientId`: все 201, version 2 вместо 10 | open | 27.11.2026 |
-| [#61](https://github.com/chubakur/arcod/issues/61) | impl: `events.dead` вызывается как `io.queueDead`, `io.dead` отсутствует — 500 на `GET /v1/dead` | 046, `io.dead('matchmake')` → `TypeError` | open | 27.11.2026 |
-| [#63](https://github.com/chubakur/arcod/issues/63) | check: kv-алиас нельзя связать с сервисом на `sql` (A094) — SQL-сервису недоступен TTL-кэш/дедуп | 047, `uses seen: kv(ttl: 900s)` рядом с `uses store: sql` → A094 | open | 27.11.2026 |
-| [#64](https://github.com/chubakur/arcod/issues/64) | identity: `auth op` без объявленного `error Unauthorized` проходит check, но анонимный запрос — 500 вместо 401 | 048, `auth op myTenants` без `errors: Unauthorized` → анонимный `GET /v1/tenants` = 500 | open | 27.11.2026 |
-| [#65](https://github.com/chubakur/arcod/issues/65) | llm: `io.chat` не возвращает `usage` — бюджет агента считается по длине строк | 050, `impl/execute.mjs` | open | 27.11.2026 |
-| [#66](https://github.com/chubakur/arcod/issues/66) | llm: нет `tools`/`tool_calls` — агенту приходится парсить JSON из текста | 050, `impl/execute.mjs` | open | 27.11.2026 |
-| [#67](https://github.com/chubakur/arcod/issues/67) | openai(baseUrl:): localhost не переписывается на host.docker.internal, в отличие от endpoint (#42) | 050, `bind model` | open | 27.11.2026 |
+| [#58](https://github.com/chubakur/arcod/issues/58) | sql: `update` без предусловия — параллельные записи теряют обновления (нет CAS) | 044, 10 параллельных `POST /v1/docs/:id/ops` с разными `clientId`: все 201, version 2 вместо 10 | fixed (проверено 30.11, d0af3fc: version 10, все 10 символов) | 30.11.2026 |
+| [#61](https://github.com/chubakur/arcod/issues/61) | impl: `events.dead` вызывается как `io.queueDead`, `io.dead` отсутствует — 500 на `GET /v1/dead` | 046, `io.dead('matchmake')` → `TypeError` | fixed (проверено 30.11, d0af3fc; 054 `GET /v1/dead` → 200 `[]`) | 30.11.2026 |
+| [#63](https://github.com/chubakur/arcod/issues/63) | check: kv-алиас нельзя связать с сервисом на `sql` (A094) — SQL-сервису недоступен TTL-кэш/дедуп | 047, `uses seen: kv(ttl: 900s)` рядом с `uses store: sql` → A094 | fixed (проверено 30.11, d0af3fc; 054 sql + live kv) | 30.11.2026 |
+| [#64](https://github.com/chubakur/arcod/issues/64) | identity: `auth op` без объявленного `error Unauthorized` проходит check, но анонимный запрос — 500 вместо 401 | 048, `auth op myTenants` без `errors: Unauthorized` → анонимный `GET /v1/tenants` = 500 | fixed (проверено 30.11, d0af3fc: аноним 401 `Unauthorized`) | 30.11.2026 |
+| [#65](https://github.com/chubakur/arcod/issues/65) | llm: `io.chat` не возвращает `usage` — бюджет агента считается по длине строк | 050, `impl/execute.mjs` | fixed (проверено 30.11, d0af3fc: usage 11/7/18) | 30.11.2026 |
+| [#66](https://github.com/chubakur/arcod/issues/66) | llm: нет `tools`/`tool_calls` — агенту приходится парсить JSON из текста | 050, `impl/execute.mjs` | fixed (проверено 30.11, d0af3fc: toolCalls lookup + args) | 30.11.2026 |
+| [#67](https://github.com/chubakur/arcod/issues/67) | openai(baseUrl:): localhost не переписывается на host.docker.internal, в отличие от endpoint (#42) | 050, `bind model` | fixed (проверено 30.11, d0af3fc: LLM_BASE_URL + extra_hosts) | 30.11.2026 |
+| [#59](https://github.com/chubakur/arcod/issues/59) | job: консьюмер с параметром, вернувший `undefined`, ретраится и уходит в dead-letter | 045, bare job | fixed (проверено 30.11, d0af3fc: bare-job acked, dead 0) | 30.11.2026 |
+| [#60](https://github.com/chubakur/arcod/issues/60) | impl: нет исходящего HTTP — почту и внешний API из op/job не вызвать | 045/047, письма и PagerDuty | fixed (проверено 30.11, d0af3fc: mail + endpoint `io.remote`) | 30.11.2026 |
+| [#69](https://github.com/chubakur/arcod/issues/69) | check: A106 срабатывает на корректно вложенное `impl/<service>/<op>` в мультиязычном модуле | 054, `attempt-multilingual` | open | 30.11.2026 |
 
 ## Перепроверка 19.11.2026 (перед 006)
 
@@ -754,3 +757,61 @@ dead-letter, счётчики мока модели и песочницы.
 503 перевозчика → retry 3 и dead letter, websocket allocated/picking,
 списание просрочки и предложение закупки, идемпотентный планировщик,
 статистика, 400/404/409.
+
+
+## Перепроверка 30.11.2026 (перед 054) и новые пробелы
+
+Чистое состояние: worktree `origin/main` = `d0af3fc`, без `.arcod` и старых
+контейнеров, сборка через `node /tmp/arcod-verify/bin/arcod.mjs` (глобальный
+npm link не трогали). После проверки перед 052 владелец закрыл 16 issue
+(27.11–30.11). Все проверены на чистых спеках/примерах:
+
+- **#10** — 10 параллельных `io.updateWhere(Counter, {name}, {seq:{inc:1}})`
+  на kv-алиасе дали `seq: 10`, ни одного потерянного шага. `fixed`.
+- **#12** — таймера в рантайме нет по решению владельца; `queuePublishLater`
+  работает: сообщение с задержкой 1 с пришло после 2.2 с. `fixed`.
+- **#46** — job с `io.remote(..., {signal: io.signal})` отменён из операции
+  через `io.cancelJob`; фаза стала `cancelled`, сообщение подтверждено.
+  `fixed`.
+- **#48** — `io.blobPutBytes/GetBytes` и `file: "text/plain", "label.txt"`
+  отдают байты с `content-disposition`; 054 скачивает этикетку. `fixed`.
+- **#52** — `io.set`/`io.get` на kv-алиасе: 054 `relayScan` пишет live-ключ,
+  `GET /v1/parcels/:id` читает его как объект. `fixed`.
+- **#53** — ответ файлом: `content-type: text/plain`, `content-disposition:
+  attachment; filename="label.txt"`, тело — 93 байта этикетки. `fixed`.
+- **#56** — `status: created 201, existed 200`: первый POST 201, повтор с тем
+  же `clientRef` — 200 и тот же id. `fixed`.
+- **#58** — `io.update(..., { if: { version } })`: 10 параллельных
+  read-modify-write с ретраем по `Conflict` дали `version: 10` и все 10
+  символов. `fixed`.
+- **#59** — bare-job с `return;` выполнил работу и подтвердился:
+  `arcod:q:bare:dead` = 0. `fixed`.
+- **#60** — `mail` + mailpit отправили письмо, `endpoint` + `io.remote`
+  вызвали внешний сервис с `signal`. `fixed`.
+- **#61** — `io.dead('scan')` и `GET /v1/dead` отвечают 200 `[]`.
+  `fixed`.
+- **#63** — `uses store: sql` + `uses live: kv` + `bind live -> redis`
+  проходят `check`; `arcod_kv` в Postgres пуст, live-ключ лежит в Redis.
+  `fixed`.
+- **#64** — `auth op` без `errors: Unauthorized`: анонимный `GET /v1/me`
+  отвечает 401 `{"error":"Unauthorized"}`, не 500. `fixed`.
+- **#65** — `io.chat` вернул `usage {prompt:11, completion:7, total:18}`.
+  `fixed`.
+- **#66** — `io.chat(..., tools)` вернул `toolCalls: [{name:"lookup",
+  arguments:{q:"parcel"}}]`. `fixed`.
+- **#67** — `bind model -> openai(baseUrl: "http://localhost:9098/v1")`
+  попал в compose как `http://host.docker.internal:9098/v1` плюс
+  `extra_hosts: host-gateway`; запрос дошёл. `fixed`.
+
+Новый пробел:
+
+- **#69** — в мультиязычном модуле (node + python + go) `arcod check`
+  печатает A106 «flat impl/create.mjs», хотя тело лежит в
+  `impl/Hub/create.mjs`; `implBodiesFor` отдаёт плоский `Record<op, body>` и
+  проверка теряет путь. `arcod build --impl` при этом собирает все три
+  контекста. Спека и тела: `054-parcel-network/attempt-multilingual`.
+
+Итог: 054-parcel-network — node-система, `smoke.sh` → PASS (postgres, redis
+queue + kv, s3, mailpit; идемпотентные create/scan, байтовая этикетка,
+live-позиция из kv, письмо, агрегат, dead-letter, 409/400/404). Полный
+мультиязычный вариант сохранён как `partial` из-за #69.
