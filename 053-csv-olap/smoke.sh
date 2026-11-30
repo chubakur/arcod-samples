@@ -43,6 +43,17 @@ done
 curl -fsS "$BASE/healthz" >/dev/null || fail "service did not become healthy"
 say "health: ok (service + mysql + redis + s3 + clickhouse)"
 
+# The compiler writes the ClickHouse DDL to .arcod/build/clickhouse/schema.sql,
+# but it only applies it when CLICKHOUSE_URL is set in the build's environment —
+# and the build runs on the host, before the container has an address. A volume
+# that survived an earlier run hides this: the table is already there. A fresh
+# volume does not, and the consumer dies with "Table default.OrderEvent does
+# not exist" (CI run 46373122679). So the stack gets its schema here, once.
+docker compose -f "$COMPOSE" exec -T clickhouse \
+  clickhouse-client --user arcod --password arcod --multiquery \
+  < .arcod/build/clickhouse/schema.sql || fail "clickhouse schema was not applied"
+say "clickhouse: OrderEvent created from .arcod/build/clickhouse/schema.sql"
+
 # 1. One CSV with four data lines: three valid, one truncated.
 CSV='order_id,region,amount,at
 a-1,eu,1200,2026-11-20T10:00:00Z

@@ -41,7 +41,10 @@ DDL таблицы `OrderEvent` пишет сам `arcod build`:
 `.arcod/build/clickhouse/schema.sql` содержит
 `TTL toDateTime("at") + INTERVAL 90 DAY` и `ORDER BY ("at")`; типы
 `int → Int64`, `datetime → DateTime64(3)`. `arcod migrate --olap-url …`
-создаёт таблицы по HTTP 8123.
+создаёт таблицы по HTTP 8123. `smoke.sh` применяет этот файл сам — через
+`clickhouse-client` внутри контейнера, потому что `build` на хосте запускается
+раньше, чем у ClickHouse появляется адрес, и без этого на чистых данных
+консьюмер падает с `Table default.OrderEvent does not exist`.
 
 ## API
 
