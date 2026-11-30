@@ -64,3 +64,4 @@
 | 045 | Дежурства и инциденты: on-call, алерты с дедупом, SLA-эскалация, постмортем в S3, live-фид | sql, queue, blob, stream | done — [047-incident-response](047-incident-response/) |
 | 046 | Help desk: мультитенантность, IAM, роли, SLA, вложения, выгрузки | identity, sql, blob, queue | done — [048-support-desk](048-support-desk/) |
 | 047 | Сеть посылок: сканы, live-позиция, этикетка, письма | sql, kv, queue, blob, mail | partial — [054-parcel-network](054-parcel-network/) (node PASS; мультиязычный модуль node+python+go блокирует A106, #69) |
+| 048 | Лаборатория анализов: приём образцов, авто-флаги, счёт страховой | sql, kv, queue, blob, mail | partial — [055-sample-lab](055-sample-lab/) (3 рантайма node+go+python, 4 системы: postgres, redis, minio, mailpit; PASS; `check` блокирует A106 #69, A097 на поле записи #70, Python без джобов #71) |
