@@ -1,5 +1,7 @@
 # arcod-samples
 
+[![samples](https://github.com/chubakur/arcod-samples/actions/workflows/samples.yml/badge.svg)](https://github.com/chubakur/arcod-samples/actions/workflows/samples.yml)
+
 Песочница для языка [Arcod](https://github.com/chubakur/arcod): каждый каталог —
 отдельный небольшой backend-проект, описанный одним `.arc`-файлом и реализацией
 операций в `impl/*.mjs`.
@@ -39,18 +41,35 @@ NNN-slug/
 
 ## Требования
 
-- Node.js >= 22.18
-- Docker
-- `arcod` из `chubakur/arcod` (`npm link` в корне того репозитория)
+- Node.js >= 24 (так объявлено в `engines` самого Arcod)
+- `arcod` из `chubakur/arcod`: клон и `npm ci`, в npm пакета пока нет
+- Docker — только для `run` и `smoke.sh`; `check` работает без него
+
+```bash
+git clone https://github.com/chubakur/arcod.git
+cd arcod && npm ci --no-audit --no-fund && npm link   # даёт команду arcod
+```
 
 ## Общие команды
 
 ```bash
 cd NNN-slug
-arcod check                 # модель и предупреждения
+arcod check                 # модель и предупреждения, без Docker
 arcod build --impl          # генерация .arcod/build
 arcod run --impl --port ... # docker compose
 ./smoke.sh                  # e2e-проверка проекта
 ```
+
+## Что проверяет CI
+
+`.github/workflows/samples.yml` собирает язык из `chubakur/arcod@main`
+(`npm ci`, без npm-реестра) и делает две вещи:
+
+- **check** — `arcod check` по каждому каталогу с `main.arc`. Ошибка в модели
+  валит джоб и называет каталог; предупреждения не валят.
+- **smoke** — `./smoke.sh` на четырёх представителях, по одному на форму стека:
+  `001` (kv), `009` (mysql + minio + очередь), `036` (почта через Mailpit),
+  `053` (OLAP на ClickHouse). Красная строка матрицы называет возможность,
+  которая не выжила в реальном контейнере.
 
 Ветка и коммиты: `main`, тема коммита — `NNN: ...`.

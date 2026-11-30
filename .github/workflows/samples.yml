@@ -1,0 +1,109 @@
+name: samples
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Every job builds the language from chubakur/arcod at main, the way a reader
+# would: clone, npm ci, run. Nothing here needs the npm registry (arcod 0.1.0
+# is not published) and nothing here writes to the parent repository.
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: chubakur/arcod
+          path: arcod
+      - uses: actions/checkout@v4
+        with:
+          path: samples
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: install the language
+        working-directory: arcod
+        run: npm ci --no-audit --no-fund
+      - name: every sample is a model the compiler accepts
+        # A sample that does not typecheck is not a sample, it is a bug report
+        # nobody filed. The loop keeps going so one red file does not hide the
+        # other thirty-three; the exit code is the sum of the failures.
+        run: |
+          set -uo pipefail
+          failed=""
+          for dir in samples/*/; do
+            name=$(basename "$dir")
+            [ -f "$dir/main.arc" ] || continue
+            if out=$(node arcod/bin/arcod.mjs check "$dir" 2>&1); then
+              printf '%-30s %s\n' "$name" "$(printf '%s\n' "$out" | tail -1)"
+            else
+              printf '%-30s FAILED\n' "$name"
+              printf '%s\n' "$out" | sed 's/^/    /'
+              failed="$failed $name"
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::samples with errors:$failed"
+            exit 1
+          fi
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # One sample per shape of stack, not every sample: the point is that
+        # each capability survives a real container, and a red row names the
+        # capability. 001 is kv only, 009 adds mysql + minio + queue, 036 is
+        # the mail path (mailpit), 053 is the OLAP path (clickhouse).
+        sample:
+          - 001-expense-splitter
+          - 009-report-pipeline
+          - 036-notification-center
+          - 053-csv-olap
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: chubakur/arcod
+          path: arcod
+      - uses: actions/checkout@v4
+        with:
+          path: samples
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: install the language
+        working-directory: arcod
+        run: npm ci --no-audit --no-fund
+      - name: put arcod on PATH without a global install
+        # npm link writes into the runner's node prefix, which moves between
+        # images; a two-line wrapper is stable and easy to read in a log.
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nexec node "%s/arcod/bin/arcod.mjs" "$@"\n' "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/bin/arcod"
+          chmod +x "$RUNNER_TEMP/bin/arcod"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/arcod" --version
+      - name: docker is a prerequisite, say so once
+        run: docker compose version && docker info --format '{{.ServerVersion}}'
+      - name: smoke ${{ matrix.sample }}
+        working-directory: samples/${{ matrix.sample }}
+        run: ./smoke.sh
+      - name: logs when the smoke fails
+        if: failure()
+        working-directory: samples/${{ matrix.sample }}
+        run: |
+          for f in /tmp/arcod-sample-*.log; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"
+            tail -60 "$f"
+            echo "::endgroup::"
+          done
+          docker ps -a
+          if [ -f .arcod/build/docker-compose.yml ]; then
+            docker compose -f .arcod/build/docker-compose.yml logs --tail 80 || true
+          fi
