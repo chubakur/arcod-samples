@@ -224,7 +224,7 @@ service VectorStore : http {
     // Insert or replace one vector. Either values or text: text is embedded
     // with the deterministic hashing embedder (dim must agree). The slot
     // assignment is recomputed when the collection is trained.
-    public op upsertVector(collection: string, id: string, values: list<float> = [], meta: string = "{}", text: string = "") -> UpsertResult {
+    public op upsertVector(collection: string, id: string, values: list<float>?, meta: string = "{}", text: string = "") -> UpsertResult {
       route: "POST /v1/vectors"
       effects: store.find, store.fetch, store.insert, store.update, store.remove
       errors: Invalid, NotFound
@@ -261,7 +261,7 @@ service VectorStore : http {
     // k nearest neighbours. Either vector or text, not both: text is run
     // through the deterministic hashing embedder. exact=true skips the index
     // and scans the collection; the answer says which path was used.
-    public op query(collection: string, vector: list<float> = [], text: string = "", k: int = 5, filter: string = "", nprobe: int = 0, exact: bool = false, includeValues: bool = false) -> QueryResult {
+    public op query(collection: string, vector: list<float>?, text: string = "", k: int = 5, filter: string = "", nprobe: int = 0, exact: bool = false, includeValues: bool = false) -> QueryResult {
       route: "POST /v1/query"
       effects: store.find, store.fetch
       errors: Invalid, NotFound
