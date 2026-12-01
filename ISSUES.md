@@ -70,19 +70,48 @@
 | [#67](https://github.com/chubakur/arcod/issues/67) | openai(baseUrl:): localhost не переписывается на host.docker.internal, в отличие от endpoint (#42) | 050, `bind model` | fixed (проверено 30.11, d0af3fc: LLM_BASE_URL + extra_hosts) | 30.11.2026 |
 | [#59](https://github.com/chubakur/arcod/issues/59) | job: консьюмер с параметром, вернувший `undefined`, ретраится и уходит в dead-letter | 045, bare job | fixed (проверено 30.11, d0af3fc: bare-job acked, dead 0) | 30.11.2026 |
 | [#60](https://github.com/chubakur/arcod/issues/60) | impl: нет исходящего HTTP — почту и внешний API из op/job не вызвать | 045/047, письма и PagerDuty | fixed (проверено 30.11, d0af3fc: mail + endpoint `io.remote`) | 30.11.2026 |
-| [#69](https://github.com/chubakur/arcod/issues/69) | check: A106 срабатывает на корректно вложенное `impl/<service>/<op>` в мультиязычном модуле | 054, `attempt-multilingual` | open | 30.11.2026 |
-| [#70](https://github.com/chubakur/arcod/issues/70) | check: A097 считает поле записи `status: "<домен>"` исходом HTTP-операции | 055, `impl/Api/createSample.mjs` | open | 30.11.2026 |
-| [#71](https://github.com/chubakur/arcod/issues/71) | python: сервис не может владеть job-консьюмером — очередь только публикуется | 055, `Billing` | open | 30.11.2026 |
-| [#72](https://github.com/chubakur/arcod/issues/72) | olap: `datetime` в `where` уходит как ISO с T/Z, ClickHouse отвергает параметр `DateTime64` | 056, `usageSummary`/`settlePeriod` | open | 30.11.2026 |
-| [#73](https://github.com/chubakur/arcod/issues/73) | olap: `run` не применяет `clickhouse/schema.sql`, compose не публикует 8123 для `migrate` | 056, `smoke.sh` | open | 30.11.2026 |
-| [#74](https://github.com/chubakur/arcod/issues/74) | impl: top-level имя тела совпадает с внутренним именем рантайма — сервис падает на старте | 056, `const METRICS` | open | 30.11.2026 |
-| [#75](https://github.com/chubakur/arcod/issues/75) | build: сервису без sql достаётся весь SQL-чейнджлог в `migrations-service-<name>` | 057, `migrations-service-settlement`; 058, `migrations-service-segmenter` | open | 30.11.2026 |
-| [#76](https://github.com/chubakur/arcod/issues/76) | go: job-консьюмер не читает blob/sql — импорт несёт весь CSV через очередь | 058, `impl/Segmenter/segment.go` | open | 30.11.2026 |
-| [#77](https://github.com/chubakur/arcod/issues/77) | check: A003 срабатывает на слово «Redis» в комментарии внутри `service` | 059, комментарий в блоке `Api` | open | 30.11.2026 |
-| [#78](https://github.com/chubakur/arcod/issues/78) | check: одно имя операции в двух `service` — тело приписывается чужому рантайму (A027/A105) | 059, `Api.stats` + `Progress.stats` | open | 30.11.2026 |
-| [#79](https://github.com/chubakur/arcod/issues/79) | sql: `io.incr` на postgres падает `q is not defined` — счётчик не двигается | 060, компенсация `dropFlight` | open | 30.11.2026 |
+| [#69](https://github.com/chubakur/arcod/issues/69) | check: A106 срабатывает на корректно вложенное `impl/<service>/<op>` в мультиязычном модуле | 054, `attempt-multilingual` | fixed (проверено 01.12, f72aeb3: 054 `check` 0 ошибок) | 01.12.2026 |
+| [#70](https://github.com/chubakur/arcod/issues/70) | check: A097 считает поле записи `status: "<домен>"` исходом HTTP-операции | 055, `impl/Api/createSample.mjs` | fixed (проверено 01.12, f72aeb3: 055 `check` 0 ошибок; рантайм — #84) | 01.12.2026 |
+| [#71](https://github.com/chubakur/arcod/issues/71) | python: сервис не может владеть job-консьюмером — очередь только публикуется | 055, `Billing` | fixed (проверено 01.12, f72aeb3: 061 Python `auditAccepted` считает) | 01.12.2026 |
+| [#72](https://github.com/chubakur/arcod/issues/72) | olap: `datetime` в `where` уходит как ISO с T/Z, ClickHouse отвергает параметр `DateTime64` | 056, `usageSummary`/`settlePeriod` | fixed (закрыт; не перепроверен — 056 блокирован #82) | 30.11.2026 |
+| [#73](https://github.com/chubakur/arcod/issues/73) | olap: `run` не применяет `clickhouse/schema.sql`, compose не публикует 8123 для `migrate` | 056, `smoke.sh` | fixed (закрыт; не перепроверен — 056 блокирован #82) | 30.11.2026 |
+| [#74](https://github.com/chubakur/arcod/issues/74) | impl: top-level имя тела совпадает с внутренним именем рантайма — сервис падает на старте | 056, `const METRICS` | fixed (проверено 01.12, f72aeb3: 056 стартует; падение позже — #82) | 01.12.2026 |
+| [#75](https://github.com/chubakur/arcod/issues/75) | build: сервису без sql достаётся весь SQL-чейнджлог в `migrations-service-<name>` | 057, `migrations-service-settlement`; 058, `migrations-service-segmenter` | fixed (проверено 01.12, f72aeb3: в 057 таких сервисов нет) | 01.12.2026 |
+| [#76](https://github.com/chubakur/arcod/issues/76) | go: job-консьюмер не читает blob/sql — импорт несёт весь CSV через очередь | 058, `impl/Segmenter/segment.go` | **regressed**, переоткрыт: Go `BlobGet` без префикса `objects/`, который пишет Node (061) | 01.12.2026 |
+| [#77](https://github.com/chubakur/arcod/issues/77) | check: A003 срабатывает на слово «Redis» в комментарии внутри `service` | 059, комментарий в блоке `Api` | fixed (проверено 01.12, f72aeb3: 059 `check` 0 ошибок) | 01.12.2026 |
+| [#78](https://github.com/chubakur/arcod/issues/78) | check: одно имя операции в двух `service` — тело приписывается чужому рантайму (A027/A105) | 059, `Api.stats` + `Progress.stats` | fixed (проверено 01.12, f72aeb3: 059 `check` 0 ошибок) | 01.12.2026 |
+| [#79](https://github.com/chubakur/arcod/issues/79) | sql: `io.incr` на postgres падает `q is not defined` — счётчик не двигается | 060, компенсация `dropFlight` | fixed (закрыт; не перепроверен) | 30.11.2026 |
 | [#80](https://github.com/chubakur/arcod/issues/80) | saga: у job с `saga:` нет тела и нет наблюдаемого исхода — «провал» пишут шаги вручную | 060, отель 503 / отказ карты | open | 30.11.2026 |
-| [#81](https://github.com/chubakur/arcod/issues/81) | check: `file:` не принимает media type с параметрами (`text/plain; charset=utf-8`) | 060, `voucher` | open | 30.11.2026 |
+| [#81](https://github.com/chubakur/arcod/issues/81) | check: `file:` не принимает media type с параметрами (`text/plain; charset=utf-8`) | 060, `voucher` | fixed (проверено 01.12, f72aeb3: 060 + charset, 0 ошибок) | 01.12.2026 |
+| [#82](https://github.com/chubakur/arcod/issues/82) | impl: Node job-консьюмеры и шаги саги не подключаются при ключах тел `<service>/<op>` | 056, `startConsumers() {}`; 061, `OWN_OPS` пуст | open | 01.12.2026 |
+| [#83](https://github.com/chubakur/arcod/issues/83) | http: значения по умолчанию у параметров не применяются — параметр с default обязателен | 060 `createOffer(currency = "EUR")`; 061 `createCompany` | open | 01.12.2026 |
+| [#84](https://github.com/chubakur/arcod/issues/84) | runtime: поле записи `status` считается исходом HTTP-операции даже при чистом `check` | 061, `createBatch` с `status: "rejected"` → 500 | open | 01.12.2026 |
+| [#85](https://github.com/chubakur/arcod/issues/85) | go: одно тело — один файл операции; второй op даёт duplicate stub, W050 собирает 501 | 061, `validate.go` + `opArchive`; `validateBatch.go` → 501 | open | 01.12.2026 |
+
+## Перепроверка 01.12.2026 (перед 061)
+
+Закрыты после прошлой проверки: #69–#78, #79, #81 (30.11, 13:46–19:07 UTC).
+Чистый worktree `origin/main` = `f72aeb3`; контейнеры и `.arcod` удалены,
+сборка через `node /tmp/arcod-verify/bin/arcod.mjs`.
+
+* #69, #70, #74, #75, #77, #78, #81 — **не воспроизводятся**, статус `fixed`.
+  Проверены `check`/сборкой/стартом на 054, 055, 056, 057, 059 и на копии 060
+  с `file: "text/plain; charset=utf-8"`; комментарии с выводом в issue.
+* #71 — **fixed**: Python-сервис `TaxDesk` в 061 владеет консьюмером
+  `auditAccepted`; smoke PASS, `GET /v1/audit` → `{batches:1, vatCents:6650}`.
+* #76 — **regressed, переоткрыт**: Node пишет ключ с префиксом `objects/`,
+  Go `BlobGet` читает без него; в moto лежит `objects/batches/<id>.json`, а
+  Go-валидатор получает «batch object not found». Обход в 061 — `objects/ + key`.
+* #72, #73 — закрыты, но **не перепроверены**: 056-smoke не доходит до
+  ClickHouse, потому что Node-консьюмеры не стартуют (#82).
+* #79 — закрыт, **не перепроверен** (для чистого теста нужен отдельный
+  postgres-спек; 060 зависит от #82).
+
+061-tax-invoice-clearing — PASS: 3 рантайма (node+go+python), 6 внешних систем
+(postgres, redis, s3, keycloak, mailpit, мок налогового шлюза), 2 фоновых
+консьюмера (Go archive, Python audit). `check` 0 ошибок. Из-за #82
+регистрация пакета синхронная; из-за #76 Go читает `objects/`-ключ; поле
+`status` переименовано в `phase` из-за #84. Новые #82–#85.
 
 ## Перепроверка 30.11.2026 (перед 060)
 
