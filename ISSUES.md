@@ -87,8 +87,9 @@
 | [#83](https://github.com/chubakur/arcod/issues/83) | http: значения по умолчанию у параметров не применяются — параметр с default обязателен | 060 `createOffer(currency = "EUR")`; 061 `createCompany` | fixed (проверено 01.12, `8cbaccb`) | 01.12.2026 |
 | [#84](https://github.com/chubakur/arcod/issues/84) | runtime: поле записи `status` считается исходом HTTP-операции даже при чистом `check` | 061, `createBatch` с `status: "rejected"` → 500 | fixed (проверено 01.12, `8cbaccb`) | 01.12.2026 |
 | [#85](https://github.com/chubakur/arcod/issues/85) | go: одно тело — один файл операции; второй op даёт duplicate stub, W050 собирает 501 | 061, `validate.go` + `opArchive`; `validateBatch.go` → 501 | fixed (проверено 01.12, `8cbaccb`) | 01.12.2026 |
-| [#86](https://github.com/chubakur/arcod/issues/86) | external service: `io.remote` бросает исключение на 4xx — тело ошибки внешнего сервиса нельзя отобразить в объявленный error | 062, `impl/Api/createRun.mjs` + `remoteCall` в сборке | open | 01.12.2026 |
-| [#87](https://github.com/chubakur/arcod/issues/87) | kv: Node-алиас пишет под `msg:` и в конверте, Go-кит читает сырой ключ — один Redis, два пространства имён | 063, `io.set('limit:…')` + Go `io.KV.Get`; `io.get('usage:…')` → null | open | 01.12.2026 |
+| [#86](https://github.com/chubakur/arcod/issues/86) | external service: `io.remote` бросает исключение на 4xx — тело ошибки внешнего сервиса нельзя отобразить в объявленный error | 062, `impl/Api/createRun.mjs` + `remoteCall` в сборке | fixed (проверено 01.12, `30d128e`: 400 с JSON → `{status, body}`) | 01.12.2026 |
+| [#87](https://github.com/chubakur/arcod/issues/87) | kv: Node-алиас пишет под `msg:` и в конверте, Go-кит читает сырой ключ — один Redis, два пространства имён | 063, `io.set('limit:…')` + Go `io.KV.Get`; `io.get('usage:…')` → null | fixed (проверено 01.12, `30d128e`: node set → go get, go incr → node counter) | 01.12.2026 |
+| [#88](https://github.com/chubakur/arcod/issues/88) | python: в ките нет blob — Python-джоб не может прочитать объект S3, только сообщение очереди | 064, `Normalizer` на `uses files: blob` → A115 | open | 01.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -1017,3 +1018,43 @@ approve; publish v1/v2, JSON из S3 с `application/json` и `bundle.json`,
   в пяти телах под разными именами.
 
 Итог: 058 — `done`, 5 внешних систем, 3 рантайма, 3 консьюмера.
+
+## Перепроверка 01.12.2026 (перед 064) и 064-open-banking-recon
+
+Компилятор обновлён до `30d128e` (python kv facade B183). Чистый worktree
+`origin/main` = `30d128e`, без `.arcod` и контейнеров, сборка через
+`node /tmp/arcod-verify/bin/arcod.mjs`, глобальный `npm link` не тронут.
+
+Закрыты после прошлой проверки два issue, оба проверены на чистом состоянии:
+
+* **#86** (io.remote бросает на 4xx) — **fixed**. Минимальная спека с внешним
+  endpoint-моком, отвечающим `400 {"error":"Invalid","reason":"unknown country"}`:
+  `POST /v1/pay` → 400 с объявленным `Invalid`, не 500. Throw остался только
+  для не-JSON тела.
+* **#87** (node/go kv — два пространства) — **fixed**. Минимальный модуль
+  Node `Api` + Go `Meter` на одном `counters: kv`: `io.set('limit:x','100000')`
+  → Go `io.KV.Get` → `{"value":"100000","found":true}`; Go `io.KV.Incr('usage:x',1)`
+  → Node `io.counter('usage:x',1)` → 2. В Redis `msg:limit:x` (конверт) и
+  сырой `usage:x` (счётчик) — как задумано в B174.
+
+064-open-banking-recon — PASS: три рантайма (node + go + python), 6 внешних
+систем (postgres, redis, s3, keycloak, mailpit, мок банка), два консьюмера
+(Go-дедуп, Python-нормализация) и Node-джобы нормализации/сверки. `check` —
+0 ошибок, 10 предупреждений (W012/W015). `smoke.sh`: 401/409, пять вебхуков
+и идемпотентный повтор, Go поймал дубль (risk 60), Python свёл ссылки и
+поставил комиссию 50, сверка 2/3/20000, CSV из S3 с телом банка, письмо,
+403 для чужого.
+
+Новые пробелы:
+
+* **#88** — Python-кит не несёт blob: `uses files: blob` → A115, поэтому
+  Python-нормализатор получает транзакции сообщением и не может прочитать
+  выписку из S3.
+* **#76** (open) — Go-кит без sql/blob: `expectedCurrency` едет в сообщении,
+  сырой JSON архивирует Node. Комментарий с 064 добавлен.
+* **#39** (open) — общего impl-модуля нет: `canonicalRef` продублирован в
+  Go и Python; A093 ловит только совпадение имён. Комментарий добавлен.
+
+Обходы: `phase` вместо `status` (#84), `io.set`/`io.counter` по одному
+проводу (#87), 4xx банка читается из `{status, body}` (#86), CSV — `file:` +
+`blobGetBytes` (#53/#81).
