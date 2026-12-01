@@ -54,7 +54,7 @@
 | 035 | Магазин: каталог, заказы в очередь, оплата внешним сервисом, картинки | sql, queue, blob, endpoint, identity | partial — [010-shop-checkout](010-shop-checkout/) (sql, queue, blob, endpoint + consumer; IAM не подключён, find сломан) |
 | 036 | Центр уведомлений: шаблоны, fan-out, почта, ретраи, аналитика | sql, queue, blob, endpoint, ids | done — [036-notification-center](036-notification-center/) (OLAP заменён строками в SQL: адаптера clickhouse нет, #26) |
 | 037 | Приём данных: CSV в S3, задания, агрегаты в ClickHouse, отчёты | blob, queue, olap, sql | done — [053-csv-olap](053-csv-olap/) |
-| 038 | Мультитенантный SaaS: IAM, изоляция, квоты, аудит, письма | identity, sql, kv, mail | todo |
+| 038 | Мультитенантный SaaS: IAM, изоляция, квоты, аудит, письма | identity, sql, kv, mail | done — [063-tenant-control](063-tenant-control/) (3 рантайма node+go+python, 6 систем: keycloak, postgres, redis, minio, mailpit, HTTP-сервисы Meter/Audit; Go-консьюмер `usage` и Python-консьюмер `audit`; `check` 0 ошибок, PASS; kv не межъязыковой — #87, лимит едет в сообщении) |
 | 039 | Совместная работа: поток, БД, вложения в S3, присутствие | stream, sql, blob, kv | todo |
 | 040 | Подписание документов: S3, IAM, аудит, приглашения, напоминания | blob, identity, sql, mail, queue | todo |
 | 041 | CI-оркестратор: очередь прогонов, артефакты в S3, статусы, отмена | queue, blob, sql, endpoint | done — [037-ci-orchestrator](037-ci-orchestrator/) |
