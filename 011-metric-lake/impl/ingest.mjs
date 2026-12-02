@@ -76,18 +76,22 @@ export async function ingest(input, io) {
     return { error: 'Conflict' };
   }
 
+  // The raw rows go straight to ClickHouse. The batch row above is the
+  // idempotency fact; there is no SQL Point table to keep in sync.
   for (const point of clean) {
-    await io.insert('Point', {
+    await io.olapAppend('SampleEvent', {
       id: await io.new(),
+      batchId,
       metric,
-      batch: batchId,
       slot: slotOf(point.ts),
       ts: new Date(point.ts).toISOString(),
       value: point.value,
     });
   }
 
-  await io.queuePublish('rollup', batchId);
+  // ClickHouse inserts are visible a moment later; give the monitor check a
+  // one-second head start instead of racing the column store.
+  await io.queuePublishLater('rollup', batchId, 1);
   return {
     result: { batchId, accepted: clean.length, duplicate: false, first, last },
   };

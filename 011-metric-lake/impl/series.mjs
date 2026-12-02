@@ -4,21 +4,6 @@ function seriesIso(ms) {
   return new Date(ms).toISOString();
 }
 
-async function allBuckets(io, metric) {
-  const out = [];
-  let cursor = null;
-  for (let page = 0; page < 20; page += 1) {
-    const query = { where: { metric }, order: 'slot asc', limit: 500 };
-    if (cursor) query.cursor = cursor;
-    const found = await io.find('Bucket', query);
-    const items = found.items || [];
-    for (const item of items) out.push(item);
-    cursor = found.next || null;
-    if (!cursor || items.length === 0) break;
-  }
-  return out;
-}
-
 export async function series(input, io) {
   const metric = String(input.metric || '').trim();
   if (!metric) return { error: 'Invalid' };
@@ -31,19 +16,35 @@ export async function series(input, io) {
   if (toMs - fromMs > 366 * 24 * 3600 * 1000) return { error: 'Invalid' };
   if (!STEPS.has(step)) return { error: 'Invalid' };
 
-  const buckets = await allBuckets(io, metric);
-  if (buckets.length === 0) return { error: 'NotFound' };
+  // One range scan in ClickHouse, one row per minute. The step rollup is a
+  // small map over those rows; it is not a full table scan in the body.
+  const rows = await io.olapSelect('SampleEvent', {
+    where: {
+      metric,
+      ts: { gte: seriesIso(fromMs), lte: seriesIso(toMs) },
+    },
+    groupBy: ['slot'],
+    metrics: [
+      { name: 'cnt', op: 'count', field: 'id' },
+      { name: 'total', op: 'sum', field: 'value' },
+      { name: 'lo', op: 'min', field: 'value' },
+      { name: 'hi', op: 'max', field: 'value' },
+    ],
+    order: 'slot asc',
+    limit: 10000,
+  });
+  if (rows.length === 0) return { error: 'NotFound' };
 
   const groups = new Map();
   let total = 0;
-  for (const bucket of buckets) {
-    const at = Date.parse(String(bucket.slot));
+  for (const row of rows) {
+    const at = Date.parse(String(row.slot));
     if (!Number.isFinite(at) || at < fromMs || at > toMs) continue;
     const key = Math.floor(at / (step * 1000)) * step * 1000;
-    const cnt = Number(bucket.cnt || 0);
-    const sum = Number(bucket.total || 0);
-    const lo = Number(bucket.lo);
-    const hi = Number(bucket.hi);
+    const cnt = Number(row.cnt || 0);
+    const sum = Number(row.total || 0);
+    const lo = Number(row.lo);
+    const hi = Number(row.hi);
     const acc = groups.get(key);
     if (!acc) {
       groups.set(key, { slot: seriesIso(key), cnt, total: sum, lo, hi });

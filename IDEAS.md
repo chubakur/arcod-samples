@@ -26,7 +26,7 @@
 | 007 | Векторное хранилище: эмбеддинги, IVF-индекс, фильтры | — | done — [007-vector-store](007-vector-store/) |
 | 008 | Движок workflow: состояния, таймеры, ретраи, компенсации | — | done — [008-flow-engine](008-flow-engine/) |
 | 009 | Report pipeline: S3 → outbox → RabbitMQ → консьюмер → MySQL | blob, queue, sql | done — [009-report-pipeline](009-report-pipeline/) |
-| 010 | Time-series API: приём через очередь, downsampling, retention | olap, queue, sql | partial — [011-metric-lake](011-metric-lake/) (olap нет в языке, #26; холодный слой — S3) |
+| 010 | Time-series API: приём через очередь, downsampling, retention | olap, queue, sql | done — [011-metric-lake](011-metric-lake/) (ClickHouse: сырые SampleEvent, range-scan и TTL 30d; rollup только monitor; smoke PASS) |
 | 011 | Email-to-API мост: письмо → вебхук, вложение в S3, журнал | mail, blob, sql | done — [038-email-to-api](038-email-to-api/) (mail — внешний HTTP-провайдер: у capability нет эффектов, #33) |
 | 012 | Feature store: online/offline консистентность, версии фич | sql, kv, olap | partial — [040-feature-store](040-feature-store/) (olap-адаптера нет, #26; kv-слой в arcod_kv, #37, #52) |
 | 013 | Зоны доставки: полигоны и тарифы, кэш, геокодер | sql, kv, endpoint | done — [041-delivery-zones](041-delivery-zones/) (kv-кэш в SQL: A094/#37, Redis — очередь; обход зависания unique — #54) |

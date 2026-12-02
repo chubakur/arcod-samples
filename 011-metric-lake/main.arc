@@ -9,14 +9,16 @@ module metric_lake @0.1.0 {
 use capability arcod.std.sql @1
 use capability arcod.std.queue @1
 use capability arcod.std.blob @1
+use capability arcod.std.olap @1
 use capability arcod.std.ids @1
 
 type BatchId = uuid
 type ExportId = uuid
 type Stamp = string
 
-// One raw measurement. Points live in the hot store under a short TTL and are
-// folded into minute buckets by the consumer.
+// One raw measurement. The exact instant and its minute slot both live in
+// ClickHouse: the column store owns retention and the range scan, and the
+// rollup job only checks monitors against the batch.
 type Sample = {
   ts: datetime,
   value: float
@@ -34,24 +36,14 @@ type Batch = {
   receivedAt: datetime
 }
 
-type Point = {
+// One row in the column store. slot is the minute bucket; ts is the instant.
+type SampleEvent = {
   id: uuid,
+  batchId: BatchId,
   metric: string,
-  batch: BatchId,
   slot: Stamp,
   ts: datetime,
   value: float
-}
-
-type Bucket = {
-  id: uuid,
-  metric: string,
-  slot: Stamp,
-  cnt: int,
-  total: float,
-  lo: float,
-  hi: float,
-  updatedAt: datetime
 }
 
 type Monitor = {
@@ -116,7 +108,7 @@ type Sweep = {
   horizonHours: int,
   cutoff: Stamp,
   points: int,
-  buckets: int,
+  batches: int,
   report: string,
   at: datetime
 }
@@ -137,33 +129,40 @@ error Conflict
 service MetricLake : http {
   uses store: sql(ttl: 2592000s)
   uses events: queue
+  uses analytics: olap(orderBy: "ts", ttl: 30d)
   uses archive: blob
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.remove, uuid.new, events.publish, archive.put, archive.get, Alerter.notify
+    allow store.insert, store.fetch, store.update, store.find, store.remove,
+          uuid.new, events.publish, events.publishLater,
+          archive.put, archive.get,
+          analytics.append, analytics.select,
+          Alerter.notify
     deny net, fs, exec
   }
 
   rules {
     unique Batch.(metric, idem)
-    unique Bucket.(metric, slot)
     unique Monitor.metric
   }
 
   contract {
+    // Raw samples land in ClickHouse in the request; the batch row is the
+    // idempotency fact, and the queue only asks for a monitor check.
     public op ingest(metric: string, idem: string, samples: list<Sample>) -> Receipt {
       route: "POST /v1/metrics/:metric/points"
-      effects: store.find, store.insert, uuid.new, events.publish
+      effects: store.find, store.insert, analytics.append, uuid.new, events.publishLater
       errors: Invalid, Conflict
       post: result != null
       on error Invalid: metric != null
       on error Conflict: metric != null
     }
 
+    // One range scan over the column store, then a step rollup in the body.
     public op series(metric: string, from: Stamp, to: Stamp, step: int = 60) -> Series {
       route: "GET /v1/metrics/:metric/series"
-      effects: store.find
+      effects: analytics.select
       errors: Invalid, NotFound
       post: result != null
       on error Invalid: metric != null
@@ -181,7 +180,7 @@ service MetricLake : http {
 
     public op publishExport(metric: string, from: Stamp, to: Stamp) -> ExportRec {
       route: "POST /v1/metrics/:metric/export"
-      effects: store.find, store.insert, archive.put, uuid.new
+      effects: analytics.select, store.insert, archive.put, uuid.new
       errors: Invalid, NotFound
       post: result != null
       on error Invalid: metric != null
@@ -196,9 +195,12 @@ service MetricLake : http {
       on error NotFound: id != null
     }
 
+    // Retention is the ClickHouse TTL. Sweep reports how many raw rows are
+    // already past the horizon and removes the control rows (Batch) that
+    // point at them; a returned point count is not a deleted count.
     public op sweep(horizonHours: int = 24) -> Sweep {
       route: "POST /v1/admin/sweep"
-      effects: store.find, store.remove, archive.put
+      effects: analytics.select, store.find, store.remove, archive.put
       errors: Invalid
       post: result != null
       on error Invalid: horizonHours != null
@@ -206,18 +208,18 @@ service MetricLake : http {
 
     public op stats(metric: string) -> Series {
       route: "GET /v1/metrics/:metric/stats"
-      effects: store.find
+      effects: analytics.select
       errors: NotFound
       post: result != null
       on error NotFound: metric != null
     }
 
-    // The consumer: folds one accepted batch into minute buckets, then raises an
-    // alert through the external service when a bucket crosses its monitor.
+    // The consumer checks one accepted batch against the monitor. The raw
+    // rows are already in ClickHouse; this job does not fold buckets.
     job rollup(batchId: BatchId) {
       on: events.rollup
       retry: 2
-      effects: store.fetch, store.find, store.insert, store.update, uuid.new, Alerter.notify
+      effects: store.fetch, store.find, store.update, store.insert, analytics.select, uuid.new, Alerter.notify
       errors: none
     }
   }
@@ -226,6 +228,7 @@ service MetricLake : http {
 environment dev {
   bind store -> mysql(host: "db", port: 3306)
   bind events -> redis(host: "queue", port: 6379)
+  bind analytics -> clickhouse
   bind archive -> s3(host: "s3", port: 9000)
   bind uuid -> local
   bind Alerter -> endpoint(url: "http://localhost:9099")

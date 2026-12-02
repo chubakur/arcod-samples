@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + redis + s3 + external alerting endpoint.
-# Ingest -> redis queue -> rollup consumer -> buckets -> series/export/retention.
+# End-to-end: clickhouse + mysql + redis + s3 + external alerting endpoint.
+# Ingest -> ClickHouse rows -> delayed rollup monitor -> series/export/retention.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -48,8 +48,10 @@ MON=$(curl -fsS -X PUT "$BASE/v1/metrics/api_latency/monitor" \
 say "monitor: api_latency > 25"
 
 NOW=$(node -e 'console.log(Date.now())')
-TS1=$(node -e "console.log(new Date($NOW-90000).toISOString())")
-TS2=$(node -e "console.log(new Date($NOW-60000).toISOString())")
+# Keep all four samples in one 5-minute bucket so step=300 is deterministic.
+BASE5=$(node -e "console.log(Math.floor(($NOW-600000)/300000)*300000)")
+TS1=$(node -e "console.log(new Date($BASE5+1000).toISOString())")
+TS2=$(node -e "console.log(new Date($BASE5+61000).toISOString())")
 OLD=$(node -e "console.log(new Date($NOW-7200000).toISOString())")
 
 B1=$(curl -fsS -X POST "$BASE/v1/metrics/api_latency/points" \
@@ -69,7 +71,7 @@ B2=$(curl -fsS -X POST "$BASE/v1/metrics/api_latency/points" \
 say "idempotency: duplicate batch-1 returns $BID"
 
 # 3. The consumer folds the batch into minute buckets.
-FROM=$(node -e "console.log(new Date($NOW-600000).toISOString())")
+FROM=$(node -e "console.log(new Date($BASE5-60000).toISOString())")
 TO=$(node -e "console.log(new Date($NOW+60000).toISOString())")
 for _ in $(seq 1 30); do
   S=$(curl -fsS "$BASE/v1/metrics/api_latency/series?from=$FROM&to=$TO&step=60" || true)
@@ -94,7 +96,7 @@ done
 say "alert: external endpoint got hi=30 > threshold=25"
 
 # 5. A bigger value raises a second alert and moves the peak.
-TS3=$(node -e "console.log(new Date(Date.now()-30000).toISOString())")
+TS3=$(node -e "console.log(new Date($BASE5+121000).toISOString())")
 curl -fsS -X POST "$BASE/v1/metrics/api_latency/points" -H 'content-type: application/json' \
   -d "{\"idem\":\"batch-2\",\"samples\":[{\"ts\":\"$TS3\",\"value\":500}]}" >/dev/null
 for _ in $(seq 1 30); do
@@ -103,10 +105,16 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 [ "$(printf '%s' "$S" | jq -r '[.points[].hi] | max')" = "500" ] || fail "peak did not reach 500"
+# The rollup message is delayed by one second (ClickHouse visibility), so give
+# the alert the same 30-second window as the series.
+for _ in $(seq 1 30); do
+  [ "$(wc -l < "$ALERTS" | tr -d ' ')" -ge 2 ] && break
+  sleep 1
+done
 [ "$(wc -l < "$ALERTS" | tr -d ' ')" -ge 2 ] || fail "second alert was not delivered"
 say "alert: second batch moved the peak to 500"
 
-# 6. Step aggregation is computed over stored buckets, not raw points.
+# 6. Step aggregation is computed over column-store minute rows, not raw SQL.
 S5=$(curl -fsS "$BASE/v1/metrics/api_latency/series?from=$FROM&to=$TO&step=300")
 [ "$(printf '%s' "$S5" | jq -r '.points | length')" = "1" ] || fail "step=300 did not collapse to one bucket"
 [ "$(printf '%s' "$S5" | jq -r '.points[0].cnt')" = "4" ] || fail "step=300 lost points"
@@ -127,9 +135,10 @@ OLD_B=$(curl -fsS -X POST "$BASE/v1/metrics/cron_gap/points" -H 'content-type: a
   -d "{\"idem\":\"old-1\",\"samples\":[{\"ts\":\"$OLD\",\"value\":7}]}")
 [ "$(printf '%s' "$OLD_B" | jq -r .accepted)" = "1" ] || fail "old point was not accepted"
 SW=$(curl -fsS -X POST "$BASE/v1/admin/sweep?horizonHours=1")
-[ "$(printf '%s' "$SW" | jq -r .points)" -ge 1 ] || fail "sweep removed no old points"
+[ "$(printf '%s' "$SW" | jq -r .points)" -ge 1 ] || fail "sweep saw no old points"
+[ "$(printf '%s' "$SW" | jq -r .batches)" -ge 1 ] || fail "sweep removed no old batches"
 [ "$(printf '%s' "$SW" | jq -r .report)" != "null" ] || fail "sweep wrote no retention report"
-say "retention: sweep(1h) removed $(printf '%s' "$SW" | jq -r .points) point(s)"
+say "retention: sweep(1h) saw $(printf '%s' "$SW" | jq -r .points) old point(s), removed $(printf '%s' "$SW" | jq -r .batches) batch row(s); ClickHouse TTL owns the rows"
 
 # 9. Errors are typed, not 500s.
 CODE=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$BASE/v1/metrics/api_latency/points" \
