@@ -149,14 +149,18 @@ service Api : http {
       post: result.ok
     }
 
-    auth op createRepo(name: string, slug: string, ownerEmail: email) -> Repo {
+    // The owner is the verified caller: subject and address both come from the
+    // token. Unavailable means the token carried no address, so the review
+    // letter would have no recipient.
+    auth op createRepo(name: string, slug: string) -> Repo {
       route: "POST /v1/repos"
       status: 201
-      errors: Unauthorized, Invalid, Conflict
+      errors: Unauthorized, Invalid, Conflict, Unavailable
       post: result.id != null
       on error Unauthorized: slug != null
       on error Invalid: slug != null
       on error Conflict: slug != null
+      on error Unavailable: slug != null
     }
 
     // One commit carries the files it writes; the body is the new content of

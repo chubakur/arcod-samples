@@ -213,14 +213,19 @@ service Api : http {
       post: result.ok
     }
 
-    auth op createProject(name: string, code: string, country: string, methodology: string, ownerEmail: email) -> Project {
+    // The owner is the verified caller, never a body field: ownerId and
+    // ownerEmail both come from the token, so the address the letters go to is
+    // the one the identity provider asserted. Unavailable means the token was
+    // signed without an address and there is nobody to write to.
+    auth op createProject(name: string, code: string, country: string, methodology: string) -> Project {
       route: "POST /v1/projects"
       status: 201
-      errors: Unauthorized, Invalid, Conflict
+      errors: Unauthorized, Invalid, Conflict, Unavailable
       post: result.id != null
       on error Unauthorized: code != null
       on error Invalid: code != null
       on error Conflict: code != null
+      on error Unavailable: code != null
     }
 
     // Issuing a batch is asynchronous: the row is pending, the attestation

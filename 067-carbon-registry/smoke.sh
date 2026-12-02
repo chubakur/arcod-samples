@@ -87,12 +87,12 @@ BEN=$(token ben)
 [ -n "$BEN" ] || fail "no token for ben"
 
 say "project"
-C=$(post_public /v1/projects '{"name":"Kariba Forest","code":"KAR-01","country":"ZW","methodology":"VCS-001","ownerEmail":"ann@example.com"}')
+C=$(post_public /v1/projects '{"name":"Kariba Forest","code":"KAR-01","country":"ZW","methodology":"VCS-001"}')
 [ "$C" = "401" ] || fail "anonymous createProject answered $C"
-C=$(post /v1/projects "$ANN" '{"name":"Kariba Forest","code":"KAR-01","country":"ZW","methodology":"VCS-001","ownerEmail":"ann@example.com"}')
+C=$(post /v1/projects "$ANN" '{"name":"Kariba Forest","code":"KAR-01","country":"ZW","methodology":"VCS-001"}')
 [ "$C" = "201" ] || fail "createProject answered $C: $(cat "$BODY")"
 PROJ=$(J .id)
-C=$(post /v1/projects "$ANN" '{"name":"Kariba Forest","code":"KAR-01","country":"ZW","methodology":"VCS-001","ownerEmail":"ann@example.com"}')
+C=$(post /v1/projects "$ANN" '{"name":"Kariba Forest","code":"KAR-01","country":"ZW","methodology":"VCS-001"}')
 [ "$C" = "409" ] || fail "duplicate project code answered $C"
 say "project: $PROJ, duplicate 409"
 
@@ -173,7 +173,7 @@ done
 say "archive: transferred 100, retired 50, rows $ARCHIVED"
 
 say "guard rejection"
-PROJ2=$(curl -sS -X POST "$BASE/v1/projects" -H "content-type: application/json" -H "authorization: Bearer $ANN" -d '{"name":"Tampered Ridge","code":"TAM-01","country":"BR","methodology":"CDM-01","ownerEmail":"ann@example.com"}' | jq -r .id)
+PROJ2=$(curl -sS -X POST "$BASE/v1/projects" -H "content-type: application/json" -H "authorization: Bearer $ANN" -d '{"name":"Tampered Ridge","code":"TAM-01","country":"BR","methodology":"CDM-01"}' | jq -r .id)
 docker compose -f "$COMPOSE" exec -T queue redis-cli SET "msg:ranges:$PROJ2" '{"b":"[{\"batchId\":\"foreign-batch\",\"start\":1,\"end\":100}]","h":null}' >/dev/null
 C=$(post "/v1/projects/$PROJ2/batches" "$ANN" '{"vintage":2022,"quantity":100}')
 [ "$C" = "202" ] || fail "second project issue answered $C"

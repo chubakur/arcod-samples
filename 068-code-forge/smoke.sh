@@ -127,14 +127,14 @@ BEN=$(token ben)
 [ -n "$BEN" ] || fail "no token for ben"
 
 say "repository"
-C=$(post /v1/repos none '{"name":"Payments","slug":"payments","ownerEmail":"ann@example.com"}')
+C=$(post /v1/repos none '{"name":"Payments","slug":"payments"}')
 [ "$C" = "401" ] || fail "anonymous createRepo answered $C"
-C=$(post /v1/repos "$ANN" '{"name":"Payments","slug":"Pay ments","ownerEmail":"ann@example.com"}')
+C=$(post /v1/repos "$ANN" '{"name":"Payments","slug":"Pay ments"}')
 [ "$C" = "400" ] || fail "an invalid slug answered $C"
-C=$(post /v1/repos "$ANN" '{"name":"Payments","slug":"payments","ownerEmail":"ann@example.com"}')
+C=$(post /v1/repos "$ANN" '{"name":"Payments","slug":"payments"}')
 [ "$C" = "201" ] || fail "createRepo answered $C: $(cat "$BODY")"
 REPO=$(J .id)
-C=$(post /v1/repos "$ANN" '{"name":"Payments again","slug":"payments","ownerEmail":"ann@example.com"}')
+C=$(post /v1/repos "$ANN" '{"name":"Payments again","slug":"payments"}')
 [ "$C" = "409" ] || fail "duplicate slug answered $C"
 say "repo: $REPO, duplicate slug 409"
 
