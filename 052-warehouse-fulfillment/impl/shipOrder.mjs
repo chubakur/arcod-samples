@@ -27,7 +27,8 @@ export async function shipOrder(input, io) {
   const result = reply && reply.body ? reply.body : reply;
   if (!reply || reply.status !== 200 || !result || !result.tracking) {
     const status = reply ? reply.status : 0;
-    throw new Error('carrier ' + carrier + ' rejected shipment: HTTP ' + status);
+    const detail = result && result.error ? ' (' + String(result.error) + ')' : '';
+    throw new Error('carrier ' + carrier + ' rejected shipment: HTTP ' + status + detail);
   }
 
   const now = new Date().toISOString();
@@ -46,13 +47,12 @@ export async function shipOrder(input, io) {
 
   for (const row of held.items || []) {
     await io.update('Reservation', row.id, { status: 'shipped' });
-    const product = await io.fetch('Product', row.productId);
-    if (product) {
-      await io.update('Product', product.id, {
-        onHand: Math.max(0, Number(product.onHand || 0) - Number(row.qty || 0)),
-        reserved: Math.max(0, Number(product.reserved || 0) - Number(row.qty || 0)),
-      });
-    }
+    const units = Number(row.qty || 0);
+    // onHand and reserved move in one guarded UPDATE: a crash cannot leave the
+    // two counters out of step, and neither can go below zero.
+    await io.updateWhere('Product',
+      { id: row.productId, onHand: { gte: units }, reserved: { gte: units } },
+      { onHand: { inc: -units }, reserved: { inc: -units } });
     await io.insert('Movement', {
       id: await io.new(),
       productId: row.productId,

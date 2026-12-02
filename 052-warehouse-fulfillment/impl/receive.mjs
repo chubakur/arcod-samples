@@ -40,7 +40,7 @@ export async function receive(input, io) {
     ref: code,
     createdAt: now,
   });
-  await io.update('Product', productId, { onHand: Number(product.onHand || 0) + qty });
+  await io.updateWhere('Product', { id: productId }, { onHand: { inc: qty } });
   await io.publish('ops', { type: 'stock', event: 'received', productId, sku: product.sku, qty, bin });
   await io.queuePublish('restock', productId);
   return { result: batch };

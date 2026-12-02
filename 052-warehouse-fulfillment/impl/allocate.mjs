@@ -40,8 +40,9 @@ export async function allocate(input, io) {
       if ((prior.items || []).length > 0) continue;
 
       const take = Math.min(remaining, need);
+      const reservationId = await io.new();
       await io.insert('Reservation', {
-        id: await io.new(),
+        id: reservationId,
         orderId,
         lineId: line.id,
         productId: line.productId,
@@ -50,17 +51,20 @@ export async function allocate(input, io) {
         status: 'held',
         createdAt: now,
       });
-      const left = remaining - take;
-      await io.update('Batch', batch.id, {
-        remaining: left,
-        status: left === 0 ? 'depleted' : 'open',
-      });
-      const product = await io.fetch('Product', line.productId);
-      if (product) {
-        await io.update('Product', product.id, {
-          reserved: Number(product.reserved || 0) + take,
-        });
+      // The guard is the reservation: another consumer may have taken these
+      // units after the read, so updated: 0 means "try the next lot".
+      const moved = await io.updateWhere('Batch',
+        { id: batch.id, status: 'open', remaining: { gte: take } },
+        { remaining: { inc: -take } });
+      if (!moved || moved.updated === 0) {
+        await io.update('Reservation', reservationId, { status: 'released' });
+        continue;
       }
+      if (Number((moved.record && moved.record.remaining) || 0) === 0) {
+        await io.updateWhere('Batch', { id: batch.id, remaining: 0 }, { status: 'depleted' });
+      }
+      // reserved is a counter: inc is one UPDATE, not a read-modify-write.
+      await io.updateWhere('Product', { id: line.productId }, { reserved: { inc: take } });
       await io.insert('Movement', {
         id: await io.new(),
         productId: line.productId,
@@ -74,7 +78,9 @@ export async function allocate(input, io) {
       need -= take;
     }
     if (lineAllocated !== Number(line.allocated || 0)) {
-      await io.update('OrderLine', line.id, { allocated: lineAllocated });
+      await io.updateWhere('OrderLine',
+        { id: line.id, allocated: Number(line.allocated || 0) },
+        { allocated: lineAllocated });
     }
     allocatedUnits += lineAllocated;
   }

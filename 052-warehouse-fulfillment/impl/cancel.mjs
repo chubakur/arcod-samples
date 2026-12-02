@@ -12,14 +12,16 @@ export async function cancel(input, io) {
   for (const row of held.items || []) {
     const batch = await io.fetch('Batch', row.batchId);
     if (batch && batch.status !== 'expired') {
-      const left = Number(batch.remaining || 0) + Number(row.qty || 0);
-      await io.update('Batch', batch.id, { remaining: left, status: 'open' });
+      const units = Number(row.qty || 0);
+      await io.updateWhere('Batch',
+        { id: batch.id, status: { ne: 'expired' } },
+        { remaining: { inc: units }, status: 'open' });
     }
-    const product = await io.fetch('Product', row.productId);
-    if (product) {
-      const reserved = Math.max(0, Number(product.reserved || 0) - Number(row.qty || 0));
-      await io.update('Product', product.id, { reserved });
-    }
+    const units = Number(row.qty || 0);
+    // The guard keeps reserved from going below zero if another release won.
+    await io.updateWhere('Product',
+      { id: row.productId, reserved: { gte: units } },
+      { reserved: { inc: -units } });
     await io.update('Reservation', row.id, { status: 'released' });
     await io.insert('Movement', {
       id: await io.new(),

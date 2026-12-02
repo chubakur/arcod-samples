@@ -23,12 +23,9 @@ export async function runPlanner(input, io) {
     const held = await io.find('Reservation', { where: { batchId: batch.id, status: 'held' }, limit: 1 });
     if ((held.items || []).length > 0) continue;
     await io.update('Batch', batch.id, { status: 'expired' });
-    const product = await io.fetch('Product', batch.productId);
-    if (product) {
-      await io.update('Product', product.id, {
-        onHand: Math.max(0, Number(product.onHand || 0) - remaining),
-      });
-    }
+    await io.updateWhere('Product',
+      { id: batch.productId, onHand: { gte: remaining } },
+      { onHand: { inc: -remaining } });
     await io.insert('Movement', {
       id: await io.new(),
       productId: batch.productId,

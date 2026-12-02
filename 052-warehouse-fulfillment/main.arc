@@ -207,7 +207,7 @@ service Fulfillment : http {
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, store.aggregate, events.publish, events.dead, live.publish, files.put, files.get, Carrier.create, uuid.new
+    allow store.insert, store.fetch, store.update, store.updateWhere, store.find, store.count, store.aggregate, events.publish, events.dead, live.publish, files.put, files.get, Carrier.create, uuid.new
     deny net, fs, exec
   }
 
@@ -255,7 +255,7 @@ service Fulfillment : http {
     // answer; the restock consumer then wakes any backordered order.
     public op receive(productId: string, code: string, qty: int, expiresAt: datetime, bin: string = "A-01") -> Batch {
       route: "POST /v1/products/:productId/receipts"
-      effects: store.fetch, store.find, store.insert, store.update, events.publish, live.publish, uuid.new
+      effects: store.fetch, store.find, store.insert, store.updateWhere, events.publish, live.publish, uuid.new
       errors: Invalid, NotFound, Conflict
       post: result.id != null
       on error Invalid: qty != null
@@ -339,7 +339,7 @@ service Fulfillment : http {
     public op cancel(orderId: string) -> SalesOrder {
       route: "POST /v1/orders/:orderId/cancel"
       status: 200
-      effects: store.fetch, store.find, store.update, events.publish, live.publish
+      effects: store.fetch, store.find, store.updateWhere, events.publish, live.publish
       errors: NotFound, Conflict
       post: result.id != null
       on error NotFound: orderId != null
@@ -354,7 +354,7 @@ service Fulfillment : http {
     // orders that now have stock.
     public op runPlanner(now: datetime) -> PlannerResult {
       route: "POST /v1/planner/run"
-      effects: store.find, store.fetch, store.insert, store.update, events.publish, uuid.new
+      effects: store.find, store.fetch, store.insert, store.updateWhere, events.publish, uuid.new
       errors: Invalid
       post: result.expired >= 0
       on error Invalid: now != null
@@ -388,7 +388,7 @@ service Fulfillment : http {
     job allocate(orderId: string) {
       on: events.allocate
       retry: 2
-      effects: store.fetch, store.find, store.insert, store.update, events.publish, live.publish, uuid.new
+      effects: store.fetch, store.find, store.insert, store.update, store.updateWhere, events.publish, live.publish, uuid.new
       errors: none
     }
 
@@ -407,7 +407,7 @@ service Fulfillment : http {
     job shipOrder(orderId: string) {
       on: events.ship
       retry: 2
-      effects: store.fetch, store.find, store.insert, store.update, files.put, live.publish, Carrier.create, uuid.new
+      effects: store.fetch, store.find, store.insert, store.update, store.updateWhere, files.put, live.publish, Carrier.create, uuid.new
       errors: none
     }
 
