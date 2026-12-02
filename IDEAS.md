@@ -32,7 +32,7 @@
 | 013 | Зоны доставки: полигоны и тарифы, кэш, геокодер | sql, kv, endpoint | done — [041-delivery-zones](041-delivery-zones/) (kv-кэш в SQL: A094/#37, Redis — очередь; обход зависания unique — #54) |
 | 014 | Подписки и биллинг: пратейшн, dunning, счета, чеки | sql, queue, endpoint, mail | done — [013-billing-dunning](013-billing-dunning/) (proration нет, mail не подключён — #33, отложенный dunning — #12) |
 | 015 | Anti-fraud: velocity-правила, лимиты, внешний скоринг | kv, olap, endpoint | partial — [051-fraud-shield](051-fraud-shield/) (5 систем: postgres, redis, s3, вендор, websocket; velocity — `io.count` по SQL, TTL-кэша рядом с sql нет #63; OLAP нет #26) |
-| 016 | API-gateway: роутинг, ключи, квоты, журнал доступа | endpoint, kv, olap | todo — отложено: нужен произвольный upstream и чтение заголовков (`impl` их не видит), иначе это не gateway, а набор фиксированных ручек |
+| 016 | API-gateway: роутинг, ключи, квоты, журнал доступа | endpoint, kv, olap | blocked — нужен контекст запроса (headers/query/method) и wildcard upstream: #99 |
 | 017 | Подписание документов: конверты, порядок, аудит, письма | sql, queue, blob, endpoint (mail) | done — [017-contract-signing](017-contract-signing/) |
 | 018 | Лента рекомендаций: коллаборативная фильтрация, снапшоты моделей | olap, sql, blob | done — [042-recommendation-feed](042-recommendation-feed/) (olap заменён на sql+S3: адаптера нет, #26; 3 внешние системы: postgres, redis, s3) |
 | 019 | GDPR-стирание: каскадный поиск PII и удаление по заданию | queue, sql, blob, endpoint | done — [015-gdpr-erasure](015-gdpr-erasure/) (kv заменён на строку аудита: #37) |
@@ -40,7 +40,7 @@
 | 021 | Коллаборативный редактор: OT/CRDT, курсоры, история версий | stream, sql, blob, queue | done — [044-collab-editor](044-collab-editor/) (серверный порядок операций, live-курсоры через websocket, снимки в S3 консьюмером; клиентский CRDT-rebase не реализован) |
 | 022 | Планировщик встреч: слоты, часовые пояса, приглашения | sql, mail, queue | done — [045-meeting-scheduler](045-meeting-scheduler/) (mail → .ics в S3, partial) |
 | 023 | Пайплайн CSV→отчёт: валидация, дедуп, агрегаты, ошибки | blob, queue, sql, olap | done — [053-csv-olap](053-csv-olap/) |
-| 024 | Прокси-кэш внешнего API: TTL, stale-while-revalidate, метрики | endpoint, kv, olap | todo |
+| 024 | Прокси-кэш внешнего API: TTL, stale-while-revalidate, метрики | endpoint, kv, olap | done — [069-proxy-cache](069-proxy-cache/) (Node; Redis kv+queue, ClickHouse olap, endpoint; stale-while-revalidate через `publishLater`; smoke PASS) |
 | 025 | Модерация контента: очередь, роли, решения, апелляции | queue, identity, sql, mail | done — [049-content-moderation](049-content-moderation/) (4 системы: keycloak, postgres, redis, s3; 3 консьюмера; почта не подключена — уведомления внутри, #60) |
 | 026 | Оркестратор LLM-агентов: инструменты, шаги, бюджет токенов | llm, sql, queue, blob, endpoint | done — [050-agent-orchestrator](050-agent-orchestrator/) (5 систем: postgres, redis, s3, модель, песочница инструментов; 2 консьюмера; бюджет — оценка, `io.chat` без `usage` #65, без `tools` #66) |
 | 027 | Склад: резервы и партии, истечение брони, уведомления | sql, queue, blob, endpoint | done — [052-warehouse-fulfillment](052-warehouse-fulfillment/) (5 систем: postgres, redis, s3, перевозчик, websocket; FEFO, backorder+restock, планировщик; уведомления — websocket, почты нет #60; CAS нет #58) |
@@ -49,7 +49,7 @@
 | 030 | Событийный лог: append-only, проекции, переигрывание, аналитика | sql, queue, blob, kv (olap нет: A076) | done — [043-event-log](043-event-log/) |
 | 031 | Матчмейкер: рейтинг, очередь, подбор состава, отмена | sql, queue, blob, stream | done — [046-matchmaking-arena](046-matchmaking-arena/) (4 провайдера; ready-check через `sweep`, kv заменён lock-строкой: нет set-if-absent, #10) |
 | 032 | Календарь слотов: пересечение часовых поясов, перенос, письма | sql, mail, queue | done — [045-meeting-scheduler](045-meeting-scheduler/) |
-| 033 | Прямая загрузка в S3: подписанные ссылки, квоты, сироты | blob, identity, sql | todo |
+| 033 | Прямая загрузка в S3: подписанные ссылки, квоты, сироты | blob, identity, sql | blocked — нужен `blobSign` (presigned URL): #97 |
 | 034 | Видеоплатформа: S3, очередь транскодинга, статусы, ссылки | blob, queue, sql, identity | done — [014-video-platform](014-video-platform/) |
 | 035 | Магазин: каталог, заказы в очередь, оплата внешним сервисом, картинки | sql, queue, blob, endpoint, identity | partial — [010-shop-checkout](010-shop-checkout/) (sql, queue, blob, endpoint + consumer; IAM не подключён, find сломан) |
 | 036 | Центр уведомлений: шаблоны, fan-out, почта, ретраи, аналитика | sql, queue, blob, endpoint, ids | done — [036-notification-center](036-notification-center/) (OLAP заменён строками в SQL: адаптера clickhouse нет, #26) |
@@ -83,21 +83,21 @@
 | 064 | Scheduler: периодические job, delayed fan-out, retry | queue, sql | todo — `publishLater` есть, cron у job нет (#40 закрыт NOT_PLANNED) |
 | 065 | Geo zones: полигоны, point-in-polygon, тарифы | sql, endpoint, kv | todo — geometry/PostGIS нет |
 
-## Покрытие capability (по `use capability` в 50 проектах)
+## Покрытие capability (по `use capability` в 51 проекте)
 
 | capability | примеров | где |
 |---|---:|---|
-| ids | 50 | везде |
-| queue | 49 | везде, кроме 001 |
-| sql | 48 | везде, кроме 001/002 |
+| ids | 51 | везде |
+| queue | 50 | везде, кроме 001 |
+| sql | 48 | везде, кроме 001/002/069 |
 | blob | 41 | 009+ |
-| kv | 20 | 001–008, 013, 040–043, 054, 055, 064–068 |
+| kv | 21 | 001–008, 013, 040–043, 054, 055, 064–069 |
 | mail | 15 | 054+ |
 | identity | 14 | 048+ |
 | stream | 7 | 003, 004, 044, 046, 047, 051, 052 |
-| olap | 4 | 053, 056, 066, 067 |
+| olap | 5 | 053, 056, 066, 067, 069 |
 | llm | 1 | 050 |
 | hash | 0 | — |
-| endpoint | 0 | внешние вызовы идут через `external service` |
+| endpoint | 1 | 069 (остальные внешние вызовы идут через `external service`) |
 
 Пробелы: `hash` не показан ни разу; `llm.embed` появился, но 007 всё ещё с ручным эмбеддером; `olap` объявлен в четырёх проектах.
