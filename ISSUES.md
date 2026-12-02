@@ -477,3 +477,32 @@ Postgres — воспроизведена на первом варианте 065
 Замечание без отдельного issue: `arcod build --impl` не меняет тег
 compose-образа, поэтому повторный `docker compose up` поднимает прошлое тело;
 smoke делает `docker compose build` перед `up` (ср. закрытый #25).
+
+
+## Перепроверка 02.12.2026 (перед 066)
+
+Закрытых после прошлой проверки нет: последний — #87 (01.12, 18:18 UTC),
+он уже проверен на `30d128e`. Чистый worktree не поднимался — переоткрывать
+нечего. arcod на `6040e20`.
+
+066-flag-forge — PASS: 3 рантайма (node+go+python), 6 внешних систем
+(postgres, redis, clickhouse, s3, keycloak, mailpit), 3 консьюмера
+(Python tally, Node archive, Node finish) и межсервисный вызов Stats.
+`check` 0 ошибок, smoke PASS: 40 exposures, 16 конверсий, treatment
+z≈3.11, отчёт `text/csv` в S3, письмо в Mailpit.
+
+#89 — **воспроизведён в новом виде**: один SQL-сервис, но два `PgStore`
+(`entityStore` и `outboxStore`) одновременно вызывают
+`applyMigrations`; на первом старте Postgres пишет
+`duplicate key value violates unique constraint "pg_type_typname_nsp_index"`
+на `CREATE TABLE "rule"`. Сервис выживает повтором `prepare()`.
+Комментарий с шагами добавлен в issue.
+
+#90 — счётчик edge (`io.KV.Incr("eval:<key>", 1)`) читается только
+`redis-cli GET`; ни Go `KV.Get`, ни Node `io.get` не видят сырой ключ.
+Комментарий в issue.
+
+#91 — Python-телу нужен JSON: агрегат хранится строкой
+`"exposures|conversions"`, z-тест считает `variance ** 0.5` вместо
+`math.sqrt`. Комментарий в issue.
+
