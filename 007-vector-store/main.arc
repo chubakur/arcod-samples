@@ -309,9 +309,9 @@ service VectorStore : http {
     example index_and_query {
       when {
         let c = createCollection("notes", 16, "cosine", 4, 2)
-        let a = upsertVector("notes", "a", [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "{\"tag\":\"red\"}")
+        let a = upsertVector("notes", "a", [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "{\"tag\":\"red\"}")
         let b = upsertVector("notes", "b", [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "{\"tag\":\"blue\"}")
-        let q = query("notes", [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "", 1, "", 0, true, false)
+        let q = query("notes", [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "", 1, "", 0, true, false)
       }
       then {
         c.dim == 16
