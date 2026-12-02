@@ -8,43 +8,18 @@
 // The response says which path ran, how many slots were probed and how many
 // vectors were actually scored. "approximate" is a fact, not a disclaimer.
 
-const QY_TOKEN = /[^\p{L}\p{N}]+/gu;
-
-function qyHash(text) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i += 1) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h >>> 0;
+// Text travels through the llm capability: the provider owns the model and the
+// wire format, so a body never names a vendor. The store only checks that the
+// returned width is the width the collection declared.
+async function qyEmbed(io, text, dim) {
+  const answer = await io.embed([String(text == null ? '' : text)]);
+  const vector = Array.isArray(answer) && answer.length === 1 && Array.isArray(answer[0])
+    ? answer[0].map(Number)
+    : [];
+  if (vector.length !== dim) return null;
+  for (const v of vector) if (!Number.isFinite(v)) return null;
+  return vector;
 }
-
-function qyEmbed(text, dim) {
-  const out = new Array(dim).fill(0);
-  const tokens = String(text == null ? '' : text)
-    .toLowerCase()
-    .split(QY_TOKEN)
-    .filter(Boolean);
-  const grams = [];
-  for (const token of tokens) {
-    const padded = '^' + token + '$';
-    for (let i = 0; i + 3 <= padded.length; i += 1) grams.push(padded.slice(i, i + 3));
-  }
-  const all = tokens.concat(grams);
-  const tf = new Map();
-  for (const item of all) tf.set(item, (tf.get(item) || 0) + 1);
-  for (const [item, count] of tf) {
-    const bucket = qyHash(item) % dim;
-    const sign = qyHash('#' + item) % 2 === 0 ? 1 : -1;
-    out[bucket] += sign * (1 + Math.log(count));
-  }
-  let norm = 0;
-  for (const v of out) norm += v * v;
-  norm = Math.sqrt(norm);
-  if (norm > 0) for (let i = 0; i < out.length; i += 1) out[i] = out[i] / norm;
-  return out;
-}
-
 function qyDot(a, b) {
   let sum = 0;
   const n = Math.min(a.length, b.length);
@@ -241,7 +216,12 @@ export async function query(input, io) {
     if (qv.length !== dim) return { error: 'Invalid' };
     for (const v of qv) if (!Number.isFinite(v)) return { error: 'Invalid' };
   } else {
-    qv = qyEmbed(text, dim);
+    try {
+      qv = await qyEmbed(io, text, dim);
+    } catch (err) {
+      return { error: 'Unavailable' };
+    }
+    if (!qv) return { error: 'Invalid' };
   }
 
   const filter = qyParseFilter(input.filter);

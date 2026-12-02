@@ -8,6 +8,7 @@ module vector_store @0.1.0 {
 
 use capability arcod.std.kv @1
 use capability arcod.std.ids @1
+use capability arcod.std.llm @1
 
 // A vector store with a real (if small) inverted-file index.
 //
@@ -169,13 +170,16 @@ type Health = {
 error Invalid
 error NotFound
 error Conflict
+error Unavailable
 
 service VectorStore : http {
   uses store: kv(ttl: 604800s)
   uses uuid: ids
+  uses embedder: llm
 
   effects {
-    allow store.find, store.insert, store.update, store.remove, store.fetch, uuid.new
+    allow store.find, store.insert, store.update, store.remove, store.fetch, uuid.new,
+          embedder.embed
     deny net, fs, exec
   }
 
@@ -221,25 +225,28 @@ service VectorStore : http {
       on error NotFound: name != null
     }
 
-    // Insert or replace one vector. Either values or text: text is embedded
-    // with the deterministic hashing embedder (dim must agree). The slot
-    // assignment is recomputed when the collection is trained.
+    // Insert or replace one vector. Either values or text: text goes through
+    // the llm capability, and the width it returns must equal the collection's
+    // dim — a mismatch is a configuration error, not a silently padded vector.
+    // The slot assignment is recomputed when the collection is trained.
     public op upsertVector(collection: string, id: string, values: list<float>?, meta: string = "{}", text: string = "") -> UpsertResult {
       route: "POST /v1/vectors"
-      effects: store.find, store.fetch, store.insert, store.update, store.remove
-      errors: Invalid, NotFound
+      effects: store.find, store.fetch, store.insert, store.update, store.remove, embedder.embed
+      errors: Invalid, NotFound, Unavailable
       post: result.id != null
       on error Invalid: values != null
       on error NotFound: collection != null
+      on error Unavailable: collection != null
     }
 
     // Batch upsert. All vectors are checked before the first write, so a
     // wrong dimension in the middle does not leave half a batch behind.
     public op upsertBatch(collection: string, vectors: list<VecInput>) -> BatchResult {
       route: "POST /v1/vectors/batch"
-      effects: store.find, store.fetch, store.insert, store.update, store.remove
-      errors: Invalid, NotFound
+      effects: store.find, store.fetch, store.insert, store.update, store.remove, embedder.embed
+      errors: Invalid, NotFound, Unavailable
       post: result.ids != null
+      on error Unavailable: collection != null
     }
 
     public op getVector(collection: string, id: string) -> VectorView {
@@ -258,15 +265,17 @@ service VectorStore : http {
       on error NotFound: id != null
     }
 
-    // k nearest neighbours. Either vector or text, not both: text is run
-    // through the deterministic hashing embedder. exact=true skips the index
-    // and scans the collection; the answer says which path was used.
+    // k nearest neighbours. Either vector or text, not both: text is embedded
+    // by the same llm capability the writes use, so a query and a document meet
+    // in one vector space. exact=true skips the index and scans the collection;
+    // the answer says which path was used.
     public op query(collection: string, vector: list<float>?, text: string = "", k: int = 5, filter: string = "", nprobe: int = 0, exact: bool = false, includeValues: bool = false) -> QueryResult {
       route: "POST /v1/query"
-      effects: store.find, store.fetch
-      errors: Invalid, NotFound
+      effects: store.find, store.fetch, embedder.embed
+      errors: Invalid, NotFound, Unavailable
       post: result.hits != null
       on error Invalid: k >= 0
+      on error Unavailable: collection != null
       on error NotFound: collection != null
     }
 
@@ -299,13 +308,13 @@ service VectorStore : http {
   examples {
     example index_and_query {
       when {
-        let c = createCollection("notes", 8, "cosine", 4, 2)
-        let a = upsertVector("notes", "a", [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "{\"tag\":\"red\"}")
-        let b = upsertVector("notes", "b", [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "{\"tag\":\"blue\"}")
-        let q = query("notes", [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "", 1, "", 0, true, false)
+        let c = createCollection("notes", 16, "cosine", 4, 2)
+        let a = upsertVector("notes", "a", [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "{\"tag\":\"red\"}")
+        let b = upsertVector("notes", "b", [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "{\"tag\":\"blue\"}")
+        let q = query("notes", [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "", 1, "", 0, true, false)
       }
       then {
-        c.dim == 8
+        c.dim == 16
         a.inserted == true
         q.hits != null
         q.exact == true
@@ -315,7 +324,7 @@ service VectorStore : http {
 
     example trained_search {
       when {
-        let c = createCollection("colors", 8, "dot", 2, 1)
+        let c = createCollection("colors", 16, "dot", 2, 1)
         let a = upsertVector("colors", "warm", [], "{\"tag\":\"warm\"}", "warm red sunset")
         let b = upsertVector("colors", "cold", [], "{\"tag\":\"cold\"}", "cold blue night")
         let r = rebuild("colors")
@@ -335,5 +344,11 @@ service VectorStore : http {
 environment dev {
   bind store -> redis(host: "kv", port: 6379)
   bind uuid -> local
+  // Any OpenAI-compatible endpoint speaks this wire, so the demo points at a
+  // host mock and the smoke needs no model. The width is declared once, by the
+  // binding: the endpoint owns it, the spec promises it, and every collection
+  // dim has to agree. Swap in ollama with its real width (nomic-embed-text:
+  // 768) and the collections move with it.
+  bind embedder -> openai(baseUrl: "http://host.docker.internal:9098/v1", model: "arcod-mock", dim: 16)
   deploy docker
 }

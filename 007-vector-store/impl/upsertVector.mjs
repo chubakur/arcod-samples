@@ -6,8 +6,6 @@
 // no query can see. Replace deletes the old slots first: a stale slot only
 // wastes a probe, it never changes a score.
 
-const UP_TOKEN = /[^\p{L}\p{N}]+/gu;
-
 function upCode(err) {
   return (err && (err.error || err.code || err.name)) || '';
 }
@@ -23,44 +21,18 @@ function upFinite(values) {
   return out;
 }
 
-function upHash(text) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i += 1) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h >>> 0;
+// Text travels through the llm capability: the provider owns the model and the
+// wire format, so a body never names a vendor. The store only checks that the
+// returned width is the width the collection declared.
+async function upEmbed(io, text, dim) {
+  const answer = await io.embed([String(text == null ? '' : text)]);
+  const vector = Array.isArray(answer) && answer.length === 1 && Array.isArray(answer[0])
+    ? answer[0].map(Number)
+    : [];
+  if (vector.length !== dim) return null;
+  for (const v of vector) if (!Number.isFinite(v)) return null;
+  return vector;
 }
-
-// Deterministic hashing embedder. It is not a model: it maps lexical
-// neighbourhoods (tokens, character trigrams) into dim buckets with signed
-// accumulation. Good enough to demo the pipeline, honest about being lexical.
-function upEmbed(text, dim) {
-  const out = new Array(dim).fill(0);
-  const tokens = String(text == null ? '' : text)
-    .toLowerCase()
-    .split(UP_TOKEN)
-    .filter(Boolean);
-  const grams = [];
-  for (const token of tokens) {
-    const padded = '^' + token + '$';
-    for (let i = 0; i + 3 <= padded.length; i += 1) grams.push(padded.slice(i, i + 3));
-  }
-  const all = tokens.concat(grams);
-  const tf = new Map();
-  for (const item of all) tf.set(item, (tf.get(item) || 0) + 1);
-  for (const [item, count] of tf) {
-    const bucket = upHash(item) % dim;
-    const sign = upHash('#' + item) % 2 === 0 ? 1 : -1;
-    out[bucket] += sign * (1 + Math.log(count));
-  }
-  let norm = 0;
-  for (const v of out) norm += v * v;
-  norm = Math.sqrt(norm);
-  if (norm > 0) for (let i = 0; i < out.length; i += 1) out[i] = out[i] / norm;
-  return out;
-}
-
 function upDot(a, b) {
   let sum = 0;
   const n = Math.min(a.length, b.length);
@@ -171,8 +143,16 @@ export async function upsertVector(input, io) {
 
   const text = String(input.text == null ? '' : input.text).trim();
   let values;
-  if (raw.length === 0 && text) values = upEmbed(text, dim);
-  else if (raw.length === 0) return { error: 'Invalid' };
+  if (raw.length === 0 && text) {
+    try {
+      values = await upEmbed(io, text, dim);
+    } catch (err) {
+      return { error: 'Unavailable' };
+    }
+    // A width the collection cannot hold is the caller's mistake: refuse it
+    // instead of truncating or padding a vector.
+    if (!values) return { error: 'Invalid' };
+  } else if (raw.length === 0) return { error: 'Invalid' };
   else values = raw;
 
   if (values.length !== dim) return { error: 'Invalid' };
