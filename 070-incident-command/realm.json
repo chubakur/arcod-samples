@@ -1,0 +1,115 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "Platform administrator"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "ann",
+      "enabled": true,
+      "email": "ann@example.com",
+      "emailVerified": true,
+      "firstName": "Ann",
+      "lastName": "Oncall",
+      "realmRoles": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ann",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "ben",
+      "enabled": true,
+      "email": "ben@example.com",
+      "emailVerified": true,
+      "firstName": "Ben",
+      "lastName": "Backup",
+      "realmRoles": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ben",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "cat",
+      "enabled": true,
+      "email": "cat@example.com",
+      "emailVerified": true,
+      "firstName": "Cat",
+      "lastName": "Observer",
+      "realmRoles": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "cat",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "dan",
+      "enabled": true,
+      "email": "dan@example.com",
+      "emailVerified": true,
+      "firstName": "Dan",
+      "lastName": "Admin",
+      "realmRoles": [
+        "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dan",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web",
+      "name": "Arcod web",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "enabled": true,
+      "redirectUris": [
+        "http://localhost:*/*",
+        "http://127.0.0.1:*/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "arcod-service",
+      "name": "Arcod service",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "arcod-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "enabled": true
+    }
+  ]
+}

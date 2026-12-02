@@ -82,6 +82,7 @@
 | 063 | Vector search: эмбеддинги, ANN, фильтры | llm, sql/blob, vectors (нет) | todo — `llm.embed` есть, `vectors` нет |
 | 064 | Scheduler: периодические job, delayed fan-out, retry | queue, sql | todo — `publishLater` есть, cron у job нет (#40 закрыт NOT_PLANNED) |
 | 065 | Geo zones: полигоны, point-in-polygon, тарифы | sql, endpoint, kv | todo — geometry/PostGIS нет |
+| 066 | Пульт инцидентов: шторм алертов, дедуп, эскалация, таймлайн, улики с хеш-цепочкой, постмортем, аналитика | identity, sql, kv, blob, stream, queue, olap, llm, endpoint, mail, hash, ids | done — [070-incident-command](070-incident-command/) (все 12 capabilities, 3 рантайма, 7 систем; Go-клапан дедупа, Python — единственный SQL-писатель, Node — дверь и потребители; smoke PASS: один инцидент на шторм, первый ack, эскалация, хеш-цепочка, постмортем, соседи по эмбеддингам, ClickHouse-аналитика) |
 
 ## Покрытие capability (по `use capability` в 51 проекте)
 
