@@ -95,6 +95,9 @@
 | [#90](https://github.com/chubakur/arcod/issues/90) | go: `KV.Get` не читает счётчик, записанный `KV.Incr` (сырой ключ vs `msg:`) | 065, `GET /v1/stats/:id` | open | 02.12.2026 |
 | [#91](https://github.com/chubakur/arcod/issues/91) | python: тело не может импортировать stdlib (`hashlib`) — аудит требует ручного SHA-256 | 065, `impl/Auditor/record.py` | open | 02.12.2026 |
 | [#92](https://github.com/chubakur/arcod/issues/92) | python: `sql + kv` в одном сервисе запрещён (A115), Node после #63 умеет | 065, Auditor на SQL + counters kv | open | 02.12.2026 |
+| [#93](https://github.com/chubakur/arcod/issues/93) | blob: Node пишет `objects/<key>`, Go читает `<key>` — межъязыковой адрес объекта | 068, Go `BlobGet` манифестов и `BlobPut` патча | open | 02.12.2026 |
+| [#94](https://github.com/chubakur/arcod/issues/94) | `io.actor()` без email: письмо автору требует адрес из тела запроса | 068, `createRepo` → `ownerEmail` | open | 02.12.2026 |
+| [#95](https://github.com/chubakur/arcod/issues/95) | python: публикация в очередь — `io.publish`, у Node/Go — `queuePublish`; `check` молчит, сообщение уходит в dead letter | 068, `impl/Reviewer/review.py` | open | 02.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -532,3 +535,23 @@ Python — единственный SQL-писатель, поэтому гон�
 схема замусорена, но на работу не влияет. Транзакции между сущностями нет:
 погашение — два условных UPDATE с ручной компенсацией.
 
+## Перепроверка 02.12.2026 (перед 068)
+
+Закрытых после проверки перед 067 нет: последний — #87 (01.12, 18:18 UTC),
+он уже проверен на `30d128e`. Чистый worktree не поднимался — переоткрывать
+нечего. arcod на `6040e20`.
+
+068-code-forge — PASS: 3 рантайма (node API + go diff + python review),
+6 внешних систем (postgres, redis, s3, keycloak, mailpit, CI-хук на хосте),
+4 консьюмера (go diff, python review, node finalize, node deliver).
+`check` 0 ошибок (11 W012 на пробы), smoke PASS: pull с AKIA/password
+блокируется Python-политикой (risk 80), патч Go читается Node-ом из S3,
+fast-forward merge, retry после 503 от CI-хука, два письма в Mailpit,
+raw-счётчики `forge:reviews`/`forge:blocked`.
+
+Новый #95: Python-кит публикует как `io.publish`, Node/Go — `queuePublish` и
+`QueuePublish`; `check` не ловит, первое сообщение ушло в dead letter, pull
+остался в `diffing`. Комментарии: #93 (префикс `objects/` нужен в обе
+стороны — Go читает Node-ключи с префиксом и пишет патч с ним), #88 (Python
+без blob — сводка diff идёт в сообщении), #94 (ownerEmail принимается в теле
+createRepo).
