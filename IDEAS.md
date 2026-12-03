@@ -55,7 +55,7 @@
 | 036 | Центр уведомлений: шаблоны, fan-out, почта, ретраи, аналитика | sql, queue, blob, endpoint, ids | done — [036-notification-center](036-notification-center/) (OLAP заменён строками в SQL: адаптера clickhouse нет, #26) |
 | 037 | Приём данных: CSV в S3, задания, агрегаты в ClickHouse, отчёты | blob, queue, olap, sql | done — [053-csv-olap](053-csv-olap/) |
 | 038 | Мультитенантный SaaS: IAM, изоляция, квоты, аудит, письма | identity, sql, kv, mail | done — [063-tenant-control](063-tenant-control/) (3 рантайма node+go+python, 6 систем: keycloak, postgres, redis, minio, mailpit, HTTP-сервисы Meter/Audit; Go-консьюмер `usage` и Python-консьюмер `audit`; `check` 0 ошибок, PASS; kv не межъязыковой — #87, лимит едет в сообщении) |
-| 039 | Совместная работа: поток, БД, вложения в S3, присутствие | stream, sql, blob, kv | todo |
+| 039 | Совместная работа: поток, БД, вложения в S3, присутствие | stream, sql, blob, kv | done — [072-teamroom](072-teamroom/) (3 рантайма node+go+python, 5 систем: postgres, redis, minio, keycloak, mailpit; Node — дверь, SQL и websocket; Go-архив в S3 по room_archived, Python — счётчики и дайджест; check 0 ошибок, smoke PASS; новый #105 — websocket-топик без авторизации) |
 | 040 | Подписание документов: S3, IAM, аудит, приглашения, напоминания | blob, identity, sql, mail, queue | done — [017-contract-signing](017-contract-signing/) + [065-signing-desk](065-signing-desk/) |
 | 041 | CI-оркестратор: очередь прогонов, артефакты в S3, статусы, отмена | queue, blob, sql, endpoint | done — [037-ci-orchestrator](037-ci-orchestrator/) |
 | 042 | Биллинг: подписки, метеринг в OLAP, счета, чеки | sql, olap, queue, mail | done — [056-usage-billing](056-usage-billing/) (OLAP-метеринг, счёт, налог, оплата) |
@@ -84,18 +84,18 @@
 | 065 | Geo zones: полигоны, point-in-polygon, тарифы | sql, endpoint, kv | todo — geometry/PostGIS нет |
 | 066 | Пульт инцидентов: шторм алертов, дедуп, эскалация, таймлайн, улики с хеш-цепочкой, постмортем, аналитика | identity, sql, kv, blob, stream, queue, olap, llm, endpoint, mail, hash, ids | done — [070-incident-command](070-incident-command/) (все 12 capabilities, 3 рантайма, 7 систем; Go-клапан дедупа, Python — единственный SQL-писатель, Node — дверь и потребители; smoke PASS: один инцидент на шторм, первый ack, эскалация, хеш-цепочка, постмортем, соседи по эмбеддингам, ClickHouse-аналитика) |
 
-## Покрытие capability (по `use capability` в 51 проекте)
+## Покрытие capability (по `use capability` в 52 проектах)
 
 | capability | примеров | где |
 |---|---:|---|
-| ids | 51 | везде |
-| queue | 50 | везде, кроме 001 |
-| sql | 48 | везде, кроме 001/002/069 |
-| blob | 41 | 009+ |
-| kv | 21 | 001–008, 013, 040–043, 054, 055, 064–069 |
-| mail | 15 | 054+ |
-| identity | 14 | 048+ |
-| stream | 7 | 003, 004, 044, 046, 047, 051, 052 |
+| ids | 52 | везде |
+| queue | 51 | везде, кроме 001 |
+| sql | 49 | везде, кроме 001/002/069 |
+| blob | 42 | 009+ |
+| kv | 22 | 001–008, 013, 040–043, 054, 055, 064–069 |
+| mail | 16 | 054+ |
+| identity | 15 | 048+ |
+| stream | 8 | 003, 004, 044, 046, 047, 051, 052 |
 | olap | 5 | 053, 056, 066, 067, 069 |
 | llm | 1 | 050 |
 | hash | 2 | 070, 071 |
