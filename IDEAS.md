@@ -77,7 +77,7 @@
 | 058 | Feature flags и A/B: снимок в Redis, Go-оценка, Python-статистика, отчёт в S3 | sql, kv, queue, blob, olap, identity, mail | done — [066-flag-forge](066-flag-forge/) (3 рантайма node+go+python, 6 систем: postgres, redis, clickhouse, minio, keycloak, mailpit; Python-консьюмер телеметрии и z-тест, Node-архив в ClickHouse и завершение с CSV; `check` 0 ошибок, smoke PASS; #89 воспроизведён в одном сервисе — entity + outbox, комментарии #90/#91) |
 | 059 | Углеродный реестр: выпуск партий и блоков серийных номеров, передачи, погашение, сертификат, аудит | sql, queue, blob, olap, identity, mail | done — [067-carbon-registry](067-carbon-registry/) (3 рантайма node+go+python, 6 систем: postgres, redis, s3, clickhouse, keycloak, mailpit; Python — единственный SQL-писатель, Go-guard читает аттестацию из S3, 3 консьюмера; `check` 0 ошибок, smoke PASS; #93 (blob-префикс `objects/` у Node и не у Go) в силе; #94 закрыт: `actor()` отдаёт email, `createProject` больше не верит телу) |
 | 060 | Код-фордж: репозитории, коммиты-деревья в S3, pull request, Go-diff, Python-политика ревью, merge, CI-вебхук | sql, queue, blob, identity, mail, endpoint | done — [068-code-forge](068-code-forge/) (3 рантайма node+go+python, 6 систем: postgres, redis, s3, keycloak, mailpit, CI-хук; 4 консьюмера, 11 W012 на пробы; одобряет Python, diff считает Go; `check` 0 ошибок, smoke PASS; новый #95 — Python `io.publish` против `queuePublish` у Node/Go; комментарии в #88, #93; #94 закрыт — `createRepo` берёт владельца и адрес из токена) |
-| 061 | Auth service: регистрация, вход, сброс пароля, сессии, письма | sql, hash, mail, kv, identity | todo — `hash` не показан ни в одном примере |
+| 061 | Auth service: регистрация, вход, сброс пароля, сессии, письма | sql, hash, mail, kv, identity | done — [071-identity-vault](071-identity-vault/) (3 рантайма node+go+python, 5 систем: postgres, redis, mailpit, Go-issuer, мок утечек; password scrypt + digest reset-токенов, HMAC-сессии, Python-риск и 2 консьюмера; `check` 0 ошибок, smoke PASS; новый #103 — `io.counter` при sql+kv, #104 — своя ошибка всегда 500) |
 | 062 | Analytics lake: события → OLAP → отчёты, без SQL-проекций | olap, queue, blob | todo — OLAP есть, но примеров мало |
 | 063 | Vector search: эмбеддинги, ANN, фильтры | llm, sql/blob, vectors (нет) | todo — `llm.embed` есть, `vectors` нет |
 | 064 | Scheduler: периодические job, delayed fan-out, retry | queue, sql | todo — `publishLater` есть, cron у job нет (#40 закрыт NOT_PLANNED) |
@@ -98,7 +98,7 @@
 | stream | 7 | 003, 004, 044, 046, 047, 051, 052 |
 | olap | 5 | 053, 056, 066, 067, 069 |
 | llm | 1 | 050 |
-| hash | 0 | — |
-| endpoint | 1 | 069 (остальные внешние вызовы идут через `external service`) |
+| hash | 2 | 070, 071 |
+| endpoint | 3 | 069–071 (остальные внешние вызовы идут через `external service`) |
 
-Пробелы: `hash` не показан ни разу; `llm.embed` появился, но 007 всё ещё с ручным эмбеддером; `olap` объявлен в четырёх проектах.
+Пробелы: `llm` показан один раз (050), `olap` — в пяти проектах; `identity` в 071 не объявлен (аккаунты свои), `stream` — только в старых примерах.

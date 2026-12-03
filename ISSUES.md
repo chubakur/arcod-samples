@@ -89,15 +89,25 @@
 | [#85](https://github.com/chubakur/arcod/issues/85) | go: одно тело — один файл операции; второй op даёт duplicate stub, W050 собирает 501 | 061, `validate.go` + `opArchive`; `validateBatch.go` → 501 | fixed (проверено 01.12, `8cbaccb`) | 01.12.2026 |
 | [#86](https://github.com/chubakur/arcod/issues/86) | external service: `io.remote` бросает исключение на 4xx — тело ошибки внешнего сервиса нельзя отобразить в объявленный error | 062, `impl/Api/createRun.mjs` + `remoteCall` в сборке | fixed (проверено 01.12, `30d128e`: 400 с JSON → `{status, body}`) | 01.12.2026 |
 | [#87](https://github.com/chubakur/arcod/issues/87) | kv: Node-алиас пишет под `msg:` и в конверте, Go-кит читает сырой ключ — один Redis, два пространства имён | 063, `io.set('limit:…')` + Go `io.KV.Get`; `io.get('usage:…')` → null | fixed (проверено 01.12, `30d128e`: node set → go get, go incr → node counter) | 01.12.2026 |
-| [#88](https://github.com/chubakur/arcod/issues/88) | python: в ките нет blob — Python-джоб не может прочитать объект S3, только сообщение очереди | 064, `Normalizer` на `uses files: blob` → A115 | open | 01.12.2026 |
+| [#88](https://github.com/chubakur/arcod/issues/88) | python: в ките нет blob — Python-джоб не может прочитать объект S3, только сообщение очереди | 064, `Normalizer` на `uses files: blob` → A115 | fixed (проверено 03.12, 3ece3a6: Python blobGet в джобе читает объект Node) | 03.12.2026 |
 
-| [#89](https://github.com/chubakur/arcod/issues/89) | postgres: два сервиса применяют один changelog одновременно — `CREATE TABLE IF NOT EXISTS` гоняется, второй падает | 065, первый Auditor на SQL; `compose up` | open | 02.12.2026 |
-| [#90](https://github.com/chubakur/arcod/issues/90) | go: `KV.Get` не читает счётчик, записанный `KV.Incr` (сырой ключ vs `msg:`) | 065, `GET /v1/stats/:id` | open | 02.12.2026 |
-| [#91](https://github.com/chubakur/arcod/issues/91) | python: тело не может импортировать stdlib (`hashlib`) — аудит требует ручного SHA-256 | 065, `impl/Auditor/record.py` | open | 02.12.2026 |
+| [#89](https://github.com/chubakur/arcod/issues/89) | postgres: два сервиса применяют один changelog одновременно — `CREATE TABLE IF NOT EXISTS` гоняется, второй падает | 065, первый Auditor на SQL; `compose up` | fixed (проверено 03.12, 3ece3a6: два SQL-сервиса, оба healthz 200) | 03.12.2026 |
+| [#90](https://github.com/chubakur/arcod/issues/90) | go: `KV.Get` не читает счётчик, записанный `KV.Incr` (сырой ключ vs `msg:`) | 065, `GET /v1/stats/:id` | fixed (проверено 03.12, 3ece3a6: Incr -> GetRaw 1, 2) | 03.12.2026 |
+| [#91](https://github.com/chubakur/arcod/issues/91) | python: тело не может импортировать stdlib (`hashlib`) — аудит требует ручного SHA-256 | 065, `impl/Auditor/record.py` | fixed (проверено 03.12, 3ece3a6: import hashlib в теле, hex совпал) | 03.12.2026 |
 | [#92](https://github.com/chubakur/arcod/issues/92) | python: `sql + kv` в одном сервисе запрещён (A115), Node после #63 умеет | 065, Auditor на SQL + counters kv | open | 02.12.2026 |
-| [#93](https://github.com/chubakur/arcod/issues/93) | blob: Node пишет `objects/<key>`, Go читает `<key>` — межъязыковой адрес объекта | 068, Go `BlobGet` манифестов и `BlobPut` патча | open | 02.12.2026 |
+| [#93](https://github.com/chubakur/arcod/issues/93) | blob: Node пишет `objects/<key>`, Go читает `<key>` — межъязыковой адрес объекта | 068, Go `BlobGet` манифестов и `BlobPut` патча | fixed (проверено 03.12, 3ece3a6: Node put -> Go get, 16 байт) | 03.12.2026 |
 | [#94](https://github.com/chubakur/arcod/issues/94) | `io.actor()` без email: письмо автору требует адрес из тела запроса | 068, `createRepo` → `ownerEmail` | open | 02.12.2026 |
-| [#95](https://github.com/chubakur/arcod/issues/95) | python: публикация в очередь — `io.publish`, у Node/Go — `queuePublish`; `check` молчит, сообщение уходит в dead letter | 068, `impl/Reviewer/review.py` | open | 02.12.2026 |
+| [#95](https://github.com/chubakur/arcod/issues/95) | python: публикация в очередь — `io.publish`, у Node/Go — `queuePublish`; `check` молчит, сообщение уходит в dead letter | 068, `impl/Reviewer/review.py` | fixed (проверено 03.12, 3ece3a6: queuePublish = publish, джоб опубликовал) | 03.12.2026 |
+
+| [#96](https://github.com/chubakur/arcod/issues/96) | Kit parity: Go и Python должны говорить тот же контракт, что Node | 054–071, мультиязычные модули | open | 02.12.2026 |
+| [#97](https://github.com/chubakur/arcod/issues/97) | blob: list(prefix), stat(key) и подписанная ссылка для прямой загрузки | 071, tree + smoke | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
+| [#98](https://github.com/chubakur/arcod/issues/98) | store: явная транзакция на несколько сущностей | 070, инцидент + таймлайн | open | 02.12.2026 |
+| [#99](https://github.com/chubakur/arcod/issues/99) | http: операция не читает заголовки, query и метод запроса | 069, API-gateway идея | open | 02.12.2026 |
+| [#100](https://github.com/chubakur/arcod/issues/100) | hash: digest(algo, text) для контентных хешей, не только паролей | 071, reset-токены и хеш-цепочка | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
+| [#101](https://github.com/chubakur/arcod/issues/101) | hash: digest(algo, text) — дубль #100 | 071 | fixed, дубль #100 | 03.12.2026 |
+| [#102](https://github.com/chubakur/arcod/issues/102) | reuse: use module обещает импорт, но ничего не импортирует | 071, минимальный спек | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
+| [#103](https://github.com/chubakur/arcod/issues/103) | node: io.counter падает store.incrby is not a function, когда рядом sql и kv | 071, login считал неудачи через cache.counter | open | 03.12.2026 |
+| [#104](https://github.com/chubakur/arcod/issues/104) | http: своя ошибка всегда 500 — нельзя объявить 4xx для доменного кода | 071, error InvalidCredentials -> 500 | open | 03.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -555,3 +565,46 @@ raw-счётчики `forge:reviews`/`forge:blocked`.
 стороны — Go читает Node-ключи с префиксом и пишет патч с ним), #88 (Python
 без blob — сводка diff идёт в сообщении), #94 (ownerEmail принимается в теле
 createRepo).
+
+
+## Перепроверка 03.12.2026 (перед 071)
+
+Закрыты после проверки перед 068: #88, #89, #90, #91, #93, #95, #97, #100,
+#101, #102 (02.12, 19:11–21:54 UTC). Чистый worktree `origin/main` = `3ece3a6`,
+контейнеры и `.arcod` удалены, сборка через `node /tmp/arcod-verify/bin/arcod.mjs`.
+
+Проверка шла тремя пробами: check-only (A122, hashlib, Python blob),
+Python-сервис с digest/hmac на живом HTTP и модуль Node+Python+Go на
+postgres+redis+minio.
+
+* #88, #89, #90, #91, #93, #95, #97, #100, #101, #102 — **не воспроизводятся**,
+  статус `fixed`. Комментарии с выводом в issue.
+  #89: Node и Python на одном Postgres, оба `/healthz` 200, advisory lock.
+  #93: Node `blobPutBytes('probes/…')` → Go `BlobGet` тот же текст, 16 байт;
+  `blobList` показывает ключ без `objects/`.
+  #90: `KV.Incr` → `KV.GetRaw` = 1, 2; `KV.Counter` тоже есть.
+  #88/#95: Python-джоб читает S3-объект и публикует через `queuePublish`
+  (алиас `publish`), dead letter пуст.
+  #100/#101: digest/hmac совпали с `hashlib` для `abc` в Node и Python.
+  #102: `use module` даёт A122, W023 на `Shared.list` вернулся.
+
+071-identity-vault — PASS: 3 рантайма (Node API + Go issuer + Python risk),
+5 внешних систем (postgres, redis, mailpit, Go-подписант, мок списка утечек),
+2 консьюмера (Node welcome/applyRisk, Python score) и хеш-цепочка в Redis.
+`check` 0 ошибок (12 W012 на пробы), smoke PASS: дубликат 409, неверный пароль
+401, токен проверен Go-сервисом, сброс пароля по письму с одноразовым токеном,
+старые сессии отозваны, риск 99 → `review` + алерт, dead letter пуст.
+
+Новые пробелы:
+
+- **#103** — Node-сервис с `sql` + `kv` не может `io.counter`:
+  `TypeError: store.incrby is not a function`; первая версия логина отвечала
+  500 на неверный пароль. Обход: счётчики в Python, Node считает строки.
+- **#104** — своя ошибка всегда 500: `error InvalidCredentials` нельзя
+  объявить как 401, пришлось взять `Unauthorized`; `Expired` заменён на
+  `Conflict`.
+
+Наблюдения без issue: Python `io.get/set` живут под `msg:`, `io.counter` —
+по сырому ключу (согласовано с Node, но smoke читает `msg:risk:chain:last`);
+Go-тело сравнивает HMAC обычным `==` (нет `crypto/subtle` в импортах), а
+секрет подписанта — константа в теле, потому что чтения env у сервиса нет.
