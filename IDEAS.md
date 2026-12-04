@@ -83,6 +83,7 @@
 | 064 | Scheduler: периодические job, delayed fan-out, retry | queue, sql | todo — `publishLater` есть, cron у job нет (#40 закрыт NOT_PLANNED) |
 | 065 | Geo zones: полигоны, point-in-polygon, тарифы | sql, endpoint, kv | todo — geometry/PostGIS нет |
 | 066 | Пульт инцидентов: шторм алертов, дедуп, эскалация, таймлайн, улики с хеш-цепочкой, постмортем, аналитика | identity, sql, kv, blob, stream, queue, olap, llm, endpoint, mail, hash, ids | done — [070-incident-command](070-incident-command/) (все 12 capabilities, 3 рантайма, 7 систем; Go-клапан дедупа, Python — единственный SQL-писатель, Node — дверь и потребители; smoke PASS: один инцидент на шторм, первый ack, эскалация, хеш-цепочка, постмортем, соседи по эмбеддингам, ClickHouse-аналитика) |
+| 067 | RTB-биржа рекламы: аукцион второй цены, три DSP, частотный кап, пейсинг бюджета, счёт в S3 | sql, kv, queue, blob, olap, identity, mail, endpoint | done — [067-bid-exchange](067-bid-exchange/) (3 рантайма node+go+python, 6 систем: postgres, redis, clickhouse, minio, keycloak, mailpit + три DSP-мока; Go-пейсер на сырых счётчиках Redis, Python-счёт из S3-снимка; `check` 0 ошибок, smoke PASS; #110 — два SQL-сервиса в одной базе не стартуют, поэтому счёт пишет Node; #111 — W048 на пойманный `io.remote`) |
 
 ## Покрытие capability (по `use capability` в 53 проектах)
 

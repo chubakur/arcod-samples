@@ -111,6 +111,10 @@
 | [#105](https://github.com/chubakur/arcod/issues/105) | stream: websocket-топик без личности — аноним читает приватную комнату | 072, `/ws?topic=room:<id>` | open | 03.12.2026 |
 | [#106](https://github.com/chubakur/arcod/issues/106) | auth: обязательные параметры проверяются до аутентификации — аноним получает 400 и схему | 073, `POST /v1/products` с пустым телом | open | 04.12.2026 |
 | [#107](https://github.com/chubakur/arcod/issues/107) | check: A126 не видит записи, разрешённые в service effects | 073, `createProduct` + `allow store.insert` | open | 04.12.2026 |
+| [#108](https://github.com/chubakur/arcod/issues/108) | kv: атомарный claim (SET NX) есть в рантайме, но не в capability — дедуп гоняется между репликами | 074, дедуп `eventId`; 067, частотный кап `has` + `set` | open | 04.12.2026 |
+| [#109](https://github.com/chubakur/arcod/issues/109) | olap: `append` принимает одну строку — пачка из 200 событий это 200 HTTP-запросов | 074, `load` | open | 04.12.2026 |
+| [#110](https://github.com/chubakur/arcod/issues/110) | python: sql-сервис тащит DTO-таблицы в MIGRATIONS — второй SQL-сервис падает на общем `arcod_migrations` | 067, `Billing` на sql до обхода | open | 04.12.2026 |
+| [#111](https://github.com/chubakur/arcod/issues/111) | check: W048 срабатывает на `io.remote` внутри `try/catch`, хотя подсказка предлагает именно catch | 067, `auction` + три DSP | open | 04.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -696,4 +700,36 @@ mailpit), 4 задания. `check` 0 ошибок (9 W012 на пробы), smo
 Наблюдение без issue: `io.counter` — `INCRBY` без TTL, поэтому счётчик
 нельзя использовать как маркер дедупа (ключ не истечёт). TTL есть только у
 `set` с `ttl` в bind.
+
+
+
+## Перепроверка 04.12.2026 (перед 067)
+
+Новых закрытых issue после проверки перед 074 нет: последняя закрытая — #104
+(03.12, 20:06 UTC), она уже проверена на `ff1f5f0`. Список `--state all
+--limit 100` перечитан; чистый worktree не поднимался — перепроверять нечего.
+arcod обновлён до `f1eb058` (kit-conformance).
+
+067-bid-exchange — PASS: 3 рантайма (Node Exchange, Go Pacer, Python Billing),
+6 внешних систем (postgres, redis, clickhouse, minio, keycloak, mailpit) плюс
+три DSP-мока за одним endpoint. `check` 0 ошибок (11 W012, 3 W048), smoke PASS:
+аукцион второй цены (160), частотный кап, Go-пейсер доводит `pace:spend` до 320
+и публикует `budget_exhausted`, Node ставит кампанию на паузу, клик
+идемпотентен, статистика 2/1/320/2 из ClickHouse, Python-счёт на 450 центов с
+CSV в S3, два письма, 409/400/404/401.
+
+Новые пробелы:
+
+* **#110** — Python-кит кладёт в рантайм `MIGRATIONS` таблицы для всех типов
+  модуля, включая DTO, а эмитированный changelog — только сущности. Два
+  SQL-сервиса в одной базе расходятся по версиям общего `arcod_migrations`:
+  второй падает с `migration 0003 (auctionresult) was edited after it was
+  applied` или отвечает 500 на каждом SQL-запросе. В примере обход: `Billing`
+  без sql, снимок дня в S3, строки счёта пишет Node-джоб `persistInvoice`.
+* **#111** — W048 («calls X, which can fail, and declares no error») остаётся
+  даже когда `io.remote` обёрнут в `try/catch`, хотя hint предлагает именно
+  catch в теле.
+* **#108** — дополнен примером: частотный кап в 067 собран из `has` + `set`,
+  поэтому два параллельных аукциона одного пользователя на разных репликах
+  могут оба пройти; атомарного claim в capability нет.
 
