@@ -78,27 +78,27 @@
 | 059 | Углеродный реестр: выпуск партий и блоков серийных номеров, передачи, погашение, сертификат, аудит | sql, queue, blob, olap, identity, mail | done — [067-carbon-registry](067-carbon-registry/) (3 рантайма node+go+python, 6 систем: postgres, redis, s3, clickhouse, keycloak, mailpit; Python — единственный SQL-писатель, Go-guard читает аттестацию из S3, 3 консьюмера; `check` 0 ошибок, smoke PASS; #93 (blob-префикс `objects/` у Node и не у Go) в силе; #94 закрыт: `actor()` отдаёт email, `createProject` больше не верит телу) |
 | 060 | Код-фордж: репозитории, коммиты-деревья в S3, pull request, Go-diff, Python-политика ревью, merge, CI-вебхук | sql, queue, blob, identity, mail, endpoint | done — [068-code-forge](068-code-forge/) (3 рантайма node+go+python, 6 систем: postgres, redis, s3, keycloak, mailpit, CI-хук; 4 консьюмера, 11 W012 на пробы; одобряет Python, diff считает Go; `check` 0 ошибок, smoke PASS; новый #95 — Python `io.publish` против `queuePublish` у Node/Go; комментарии в #88, #93; #94 закрыт — `createRepo` берёт владельца и адрес из токена) |
 | 061 | Auth service: регистрация, вход, сброс пароля, сессии, письма | sql, hash, mail, kv, identity | done — [071-identity-vault](071-identity-vault/) (3 рантайма node+go+python, 5 систем: postgres, redis, mailpit, Go-issuer, мок утечек; password scrypt + digest reset-токенов, HMAC-сессии, Python-риск и 2 консьюмера; `check` 0 ошибок, smoke PASS; новый #103 — `io.counter` при sql+kv, #104 — своя ошибка всегда 500) |
-| 062 | Analytics lake: события → OLAP → отчёты, без SQL-проекций | olap, queue, blob | todo — OLAP есть, но примеров мало |
+| 062 | Analytics lake: события → OLAP → отчёты, без SQL-проекций | olap, queue, blob, sql, mail | done — [074-analytics-lake](074-analytics-lake/) (3 рантайма node+go+python, 5 систем: postgres, redis, clickhouse, minio, mailpit; Go-нормализатор читает сырой NDJSON из S3 и пишет чистую пачку, Python-дайджест считает сырой архив, Node грузит в ClickHouse и собирает CSV-отчёт; 4 задания; `check` 0 ошибок, smoke PASS; новые #108 (нет атомарного claim), #109 (нет appendMany), #96 — OLAP только у Node) |
 | 063 | Vector search: эмбеддинги, ANN, фильтры | llm, sql/blob, vectors (нет) | todo — `llm.embed` есть, `vectors` нет |
 | 064 | Scheduler: периодические job, delayed fan-out, retry | queue, sql | todo — `publishLater` есть, cron у job нет (#40 закрыт NOT_PLANNED) |
 | 065 | Geo zones: полигоны, point-in-polygon, тарифы | sql, endpoint, kv | todo — geometry/PostGIS нет |
 | 066 | Пульт инцидентов: шторм алертов, дедуп, эскалация, таймлайн, улики с хеш-цепочкой, постмортем, аналитика | identity, sql, kv, blob, stream, queue, olap, llm, endpoint, mail, hash, ids | done — [070-incident-command](070-incident-command/) (все 12 capabilities, 3 рантайма, 7 систем; Go-клапан дедупа, Python — единственный SQL-писатель, Node — дверь и потребители; smoke PASS: один инцидент на шторм, первый ack, эскалация, хеш-цепочка, постмортем, соседи по эмбеддингам, ClickHouse-аналитика) |
 
-## Покрытие capability (по `use capability` в 52 проектах)
+## Покрытие capability (по `use capability` в 53 проектах)
 
 | capability | примеров | где |
 |---|---:|---|
-| ids | 52 | везде |
-| queue | 51 | везде, кроме 001 |
-| sql | 49 | везде, кроме 001/002/069 |
-| blob | 42 | 009+ |
-| kv | 22 | 001–008, 013, 040–043, 054, 055, 064–069 |
-| mail | 16 | 054+ |
+| ids | 53 | везде |
+| queue | 52 | везде, кроме 001 |
+| sql | 50 | везде, кроме 001/002/069 |
+| blob | 43 | 009+ |
+| kv | 23 | 001–008, 013, 040–043, 054, 055, 064–069, 074 |
+| mail | 17 | 054+ |
 | identity | 15 | 048+ |
 | stream | 8 | 003, 004, 044, 046, 047, 051, 052 |
-| olap | 5 | 053, 056, 066, 067, 069 |
+| olap | 6 | 053, 056, 066, 067, 069, 074 |
 | llm | 1 | 050 |
 | hash | 2 | 070, 071 |
 | endpoint | 3 | 069–071 (остальные внешние вызовы идут через `external service`) |
 
-Пробелы: `llm` показан один раз (050), `olap` — в пяти проектах; `identity` в 071 не объявлен (аккаунты свои), `stream` — только в старых примерах.
+Пробелы: `llm` показан один раз (050), `olap` — в шести проектах и только у Node (#96); `identity` в 071 не объявлен (аккаунты свои), `stream` — только в старых примерах.
