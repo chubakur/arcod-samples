@@ -101,13 +101,16 @@
 
 | [#96](https://github.com/chubakur/arcod/issues/96) | Kit parity: Go и Python должны говорить тот же контракт, что Node | 054–071, мультиязычные модули | open | 02.12.2026 |
 | [#97](https://github.com/chubakur/arcod/issues/97) | blob: list(prefix), stat(key) и подписанная ссылка для прямой загрузки | 071, tree + smoke | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
-| [#98](https://github.com/chubakur/arcod/issues/98) | store: явная транзакция на несколько сущностей | 070, инцидент + таймлайн | open | 02.12.2026 |
+| [#98](https://github.com/chubakur/arcod/issues/98) | store: явная транзакция на несколько сущностей | 070, инцидент + таймлайн; 073, два insert + дубликат | fixed (проверено 04.12, ff1f5f0: 409, counts 0/0) | 04.12.2026 |
 | [#99](https://github.com/chubakur/arcod/issues/99) | http: операция не читает заголовки, query и метод запроса | 069, API-gateway идея | open | 02.12.2026 |
 | [#100](https://github.com/chubakur/arcod/issues/100) | hash: digest(algo, text) для контентных хешей, не только паролей | 071, reset-токены и хеш-цепочка | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
 | [#101](https://github.com/chubakur/arcod/issues/101) | hash: digest(algo, text) — дубль #100 | 071 | fixed, дубль #100 | 03.12.2026 |
 | [#102](https://github.com/chubakur/arcod/issues/102) | reuse: use module обещает импорт, но ничего не импортирует | 071, минимальный спек | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
-| [#103](https://github.com/chubakur/arcod/issues/103) | node: io.counter падает store.incrby is not a function, когда рядом sql и kv | 071, login считал неудачи через cache.counter | open | 03.12.2026 |
-| [#104](https://github.com/chubakur/arcod/issues/104) | http: своя ошибка всегда 500 — нельзя объявить 4xx для доменного кода | 071, error InvalidCredentials -> 500 | open | 03.12.2026 |
+| [#103](https://github.com/chubakur/arcod/issues/103) | node: io.counter падает store.incrby is not a function, когда рядом sql и kv | 071, login считал неудачи через cache.counter; 073, просмотры | fixed (проверено 04.12, ff1f5f0: n=1,2) | 04.12.2026 |
+| [#104](https://github.com/chubakur/arcod/issues/104) | http: своя ошибка всегда 500 — нельзя объявить 4xx для доменного кода | 071, error InvalidCredentials -> 500; 073, SkuTaken 409 | fixed (проверено 04.12, ff1f5f0: 401 и 409) | 04.12.2026 |
+| [#105](https://github.com/chubakur/arcod/issues/105) | stream: websocket-топик без личности — аноним читает приватную комнату | 072, `/ws?topic=room:<id>` | open | 03.12.2026 |
+| [#106](https://github.com/chubakur/arcod/issues/106) | auth: обязательные параметры проверяются до аутентификации — аноним получает 400 и схему | 073, `POST /v1/products` с пустым телом | open | 04.12.2026 |
+| [#107](https://github.com/chubakur/arcod/issues/107) | check: A126 не видит записи, разрешённые в service effects | 073, `createProduct` + `allow store.insert` | open | 04.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -631,3 +634,35 @@ Go-тело сравнивает HMAC обычным `==` (нет `crypto/subtle
   личности: анонимный клиент получает `ready` и весь текст
   комментариев комнаты, хотя HTTP-операции закрыты `auth op`.
   В примере это ограничение описано, а не закрыто.
+
+
+## Перепроверка 04.12.2026 (перед 073)
+
+Закрыты после проверки перед 072: #98 (03.12, 19:08 UTC), #103 (19:19),
+#104 (20:06). Чистый worktree `origin/main` = `ff1f5f0`, без `.arcod` и
+старых контейнеров, сборка через `node /tmp/arcod-verify/bin/arcod.mjs`.
+
+* **#98** — не воспроизводится, `fixed`. Минимальный node+postgres спек:
+  `transactional op` вставляет RowA, RowB и дубликат RowB; ответ 409,
+  `GET /v1/counts` → `a=0, b=0`. В 073 дубликат SKU откатывает товар:
+  storefront 404, stats 0 товаров.
+* **#103** — не воспроизводится, `fixed`. `io.counter` в сервисе с
+  `sql + kv`: `POST /v1/bump` → `{"n":1}`, повтор → `{"n":2}`; в 073
+  просмотры 1→2.
+* **#104** — не воспроизводится, `fixed`. `error InvalidCredentials status
+  401` → 401; в 073 `SkuTaken status 409` → 409.
+
+073-catalog-hub — PASS: 3 рантайма (Node API + Go media + Python audit),
+9 провайдеров и 6 внешних систем (postgres, redis, minio, keycloak, mailpit,
+ERP-мок), 4 задания. `check` 0 ошибок (13 W012 на пробы), smoke PASS:
+транзакционный откат по SKU, publish, Python-аудит 800 bps, PNG 1×1 через
+Go, отказ текстовому файлу, кэш витрины SQL→Redis, просмотры, ERP-остатки,
+два письма.
+
+Новые пробелы:
+
+* **#106** — `auth op` с пустым телом отвечает 400 `missing parameter` до
+  проверки личности; с полным телом — 401. Схема утекает анониму.
+* **#107** — `A126` не видит записи, разрешённые в `effects` сервиса:
+  `transactional op` с `io.insert` всё равно получает warning, пока
+  `store.insert` не продублирован на операции.
