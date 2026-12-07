@@ -118,6 +118,8 @@
 | [#112](https://github.com/chubakur/arcod/issues/112) | go: тело не может использовать `regexp` — content guard ищет секреты вручную | 075, `impl/Guard/scan.go` | fixed (проверено 07.12, 2c710c0: `regexp` в allowlist) | 07.12.2026 |
 | [#113](https://github.com/chubakur/arcod/issues/113) | python: тело не может импортировать `csv` — выписка собирается вручную | 076, `impl/Books/statement.py` | open | 07.12.2026 |
 | [#114](https://github.com/chubakur/arcod/issues/114) | stream: `?token=` проверяет JWT, но `canJoin` видит `io.actor() === null` — владельцу 403 | 076, `/ws?topic=account:<id>&token=…` | open | 07.12.2026 |
+| [#115](https://github.com/chubakur/arcod/issues/115) | http: тело-`bytes` больше 64 КиБ отбивается 400, если операция не называется `create`; объявленный `max` игнорируется | 078, `createSnapshot` с `max: 1mb`, тело 176 КБ | open | 07.12.2026 |
+| [#116](https://github.com/chubakur/arcod/issues/116) | hash: Node `io.digest` приводит Buffer к строке — sha256 бинарных байтов неверен | 078, `restoreObject` → `io.digest` | open | 07.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -815,4 +817,9 @@ arcod `2c710c0`; старые контейнеры и `.arcod` удалены, �
 076-payment-ledger — PASS: 3 рантайма (node+go+python), 7 внешних систем
 (postgres, redis, s3, clickhouse, keycloak, mailpit, FX-мок), 5 заданий.
 `check` 0 ошибок. Новые #113 (Python без csv) и #114 (websocket ?token=).
+## Перепроверка 07.12.2026 (перед 078)
 
+Закрытых после проверки 07.12 (arcod `2c710c0`) нет: последние закрытые —
+#76 и #94 от 05.12, они уже проверены на чистом состоянии. Новые пробелы
+078: #115 (лимит тела 64 КиБ игнорирует `bytes(max)`) и #116 (бинарный
+`io.digest` в Node).
