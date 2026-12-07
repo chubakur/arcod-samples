@@ -77,7 +77,7 @@
 | [#73](https://github.com/chubakur/arcod/issues/73) | olap: `run` не применяет `clickhouse/schema.sql`, compose не публикует 8123 для `migrate` | 056, `smoke.sh` | fixed (закрыт; не перепроверен — 056 блокирован #82) | 30.11.2026 |
 | [#74](https://github.com/chubakur/arcod/issues/74) | impl: top-level имя тела совпадает с внутренним именем рантайма — сервис падает на старте | 056, `const METRICS` | fixed (проверено 01.12, f72aeb3: 056 стартует; падение позже — #82) | 01.12.2026 |
 | [#75](https://github.com/chubakur/arcod/issues/75) | build: сервису без sql достаётся весь SQL-чейнджлог в `migrations-service-<name>` | 057, `migrations-service-settlement`; 058, `migrations-service-segmenter` | fixed (проверено 01.12, f72aeb3: в 057 таких сервисов нет) | 01.12.2026 |
-| [#76](https://github.com/chubakur/arcod/issues/76) | go: job-консьюмер не читает blob/sql — импорт несёт весь CSV через очередь | 058, `impl/Segmenter/segment.go` | **regressed**, переоткрыт: Go `BlobGet` без префикса `objects/`, который пишет Node (061) | 01.12.2026 |
+| [#76](https://github.com/chubakur/arcod/issues/76) | go: job-консьюмер не читает blob/sql — импорт несёт весь CSV через очередь | 076, Go `screen` читает квитанцию из S3 | fixed (проверено 07.12, 2c710c0: один ключ, без `objects/`) | 07.12.2026 |
 | [#77](https://github.com/chubakur/arcod/issues/77) | check: A003 срабатывает на слово «Redis» в комментарии внутри `service` | 059, комментарий в блоке `Api` | fixed (проверено 01.12, f72aeb3: 059 `check` 0 ошибок) | 01.12.2026 |
 | [#78](https://github.com/chubakur/arcod/issues/78) | check: одно имя операции в двух `service` — тело приписывается чужому рантайму (A027/A105) | 059, `Api.stats` + `Progress.stats` | fixed (проверено 01.12, f72aeb3: 059 `check` 0 ошибок) | 01.12.2026 |
 | [#79](https://github.com/chubakur/arcod/issues/79) | sql: `io.incr` на postgres падает `q is not defined` — счётчик не двигается | 060, компенсация `dropFlight` | fixed (закрыт; не перепроверен) | 30.11.2026 |
@@ -99,23 +99,25 @@
 | [#94](https://github.com/chubakur/arcod/issues/94) | `io.actor()` без email: письмо автору требует адрес из тела запроса | 068, `createRepo` → `ownerEmail` | open | 02.12.2026 |
 | [#95](https://github.com/chubakur/arcod/issues/95) | python: публикация в очередь — `io.publish`, у Node/Go — `queuePublish`; `check` молчит, сообщение уходит в dead letter | 068, `impl/Reviewer/review.py` | fixed (проверено 03.12, 3ece3a6: queuePublish = publish, джоб опубликовал) | 03.12.2026 |
 
-| [#96](https://github.com/chubakur/arcod/issues/96) | Kit parity: Go и Python должны говорить тот же контракт, что Node | 054–071, мультиязычные модули | open | 02.12.2026 |
+| [#96](https://github.com/chubakur/arcod/issues/96) | Kit parity: Go и Python должны говорить тот же контракт, что Node | 076, три рантайма на одном модуле | fixed (проверено 07.12, 2c710c0: blob/queue/kv; Go sql — только kv-фасад) | 07.12.2026 |
 | [#97](https://github.com/chubakur/arcod/issues/97) | blob: list(prefix), stat(key) и подписанная ссылка для прямой загрузки | 071, tree + smoke | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
 | [#98](https://github.com/chubakur/arcod/issues/98) | store: явная транзакция на несколько сущностей | 070, инцидент + таймлайн; 073, два insert + дубликат | fixed (проверено 04.12, ff1f5f0: 409, counts 0/0) | 04.12.2026 |
-| [#99](https://github.com/chubakur/arcod/issues/99) | http: операция не читает заголовки, query и метод запроса | 069, API-gateway идея | open | 02.12.2026 |
+| [#99](https://github.com/chubakur/arcod/issues/99) | http: операция не читает заголовки, query и метод запроса | 076, `ANY /v1/echo/*` | fixed (проверено 07.12, 2c710c0: method/path/suffix/query/header) | 07.12.2026 |
 | [#100](https://github.com/chubakur/arcod/issues/100) | hash: digest(algo, text) для контентных хешей, не только паролей | 071, reset-токены и хеш-цепочка | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
 | [#101](https://github.com/chubakur/arcod/issues/101) | hash: digest(algo, text) — дубль #100 | 071 | fixed, дубль #100 | 03.12.2026 |
 | [#102](https://github.com/chubakur/arcod/issues/102) | reuse: use module обещает импорт, но ничего не импортирует | 071, минимальный спек | fixed (проверено 03.12, 3ece3a6) | 03.12.2026 |
 | [#103](https://github.com/chubakur/arcod/issues/103) | node: io.counter падает store.incrby is not a function, когда рядом sql и kv | 071, login считал неудачи через cache.counter; 073, просмотры | fixed (проверено 04.12, ff1f5f0: n=1,2) | 04.12.2026 |
 | [#104](https://github.com/chubakur/arcod/issues/104) | http: своя ошибка всегда 500 — нельзя объявить 4xx для доменного кода | 071, error InvalidCredentials -> 500; 073, SkuTaken 409 | fixed (проверено 04.12, ff1f5f0: 401 и 409) | 04.12.2026 |
-| [#105](https://github.com/chubakur/arcod/issues/105) | stream: websocket-топик без личности — аноним читает приватную комнату | 072, `/ws?topic=room:<id>` | open | 03.12.2026 |
-| [#106](https://github.com/chubakur/arcod/issues/106) | auth: обязательные параметры проверяются до аутентификации — аноним получает 400 и схему | 073, `POST /v1/products` с пустым телом | open | 04.12.2026 |
-| [#107](https://github.com/chubakur/arcod/issues/107) | check: A126 не видит записи, разрешённые в service effects | 073, `createProduct` + `allow store.insert` | open | 04.12.2026 |
-| [#108](https://github.com/chubakur/arcod/issues/108) | kv: атомарный claim (SET NX) есть в рантайме, но не в capability — дедуп гоняется между репликами | 074, дедуп `eventId`; 067, частотный кап `has` + `set` | open | 04.12.2026 |
-| [#109](https://github.com/chubakur/arcod/issues/109) | olap: `append` принимает одну строку — пачка из 200 событий это 200 HTTP-запросов | 074, `load` | open | 04.12.2026 |
-| [#110](https://github.com/chubakur/arcod/issues/110) | python: sql-сервис тащит DTO-таблицы в MIGRATIONS — второй SQL-сервис падает на общем `arcod_migrations` | 067, `Billing` на sql до обхода | open | 04.12.2026 |
-| [#111](https://github.com/chubakur/arcod/issues/111) | check: W048 срабатывает на `io.remote` внутри `try/catch`, хотя подсказка предлагает именно catch | 067, `auction` + три DSP | open | 04.12.2026 |
-| [#112](https://github.com/chubakur/arcod/issues/112) | go: тело не может использовать `regexp` — content guard ищет секреты вручную | 075, `impl/Guard/scan.go` | open | 04.12.2026 |
+| [#105](https://github.com/chubakur/arcod/issues/105) | stream: websocket-топик без личности — аноним читает приватную комнату | 076, `/ws?topic=account:<id>` + `canJoin` | fixed (проверено 07.12, 2c710c0: 401/403/101 с Authorization; `?token=` — #114) | 07.12.2026 |
+| [#106](https://github.com/chubakur/arcod/issues/106) | auth: обязательные параметры проверяются до аутентификации — аноним получает 400 и схему | 076, `POST /v1/accounts` с `{}` | fixed (проверено 07.12, 2c710c0: 401) | 07.12.2026 |
+| [#107](https://github.com/chubakur/arcod/issues/107) | check: A126 не видит записи, разрешённые в service effects | 076, `topUp` без `effects:` на операции | fixed (проверено 07.12, 2c710c0: 0 ошибок) | 07.12.2026 |
+| [#108](https://github.com/chubakur/arcod/issues/108) | kv: атомарный claim (SET NX) есть в рантайме, но не в capability — дедуп гоняется между репликами | 076, два `topUp` с одним ключом | fixed (проверено 07.12, 2c710c0: баланс +10000 один раз) | 07.12.2026 |
+| [#109](https://github.com/chubakur/arcod/issues/109) | olap: `append` принимает одну строку — пачка из 200 событий это 200 HTTP-запросов | 076, `loadAnalytics` | **regressed**, переоткрыт: `io.olapAppendMany` есть в рантайме, но не в `makeIo` | 07.12.2026 |
+| [#110](https://github.com/chubakur/arcod/issues/110) | python: sql-сервис тащит DTO-таблицы в MIGRATIONS — второй SQL-сервис падает на общем `arcod_migrations` | 076, `Books` на sql до обхода | **regressed**, переоткрыт: `accountack` в `MIGRATIONS` | 07.12.2026 |
+| [#111](https://github.com/chubakur/arcod/issues/111) | check: W048 срабатывает на `io.remote` внутри `try/catch`, хотя подсказка предлагает именно catch | 076, `quote` + FX 503 | fixed (проверено 07.12, 2c710c0: W048 нет, fallback 200) | 07.12.2026 |
+| [#112](https://github.com/chubakur/arcod/issues/112) | go: тело не может использовать `regexp` — content guard ищет секреты вручную | 075, `impl/Guard/scan.go` | fixed (проверено 07.12, 2c710c0: `regexp` в allowlist) | 07.12.2026 |
+| [#113](https://github.com/chubakur/arcod/issues/113) | python: тело не может импортировать `csv` — выписка собирается вручную | 076, `impl/Books/statement.py` | open | 07.12.2026 |
+| [#114](https://github.com/chubakur/arcod/issues/114) | stream: `?token=` проверяет JWT, но `canJoin` видит `io.actor() === null` — владельцу 403 | 076, `/ws?topic=account:<id>&token=…` | open | 07.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -769,3 +771,48 @@ Go помечает документ с `AKIA…` как flagged, точный �
   `prompt_tokens`), и это совпадает с README.
 * ANN нет: поиск — точный скан до 5000 чанков; для больших пространств нужен
   pgvector или отдельный vector-провайдер.
+
+
+## Перепроверка 07.12.2026 (перед 076)
+
+Чистое состояние: `git worktree add --detach /tmp/arcod-verify origin/main`,
+arcod `2c710c0`; старые контейнеры и `.arcod` удалены, сборка через
+`node /tmp/arcod-verify/bin/arcod.mjs`, глобальный `npm link` не трогался.
+
+Закрыты после проверки 04.12: #76, #92, #94, #96, #99, #105–#112.
+Проверены на 076 (или минимальным спеком) и в комментариях issue:
+
+* #76, #93, #96, #112 — **fixed**: Go `opScreen` читает `receipts/<id>.json`,
+  записанный Node, **без** префикса `objects/`; `regexp` импортируется сам.
+  076 smoke: карта в memo → `flagged`, `card_number`, risk 60.
+* #92 — **fixed на check**: Python `uses store: sql` + `uses cache: kv`
+  больше не даёт A115; нужен явный `io.sql.*` / `io.kv.*` (A135). Runtime
+  Python sql блокирован #110.
+* #94 — **fixed**: `actor().email` пишется в счёт, письмо уходит на
+  ann@example.com; тело email не передаёт.
+* #99 — **fixed**: `ANY /v1/echo/*` + `request()` отдают method=GET,
+  path, suffix=/check, query, `x-api-key`.
+* #105 — **fixed для Authorization**: аноним 401, чужой 403, владелец 101.
+  Браузерный `?token=` ломается — новый #114.
+* #106 — **fixed**: анонимный `POST /v1/accounts` с `{}` → 401, не 400.
+* #107 — **fixed**: `auth transactional op topUp` без `effects:` на
+  операции, запись разрешена только блоком сервиса; `check` 0 ошибок.
+* #108 — **fixed**: два одновременных `topUp` с одним ключом → баланс
+  +10000 один раз, второй ответ `duplicated:true`.
+* #109 — **regressed, переоткрыт**: `io.olapAppendMany` объявлен и
+  генерируется, но `makeIo` его не выставляет: job падает
+  `io.olapAppendMany is not a function` и уходит в dead letter. 076
+  обходит `io.olapAppend` в цикле.
+* #110 — **regressed, переоткрыт**: Python sql-сервис встраивает DTO
+  (`AccountAck` → `accountack`, `Analytics`, `Echo`, `JobAck`, `Quote`,
+  `Receipt`, `Stats`, `TransferAck`, `TransferEvent`, `OpenInput`) в
+  `MIGRATIONS`; второй сервис на общей базе падает:
+  `migration 0003 (accountack) was edited after it was applied: checksum
+  mismatch`. 076 обходит: Python не объявляет sql и читает снимок из S3.
+* #111 — **fixed**: тело с `try/catch` вокруг `io.remote` даёт 0 W048;
+  при 503 от FX-мока отвечает fallback 200 (rate 10000).
+
+076-payment-ledger — PASS: 3 рантайма (node+go+python), 7 внешних систем
+(postgres, redis, s3, clickhouse, keycloak, mailpit, FX-мок), 5 заданий.
+`check` 0 ошибок. Новые #113 (Python без csv) и #114 (websocket ?token=).
+
