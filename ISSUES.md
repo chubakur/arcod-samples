@@ -120,6 +120,9 @@
 | [#114](https://github.com/chubakur/arcod/issues/114) | stream: `?token=` проверяет JWT, но `canJoin` видит `io.actor() === null` — владельцу 403 | 076, `/ws?topic=account:<id>&token=…` | open | 07.12.2026 |
 | [#115](https://github.com/chubakur/arcod/issues/115) | http: тело-`bytes` больше 64 КиБ отбивается 400, если операция не называется `create`; объявленный `max` игнорируется | 078, `createSnapshot` с `max: 1mb`, тело 176 КБ | open | 07.12.2026 |
 | [#116](https://github.com/chubakur/arcod/issues/116) | hash: Node `io.digest` приводит Buffer к строке — sha256 бинарных байтов неверен | 078, `restoreObject` → `io.digest` | open | 07.12.2026 |
+| [#117](https://github.com/chubakur/arcod/issues/117) | go: Go-кит уже, чем Node — SQL/OLAP/mail недоступны, «Go — единственный писатель таблицы» не собрать | 078; 079, Planner/Collector не пишут `ScheduleRun` | open | 07.12.2026 |
+| [#119](https://github.com/chubakur/arcod/issues/119) | blob: нет потокового чтения/записи — большой объект S3 читается и пишется целиком | 079, `Analyst.report`, `createSchedule` | open | 07.12.2026 |
+| [#120](https://github.com/chubakur/arcod/issues/120) | lifecycle: нет `onStart`/повторяющегося job — самопубликующийся тик-цикл не переживает потерю цепочки | 079, `Api.tick`/`createSchedule` | open | 07.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -835,8 +838,11 @@ arcod `2c710c0`; старые контейнеры и `.arcod` удалены, �
 отложенный ретрай (4 попытки), Python-отчёт, пауза, ручной прогон, провал
 мёртвого шлюза с письмом, cron nextAt на пятиминутной границе.
 
-Пробелы: новых issue нет. #90 подтверждён комментарием: Go KV.Set пишет
-msg:<key>, KV.Incr — сырой ключ, KV.Get видит только msg:; коллектор читает
-счётчики через GetRaw. #12/#40 — cron-раннера по-прежнему нет, часы собраны
-из publishLater. #110 — Python без SQL, отчёт считается из summary в S3.
+Пробелы: #119 (blob без стриминга) и #120 (нет `onStart` — тик-цикл не
+поднимается сам после потери цепочки); #117 (Go-кит уже, чем Node)
+подтверждён комментарием: Planner/Collector не могут писать `ScheduleRun`.
+#90 подтверждён комментарием: Go KV.Set пишет msg:<key>, KV.Incr — сырой
+ключ, KV.Get видит только msg:; коллектор читает счётчики через GetRaw.
+#12/#40 — cron-раннера по-прежнему нет, часы собраны из publishLater.
+#110 — Python без SQL, отчёт считается из summary в S3.
 
