@@ -94,9 +94,9 @@
 | [#89](https://github.com/chubakur/arcod/issues/89) | postgres: два сервиса применяют один changelog одновременно — `CREATE TABLE IF NOT EXISTS` гоняется, второй падает | 065, первый Auditor на SQL; `compose up` | fixed (проверено 03.12, 3ece3a6: два SQL-сервиса, оба healthz 200) | 03.12.2026 |
 | [#90](https://github.com/chubakur/arcod/issues/90) | go: `KV.Get` не читает счётчик, записанный `KV.Incr` (сырой ключ vs `msg:`) | 065, `GET /v1/stats/:id` | fixed (проверено 03.12, 3ece3a6: Incr -> GetRaw 1, 2) | 03.12.2026 |
 | [#91](https://github.com/chubakur/arcod/issues/91) | python: тело не может импортировать stdlib (`hashlib`) — аудит требует ручного SHA-256 | 065, `impl/Auditor/record.py` | fixed (проверено 03.12, 3ece3a6: import hashlib в теле, hex совпал) | 03.12.2026 |
-| [#92](https://github.com/chubakur/arcod/issues/92) | python: `sql + kv` в одном сервисе запрещён (A115), Node после #63 умеет | 065, Auditor на SQL + counters kv | open | 02.12.2026 |
+| [#92](https://github.com/chubakur/arcod/issues/92) | python: `sql + kv` в одном сервисе запрещён (A115), Node после #63 умеет | 065, Auditor на SQL + counters kv | fixed (проверено 07.12, 2c710c0: A115 снят, `io.sql.*` + `io.kv.*`, без пространства имён — A135; runtime SQL блокирует #110) | 07.12.2026 |
 | [#93](https://github.com/chubakur/arcod/issues/93) | blob: Node пишет `objects/<key>`, Go читает `<key>` — межъязыковой адрес объекта | 068, Go `BlobGet` манифестов и `BlobPut` патча | fixed (проверено 03.12, 3ece3a6: Node put -> Go get, 16 байт) | 03.12.2026 |
-| [#94](https://github.com/chubakur/arcod/issues/94) | `io.actor()` без email: письмо автору требует адрес из тела запроса | 068, `createRepo` → `ownerEmail` | open | 02.12.2026 |
+| [#94](https://github.com/chubakur/arcod/issues/94) | `io.actor()` без email: письмо автору требует адрес из тела запроса | 068, `createRepo` → `ownerEmail` | fixed (проверено 07.12, 2c710c0: 076, письмо на ann@example.com из actor.email) | 07.12.2026 |
 | [#95](https://github.com/chubakur/arcod/issues/95) | python: публикация в очередь — `io.publish`, у Node/Go — `queuePublish`; `check` молчит, сообщение уходит в dead letter | 068, `impl/Reviewer/review.py` | fixed (проверено 03.12, 3ece3a6: queuePublish = publish, джоб опубликовал) | 03.12.2026 |
 
 | [#96](https://github.com/chubakur/arcod/issues/96) | Kit parity: Go и Python должны говорить тот же контракт, что Node | 076, три рантайма на одном модуле | fixed (проверено 07.12, 2c710c0: blob/queue/kv; Go sql — только kv-фасад) | 07.12.2026 |
@@ -123,6 +123,7 @@
 | [#117](https://github.com/chubakur/arcod/issues/117) | go: Go-кит уже, чем Node — SQL/OLAP/mail недоступны, «Go — единственный писатель таблицы» не собрать | 078; 079, Planner/Collector не пишут `ScheduleRun` | open | 07.12.2026 |
 | [#119](https://github.com/chubakur/arcod/issues/119) | blob: нет потокового чтения/записи — большой объект S3 читается и пишется целиком | 079, `Analyst.report`, `createSchedule` | open | 07.12.2026 |
 | [#120](https://github.com/chubakur/arcod/issues/120) | lifecycle: нет `onStart`/повторяющегося job — самопубликующийся тик-цикл не переживает потерю цепочки | 079, `Api.tick`/`createSchedule` | open | 07.12.2026 |
+| [#118](https://github.com/chubakur/arcod/issues/118) | olap: у `append` нет ключа идемпотентности — rollup через Postgres+ClickHouse нельзя повторить ровно один раз | 077, `loadOee`: append → update флага | open | 07.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -845,4 +846,23 @@ arcod `2c710c0`; старые контейнеры и `.arcod` удалены, �
 ключ, KV.Get видит только msg:; коллектор читает счётчики через GetRaw.
 #12/#40 — cron-раннера по-прежнему нет, часы собраны из publishLater.
 #110 — Python без SQL, отчёт считается из summary в S3.
+
+## Перепроверка 07.12.2026 (перед 077)
+
+Закрыты после проверки перед 079: #92 (05.12) и #94 (05.12). Оба проверены на
+чистом состоянии (arcod `2c710c0`): #92 — минимальный Python-сервис с `sql` и
+`kv`, A115 снят, голое имя стора даёт A135, а `io.sql.*`/`io.kv.*` — 0 ошибок;
+#94 — 076, `ownerEmail` берётся из `io.actor().email`, письмо пришло в Mailpit.
+Комментарии с выводом в issue, статус `fixed`. Чистый worktree не понадобился:
+предыдущий прогон уже снял его после проверки.
+
+077-factory-oee — PASS: 3 рантайма (Node Api, Go Edge, Python Quality), 7
+внешних систем (postgres, redis, s3, clickhouse, keycloak, mailpit, ERP-мок),
+3 консьюмера. `check` 0 ошибок (15 W012), smoke PASS: 39 good, 130 s простоя,
+Cp/Cpk `capable`, OEE > 0, повторный rebuild не удваивает rollup.
+
+Пробелы: #109 (appendMany нет; `loadOee` пишет по строке) подтверждён
+комментарием; новый #118 (у `analytics.append` нет ключа идемпотентности —
+окно между append и флагом `oeeLoaded` в Postgres не закрыть). #110 — Python
+оставлен на blob+kv, `Inspection` пишет Node.
 

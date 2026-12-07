@@ -87,6 +87,8 @@
 
 | 068 | Платёжный леджер: счета, идемпотентные пополнения, переводы одной транзакцией, Go-гард квитанций, батч-аналитика, CSV-выписка, live-лента | sql, kv, queue, stream, blob, olap, identity, mail, endpoint | done — [076-payment-ledger](076-payment-ledger/) (3 рантайма node+go+python, 7 систем: postgres, redis, s3, clickhouse, keycloak, mailpit, FX-мок; `io.claim`, `auth transactional op`, `request()`, `actor().email`, Go regexp + blob, Python blob+kv; `check` 0 ошибок, smoke PASS; #109/#110 переоткрыты, новые #113/#114) |
 | 069 | Backup vault: инкрементальные снимки, content-addressed блоки, проверка чтением, restore и дедуп | sql, kv, queue, blob, mail, identity, hash | done — [078-backup-vault](078-backup-vault/) (3 рантайма node+go+python, 5 систем: postgres, redis, s3, keycloak, mailpit; Go-чанкер 8 КиБ блоков, Python-верификатор перечитывает каждый блок, Node собирает restore и сверяет sha256; `check` 0 ошибок, smoke PASS: 7 блоков, второй снимок 8192/42798, download совпал; новые #115 (лимит тела 64 КиБ) и #116 (бинарный digest)) |
+| 070 | Factory OEE: заказы на работу, пачки счётчиков из S3, простои, SPC-качество и rollup OEE в ClickHouse | sql, kv, queue, blob, olap, identity, mail, endpoint | done — [077-factory-oee](077-factory-oee/) (3 рантайма node+go+python, 7 систем: postgres, redis, s3, clickhouse, keycloak, mailpit, ERP-мок; Go-консьюмер читает NDJSON из S3, Python — выборку и Cp/Cpk, Node — дверь, SQL, OEE-rollup; `check` 0 ошибок, smoke PASS: 39 good, 130 s простоя, `capable`, rebuild идемпотентен; #109 подтверждён, новый #118) |
+
 ## Покрытие capability (по `use capability` в 53 проектах)
 
 | capability | примеров | где |
