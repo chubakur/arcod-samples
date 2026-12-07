@@ -123,6 +123,11 @@
 | [#117](https://github.com/chubakur/arcod/issues/117) | go: Go-кит уже, чем Node — SQL/OLAP/mail недоступны, «Go — единственный писатель таблицы» не собрать | 078; 079, Planner/Collector не пишут `ScheduleRun` | open | 07.12.2026 |
 | [#119](https://github.com/chubakur/arcod/issues/119) | blob: нет потокового чтения/записи — большой объект S3 читается и пишется целиком | 079, `Analyst.report`, `createSchedule` | open | 07.12.2026 |
 | [#120](https://github.com/chubakur/arcod/issues/120) | lifecycle: нет `onStart`/повторяющегося job — самопубликующийся тик-цикл не переживает потерю цепочки | 079, `Api.tick`/`createSchedule` | open | 07.12.2026 |
+| [#121](https://github.com/chubakur/arcod/issues/121) | saga: шаг саги — только HTTP-операция, `internal op` нет | 060, шаги `holdFlight`/`bookHotel`/`charge` | open | 07.12.2026 |
+| [#122](https://github.com/chubakur/arcod/issues/122) | go: в allowlist нет `crypto/subtle` — HMAC сравнивается через `==` | 071, `impl/Signer/*` | open | 07.12.2026 |
+| [#123](https://github.com/chubakur/arcod/issues/123) | kv: `io.counter` без TTL — счётчик не годится в dedupe-маркер | 074, `seen:*` | open | 07.12.2026 |
+| [#124](https://github.com/chubakur/arcod/issues/124) | vector: нет ANN/vector-провайдера — поиск идёт полным сканом | 075, `search` | open | 07.12.2026 |
+| [#125](https://github.com/chubakur/arcod/issues/125) | geo: нет `geometry`/пространственных предикатов — point-in-polygon вручную | 041, `impl/quote.mjs` | open | 07.12.2026 |
 | [#118](https://github.com/chubakur/arcod/issues/118) | olap: у `append` нет ключа идемпотентности — rollup через Postgres+ClickHouse нельзя повторить ровно один раз | 077, `loadOee`: append → update флага | open | 07.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
@@ -841,7 +846,8 @@ arcod `2c710c0`; старые контейнеры и `.arcod` удалены, �
 
 Пробелы: #119 (blob без стриминга) и #120 (нет `onStart` — тик-цикл не
 поднимается сам после потери цепочки); #117 (Go-кит уже, чем Node)
-подтверждён комментарием: Planner/Collector не могут писать `ScheduleRun`.
+подтверждён комментарием: Planner/Collector не могут писать `ScheduleRun`
+через entity-API (доступен kv-фасад и сырой `PG.Query`).
 #90 подтверждён комментарием: Go KV.Set пишет msg:<key>, KV.Incr — сырой
 ключ, KV.Get видит только msg:; коллектор читает счётчики через GetRaw.
 #12/#40 — cron-раннера по-прежнему нет, часы собраны из publishLater.
@@ -865,4 +871,29 @@ Cp/Cpk `capable`, OEE > 0, повторный rebuild не удваивает ro
 комментарием; новый #118 (у `analytics.append` нет ключа идемпотентности —
 окно между append и флагом `oeeLoaded` в Postgres не закрыть). #110 — Python
 оставлен на blob+kv, `Inspection` пишет Node.
+
+## Аудит README 07.12.2026 (все 62 проекта)
+
+Проверены разделы «Опыт использования Arc» / «Чего не хватило» на пункты
+без номера issue.
+
+**Новые issue (подтверждены README):** #121 — 060 (шаг саги только HTTP,
+`internal op` нет); #122 — 071 (в Go allowlist нет `crypto/subtle`); #123 —
+074 (`io.counter` без TTL); #124 — 075 (нет ANN/vector-провайдера); #125 —
+041 (нет `geometry`/пространственных предикатов).
+
+**Покрыто существующими, ссылки добавлены:** 006 → #98; 040 → #52/#53;
+046 → #12; 052 → #28; 065 → #100; 067 → #98/#110; 078 → #117/#119;
+015 → #100; 051 → #100; 072 → #87/#90.
+
+**Устаревшие утверждения исправлены:** 004 — `enum`/`union` уже есть;
+017 — `map<K,V>` уже есть; 051 — `io.hmac`/`io.digest` уже есть (#100);
+055/058/064/078/079 — Go SQL это postgres kv-фасад + `PG.Query` без
+entity-CRUD (#117), а не «SQL нет».
+
+**Ограничения примеров, issue не нужен:** 006 (стемминг), 042 (дебаунс),
+043 (два kv), 044 (debounce job), 064 (polling завершения), 065 (текстовый
+документ/аудит), 072 (display name), 073 (resize/кэш), 074 (кэш отчёта,
+mail, retention), 075 (smoke/chunker/bytes), 078 (Python job params). W012 —
+принятая норма.
 

@@ -136,10 +136,11 @@ What was missing or rough:
 - **Python services cannot own a job/consumer.** The emitter refuses a job, so
   the Python step must be called synchronously; a Python consumer would have
   been the natural owner of `result` here. Filed as issue #71.
-- **Go is kv + queue only.** No `sql` in the Go kit, so the worker cannot
-  read the order row and must take everything it needs from the event payload.
-  This is a stated slice, but it shapes the contract: the analysis event has to
-  carry `testCode` and `value`.
+- **Go SQL is a kv facade, not entity CRUD.** A Go service bound to postgres
+  gets `io.StoreGet/Set` and raw `PG.Query`, but no `find`/`insert` on
+  entities (#117), so the worker cannot read the order row and must take
+  everything it needs from the event payload. This shapes the contract: the
+  analysis event has to carry `testCode` and `value`.
 - **No multi-module composition.** A mixed module loses `check`; splitting
   the runtimes into three modules would require a hand-written compose and
   would still collide on one `arcod_migrations` table. There is no supported

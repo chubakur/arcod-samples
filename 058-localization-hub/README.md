@@ -135,11 +135,11 @@ What worked well:
 
 What was missing or needed a workaround:
 
-- **Go jobs cannot read S3 or SQL.** The Go kit carries only `kv` and `queue`;
-  a `uses store: sql` / `uses files: blob` on a Go service is refused. The
-  splitter therefore receives the whole CSV as a queue message instead of
-  reading the archived object, which does not scale to a real catalogue.
-  Filed as [#76](https://github.com/chubakur/arcod/issues/76).
+- **Go jobs could not read S3 or entity SQL.** At the time the Go kit carried
+  only `kv` and `queue`, so the splitter received the whole CSV as a queue
+  message instead of reading the archived object. Filed as
+  [#76](https://github.com/chubakur/arcod/issues/76); the kit now has blob and
+  the postgres kv facade, while entity-SQL is still absent (#117).
 - **W050 is a false positive for nested Go bodies.** `arcod check` prints
   `W050 operation ping/segment has no body in impl/` although
   `impl/Segmenter/ping.go` and `segment.go` exist; `build` and `run` see them.
