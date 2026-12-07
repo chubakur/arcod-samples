@@ -128,6 +128,7 @@
 | [#123](https://github.com/chubakur/arcod/issues/123) | kv: `io.counter` без TTL — счётчик не годится в dedupe-маркер | 074, `seen:*` | open | 07.12.2026 |
 | [#124](https://github.com/chubakur/arcod/issues/124) | vector: нет ANN/vector-провайдера — поиск идёт полным сканом | 075, `search` | open | 07.12.2026 |
 | [#125](https://github.com/chubakur/arcod/issues/125) | geo: нет `geometry`/пространственных предикатов — point-in-polygon вручную | 041, `impl/quote.mjs` | open | 07.12.2026 |
+| [#126](https://github.com/chubakur/arcod/issues/126) | module: нет поддерживаемой композиции нескольких модулей — mixed `check` и общие миграции | 055, три рантайма в одном модуле | open | 07.12.2026 |
 | [#118](https://github.com/chubakur/arcod/issues/118) | olap: у `append` нет ключа идемпотентности — rollup через Postgres+ClickHouse нельзя повторить ровно один раз | 077, `loadOee`: append → update флага | open | 07.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
@@ -880,7 +881,8 @@ Cp/Cpk `capable`, OEE > 0, повторный rebuild не удваивает ro
 **Новые issue (подтверждены README):** #121 — 060 (шаг саги только HTTP,
 `internal op` нет); #122 — 071 (в Go allowlist нет `crypto/subtle`); #123 —
 074 (`io.counter` без TTL); #124 — 075 (нет ANN/vector-провайдера); #125 —
-041 (нет `geometry`/пространственных предикатов).
+041 (нет `geometry`/пространственных предикатов); #126 — 055 (нет
+поддерживаемой композиции нескольких модулей).
 
 **Покрыто существующими, ссылки добавлены:** 006 → #98; 040 → #52/#53;
 046 → #12; 052 → #28; 065 → #100; 067 → #98/#110; 078 → #117/#119;

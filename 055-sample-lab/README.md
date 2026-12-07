@@ -141,7 +141,7 @@ What was missing or rough:
   entities (#117), so the worker cannot read the order row and must take
   everything it needs from the event payload. This shapes the contract: the
   analysis event has to carry `testCode` and `value`.
-- **No multi-module composition.** A mixed module loses `check`; splitting
+- **No multi-module composition (#126).** A mixed module loses `check`; splitting
   the runtimes into three modules would require a hand-written compose and
   would still collide on one `arcod_migrations` table. There is no supported
   "these modules are one system" topology.
