@@ -983,3 +983,42 @@ evidence), denied-party score 100 → inspection без вызова шлюза,
 | [#127](https://github.com/chubakur/arcod/issues/127) | go: record verbs need lower(type) table name | 081, `StoreUpdate("declarationline", …)` | open (подтверждён) | 08.12.2026 |
 | [#128](https://github.com/chubakur/arcod/issues/128) | python: no `io` import, csv.writer needs a sink | 081, `impl/Screener/screen.py` | open (подтверждён) | 08.12.2026 |
 
+
+## Прогон 08.12.2026 — 082-crew-rotation
+
+Перепроверка закрытых: после прогона 081 новых закрытий нет. Последние закрытия —
+#123/#121/#119 (07.12 20:14–21:18 UTC) и #117 (07.12 22:52 UTC); они уже проверены
+на чистом состоянии в прогоне 080/081. `gh issue list --search "closed:>=2026-12-08"`
+пуст, поэтому worktree и контейнеры для перепроверки не поднимались — проверять нечего.
+
+082-crew-rotation — PASS: 3 рантайма (Node Api, Go Auditor, Python Scorer),
+6 внешних систем (postgres, redis, s3, keycloak, mailpit, crew desk mock),
+3 консьюмера, `check` 0 ошибок. Smoke PASS: 401 анониму, 3 члена экипажа,
+6 допусков, ротация SVO (3 рейса из crew desk, 260 block, 990 duty), двойное
+назначение → 409, публикация → blocked: 2 нарушения (просроченный medical C-102,
+duty 990 > 780), fatigue 100, CSV из S3, crew desk не вызван. Ротация LED:
+2 рейса, 320 duty, 0 нарушений, fatigue 42, ack ACK-1 → published. Повторная
+публикация → 409, 3 письма blocked + 2 published, итоги 3/2/1/1/2/440.
+
+Пробелы: #110 подтверждён комментарием (три SQL-сервиса в одной базе: узкий план
+Python из #75 против полного плана Node/Go → checksum mismatch; Scorer оставлен
+без `store: sql`). Новый #130 — `check` проходит на модуле, который гарантированно
+не запустится. #127, #128, #129 подтверждены комментариями.
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Три SQL-сервиса в одной базе: общий `arcod_migrations`, разные планы → checksum mismatch | #110 (комментарий) |
+| `check` не видит расходящиеся планы миграций SQL-сервисов | #130 (новый) |
+| Go-рекорд-вербы: имя таблицы `lower(type)` без snake_case | #127 (комментарий) |
+| Python: нет `io.StringIO` для `csv.writer` (import csv уже работает) | #128 (комментарий) |
+| Go-хелперы только в файле операции; `helpers.go` отклонён | #129 (комментарий) |
+
+| Issue | Что | Воспроизведение | Статус | Проверено |
+|---|---|---|---|---|
+| [#130](https://github.com/chubakur/arcod/issues/130) | check: расходящиеся планы миграций SQL-сервисов проходят, падение в рантайме | 082, `check` + `run` | open | 08.12.2026 |
+| [#110](https://github.com/chubakur/arcod/issues/110) | python sql в одной базе с Node/Go: общий ledger, checksum mismatch | 082, `Scorer` с `store: sql` | open (подтверждён) | 08.12.2026 |
+| [#127](https://github.com/chubakur/arcod/issues/127) | go: record verbs и lowercase-имя таблицы | 082, `StoreFetch("rotation", …)` | open (подтверждён) | 08.12.2026 |
+| [#128](https://github.com/chubakur/arcod/issues/128) | python: нет `io.StringIO`, csv через свой `_Sink` | 082, `impl/Scorer/fatigue.py` | open (подтверждён) | 08.12.2026 |
+| [#129](https://github.com/chubakur/arcod/issues/129) | go: helper-only файл отклоняется | 082, `impl/Auditor/helpers.go` | open (подтверждён) | 08.12.2026 |
