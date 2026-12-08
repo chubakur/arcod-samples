@@ -943,3 +943,43 @@ mail, retention), 075 (smoke/chunker/bytes), 078 (Python job params). W012 —
 | [#128](https://github.com/chubakur/arcod/issues/128) | python: нет `io.StringIO` — `csv.writer` собирают через свой `_Sink` | 080, `impl/Indexer/manifest.py` | open | 08.12.2026 |
 | [#115](https://github.com/chubakur/arcod/issues/115) | bytes(max) не применяется, если параметр не первый | 080, upload с `roomId` первым | regressed (переоткрыт) | 08.12.2026 |
 | [#118](https://github.com/chubakur/arcod/issues/118) | olap append: idempotency key на MergeTree не дедуплицирует | 080, три rescan → три строки | regressed (переоткрыт) | 08.12.2026 |
+
+
+## Перепроверка 08.12.2026 (перед 081)
+
+Закрытых после прогона 080 (arcod `24c836e`) нет: самый поздний `closedAt` —
+#117 (07.12 22:52 UTC), остальные закрытия 07.12 (#113, #114, #116, #119, #121,
+#122, #123) уже проверены на чистом состоянии в прогоне 080. Список
+`--state all --limit 200` перечитан; worktree не поднимался, потому что новых
+закрытий нет.
+
+## Прогон 08.12.2026 — 081-customs-clearance
+
+081-customs-clearance — PASS: 3 рантайма (Node Api, Go Classifier, Python
+Screener), 7 внешних систем (postgres, redis, s3, clickhouse, keycloak,
+mailpit, мок таможенного шлюза), 4 консьюмера, `check` 0 ошибок. Smoke PASS:
+чистая декларация (главы 84/85, пошлина 5960, VAT 23592, entry number, CSV
+evidence), denied-party score 100 → inspection без вызова шлюза, отказ шлюза,
+503 → ретрай очереди и cleared, повторный submit → 409, rollup по главам,
+4 письма.
+
+Пробелы: новый #129 (Go-хелпер в отдельном файле отклоняется); #127 подтверждён
+комментарием (Go record verbs: `DeclarationLine` → `declarationline`); #128
+подтверждён комментарием (`import io` отклоняется, для `csv.writer` нужен
+свой `_Sink`). `list<Party>` как параметр операции работает и таблицу не
+создаёт — обходной `deniedJson: string` не нужен.
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Go-хелпер в отдельном файле без `func op<Name>` не собирается | #129 (новый) |
+| Go-рекорд-вербы: имя таблицы — lower(type) без snake_case | #127 (комментарий) |
+| Python без `import io`/`StringIO` для `csv.writer` | #128 (комментарий) |
+
+| Issue | Что | Воспроизведение | Статус | Проверено |
+|---|---|---|---|---|
+| [#129](https://github.com/chubakur/arcod/issues/129) | go: helper-only body file refused | 081, `impl/Classifier/helpers.go` + `build --impl` | open | 08.12.2026 |
+| [#127](https://github.com/chubakur/arcod/issues/127) | go: record verbs need lower(type) table name | 081, `StoreUpdate("declarationline", …)` | open (подтверждён) | 08.12.2026 |
+| [#128](https://github.com/chubakur/arcod/issues/128) | python: no `io` import, csv.writer needs a sink | 081, `impl/Screener/screen.py` | open (подтверждён) | 08.12.2026 |
+

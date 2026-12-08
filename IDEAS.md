@@ -89,22 +89,26 @@
 | 069 | Backup vault: инкрементальные снимки, content-addressed блоки, проверка чтением, restore и дедуп | sql, kv, queue, blob, mail, identity, hash | done — [078-backup-vault](078-backup-vault/) (3 рантайма node+go+python, 5 систем: postgres, redis, s3, keycloak, mailpit; Go-чанкер 8 КиБ блоков, Python-верификатор перечитывает каждый блок, Node собирает restore и сверяет sha256; `check` 0 ошибок, smoke PASS: 7 блоков, второй снимок 8192/42798, download совпал; новые #115 (лимит тела 64 КиБ) и #116 (бинарный digest)) |
 | 070 | Factory OEE: заказы на работу, пачки счётчиков из S3, простои, SPC-качество и rollup OEE в ClickHouse | sql, kv, queue, blob, olap, identity, mail, endpoint | done — [077-factory-oee](077-factory-oee/) (3 рантайма node+go+python, 7 систем: postgres, redis, s3, clickhouse, keycloak, mailpit, ERP-мок; Go-консьюмер читает NDJSON из S3, Python — выборку и Cp/Cpk, Node — дверь, SQL, OEE-rollup; `check` 0 ошибок, smoke PASS: 39 good, 130 s простоя, `capable`, rebuild идемпотентен; #109 подтверждён, новый #118) |
 | 071 | Data room для M&A: потоковые загрузки в S3, Go-инспектор sha256/маркер, сага публикации на internal op, CSV-выгрузка на Python | sql, kv, queue, blob, olap, stream, mail, identity, hash | done — [080-data-room](080-data-room/) (3 рантайма node+go+python, 6 систем: postgres, redis, s3, clickhouse, keycloak, mailpit; 4 консьюмера; `bytes(max: 16mb)`, multipart 8.5 MiB, internal op saga, TTL-дедуп, csv; check 0 ошибок, smoke PASS; #115 переоткрыт (bytes только первым), #118 переоткрыт (MergeTree не дедуплицирует), новые #127/#128) |
+| 072 | Таможенный брокер: декларации, HS-классификация в Go, denied-party скрининг в Python, подача в таможенный шлюз | sql, queue, blob, olap, identity, mail, endpoint | done — [081-customs-clearance](081-customs-clearance/) (3 рантайма node+go+python, 7 систем: postgres, redis, s3, clickhouse, keycloak, mailpit, мок таможни; 4 консьюмера; `check` 0 ошибок, smoke PASS: Go-пошлина, Python-скрининг, 503→ретрай, inspection без шлюза; новые #129, подтверждены #127/#128) |
+| 073 | Авиакомпания: расписание экипажей, допуски, ротация, обмен с CrewAPI | sql, kv, queue, blob, mail, endpoint | todo |
+| 074 | Телемедицина: записи, видеосессии, рецепты, страховые claims, напоминания | identity, sql, queue, blob, stream, mail, endpoint | todo |
+| 075 | Муниципальные разрешения: заявки, инспекции, платежи, публичный реестр | identity, sql, blob, queue, mail, endpoint | todo |
 
-## Покрытие capability (по `use capability` в 53 проектах)
+## Покрытие capability (по `use capability` в 54 проектах)
 
 | capability | примеров | где |
 |---|---:|---|
-| ids | 53 | везде |
-| queue | 52 | везде, кроме 001 |
-| sql | 50 | везде, кроме 001/002/069 |
-| blob | 43 | 009+ |
-| kv | 23 | 001–008, 013, 040–043, 054, 055, 064–069, 074 |
-| mail | 17 | 054+ |
-| identity | 15 | 048+ |
+| ids | 54 | везде |
+| queue | 53 | везде, кроме 001 |
+| sql | 51 | везде, кроме 001/002/069 |
+| blob | 44 | 009+ |
+| kv | 24 | 001–008, 013, 040–043, 054, 055, 064–069, 074, 081 |
+| mail | 18 | 054+ |
+| identity | 16 | 048+ |
 | stream | 8 | 003, 004, 044, 046, 047, 051, 052 |
-| olap | 6 | 053, 056, 066, 067, 069, 074 |
+| olap | 7 | 053, 056, 066, 067, 069, 074, 081 |
 | llm | 1 | 050 |
 | hash | 2 | 070, 071 |
-| endpoint | 3 | 069–071 (остальные внешние вызовы идут через `external service`) |
+| endpoint | 4 | 069–071, 081 (остальные внешние вызовы идут через `external service`) |
 
 Пробелы: `llm` показан один раз (050), `olap` — в шести проектах и только у Node (#96); `identity` в 071 не объявлен (аккаунты свои), `stream` — только в старых примерах.
