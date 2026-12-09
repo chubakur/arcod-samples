@@ -126,12 +126,14 @@
 | [#121](https://github.com/chubakur/arcod/issues/121) | saga: шаг саги — только HTTP-операция, `internal op` нет | 060, шаги `holdFlight`/`bookHotel`/`charge` | open | 07.12.2026 |
 | [#122](https://github.com/chubakur/arcod/issues/122) | go: в allowlist нет `crypto/subtle` — HMAC сравнивается через `==` | 071, `impl/Signer/*` | open | 07.12.2026 |
 | [#123](https://github.com/chubakur/arcod/issues/123) | kv: `io.counter` без TTL — счётчик не годится в dedupe-маркер | 074, `seen:*` | open | 07.12.2026 |
-| [#124](https://github.com/chubakur/arcod/issues/124) | vector: нет ANN/vector-провайдера — поиск идёт полным сканом | 075, `search` | open | 07.12.2026 |
+| [#124](https://github.com/chubakur/arcod/issues/124) | vector: нет ANN/vector-провайдера — поиск идёт полным сканом | 075, `search` | fixed (проверено 09.12, f775e79: pgvector + `uses index: vector(dim:)`) | 09.12.2026 |
 | [#125](https://github.com/chubakur/arcod/issues/125) | geo: нет `geometry`/пространственных предикатов — point-in-polygon вручную | 041, `impl/quote.mjs` | open | 07.12.2026 |
 | [#126](https://github.com/chubakur/arcod/issues/126) | module: нет поддерживаемой композиции нескольких модулей — mixed `check` и общие миграции | 055, три рантайма в одном модуле | open | 07.12.2026 |
 | [#118](https://github.com/chubakur/arcod/issues/118) | olap: у `append` нет ключа идемпотентности — rollup через Postgres+ClickHouse нельзя повторить ровно один раз | 077, `loadOee`: append → update флага | open | 07.12.2026 |
-| [#131](https://github.com/chubakur/arcod/issues/131) | compose: endpoint URL есть только у front-сервиса — Go/Python-консьюмер не может вызвать внешний сервис | 083, Go `io.Call` / Python `io.remote` → `INSURER_URL is empty` | open | 08.12.2026 |
-| [#132](https://github.com/chubakur/arcod/issues/132) | check: Node `io.publish` (stream) и `io.queuePublish` (queue) молча взаимозаменяемы | 083, `claim_requested` через `io.publish` → job не стартовал | open | 08.12.2026 |
+| [#131](https://github.com/chubakur/arcod/issues/131) | compose: endpoint URL есть только у front-сервиса — Go/Python-консьюмер не может вызвать внешний сервис | 083, Go `io.Call` / Python `io.remote` → `INSURER_URL is empty` | fixed (проверено 09.12, f775e79) | 09.12.2026 |
+| [#132](https://github.com/chubakur/arcod/issues/132) | check: Node `io.publish` (stream) и `io.queuePublish` (queue) молча взаимозаменяемы | 083, `claim_requested` через `io.publish` → job не стартовал | fixed (проверено 09.12, f775e79: W056) | 09.12.2026 |
+| [#133](https://github.com/chubakur/arcod/issues/133) | check: A141 блокирует сборку модуля, чей второй sql-сервис уже работал (082) | 082, `check` → 5 A141 | open | 09.12.2026 |
+| [#134](https://github.com/chubakur/arcod/issues/134) | http: `bytes`-параметр это base64-текст, `max` считает закодированную длину | 084, `uploadEvidence` 2mb | open | 09.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -1019,11 +1021,11 @@ Python из #75 против полного плана Node/Go → checksum mism
 
 | Issue | Что | Воспроизведение | Статус | Проверено |
 |---|---|---|---|---|
-| [#130](https://github.com/chubakur/arcod/issues/130) | check: расходящиеся планы миграций SQL-сервисов проходят, падение в рантайме | 082, `check` + `run` | open | 08.12.2026 |
+| [#130](https://github.com/chubakur/arcod/issues/130) | check: расходящиеся планы миграций SQL-сервисов проходят, падение в рантайме | 082, `check` + `run` | fixed (проверено 09.12, f775e79: A141 на плане Scorer) | 09.12.2026 |
 | [#110](https://github.com/chubakur/arcod/issues/110) | python sql в одной базе с Node/Go: общий ledger, checksum mismatch | 082, `Scorer` с `store: sql` | open (подтверждён) | 08.12.2026 |
-| [#127](https://github.com/chubakur/arcod/issues/127) | go: record verbs и lowercase-имя таблицы | 082, `StoreFetch("rotation", …)` | open (подтверждён) | 08.12.2026 |
+| [#127](https://github.com/chubakur/arcod/issues/127) | go: record verbs и lowercase-имя таблицы | 082, `StoreFetch("rotation", …)` | fixed (проверено 09.12, f775e79: `StoreUpdate("Document")` → 200) | 09.12.2026 |
 | [#128](https://github.com/chubakur/arcod/issues/128) | python: нет `io.StringIO`, csv через свой `_Sink` | 082, `impl/Scorer/fatigue.py` | open (подтверждён) | 08.12.2026 |
-| [#129](https://github.com/chubakur/arcod/issues/129) | go: helper-only файл отклоняется | 082, `impl/Auditor/helpers.go` | open (подтверждён) | 08.12.2026 |
+| [#129](https://github.com/chubakur/arcod/issues/129) | go: helper-only файл отклоняется | 082, `impl/Auditor/helpers.go` | fixed (проверено 09.12, f775e79: файл склеен; A138 на `package`) | 09.12.2026 |
 
 ## Прогон 08.12.2026 — 083-telehealth
 
@@ -1055,5 +1057,55 @@ Go одобряет `amoxicillin` и отклоняет `penicillin`. `check` 0 
 
 | Issue | Что | Воспроизведение | Статус | Проверено |
 |---|---|---|---|---|
-| [#131](https://github.com/chubakur/arcod/issues/131) | compose: endpoint URL есть только у front-сервиса | 083, Go `io.Call` / Python `io.remote` | open | 08.12.2026 |
-| [#132](https://github.com/chubakur/arcod/issues/132) | check: Node stream/queue publish неразличимы | 083, `claim_requested` через `io.publish` | open | 08.12.2026 |
+| [#131](https://github.com/chubakur/arcod/issues/131) | compose: endpoint URL есть только у front-сервиса | 083, Go `io.Call` / Python `io.remote` | fixed (проверено 09.12, f775e79: `VENDOR_URL` у всех трёх; 084 Python → CityPay) | 09.12.2026 |
+| [#132](https://github.com/chubakur/arcod/issues/132) | check: Node stream/queue publish неразличимы | 083, `claim_requested` через `io.publish` | fixed (проверено 09.12, f775e79: W056) | 09.12.2026 |
+
+## Прогон 09.12.2026 — 084-municipal-permits
+
+Перепроверка закрытых: после прогона 083 (08.12) закрыты **#124** (08.12 20:17),
+**#130** (08.12 22:11), **#131**, **#132**, **#127**, **#129** (09.12 07:25–07:46).
+Чистый worktree `origin/main` = `f775e79`, `.arcod` и старые контейнеры сняты,
+сборка через `node /tmp/arcod-verify/bin/arcod.mjs`; глобальный `npm link` не
+трогался. Комментарий с выводом — в каждом issue; ни один не воспроизвёлся.
+
+* **#124 fixed** — `arcod providers` показывает `vector / pgvector`; минимальный
+  спек с `uses index: vector(dim: 3)` проходит `check` и даёт
+  `pgvector/pgvector:pg16` + `VECTOR_URL`.
+* **#127 fixed** — Go-only sql: `StoreUpdate("Document", …)` → 200, строка
+  `document` обновилась; в ките `storeTables{"Document":"document"}`.
+* **#129 fixed** — `impl/Classifier/helpers.go` без тела операции склеивается в
+  `ops.go`, `build --impl` проходит. `check` ловит `package` в теле (A138), но
+  сообщение называет валидный Go-файл «not valid Go» — отмечено комментарием.
+* **#130 fixed** — возвращённый `uses store: sql` у Python Scorer даёт 10
+  ошибок A141 в `check`, `build` отказывается. Побочный эффект — новый **#133**:
+  A141 блокирует и исходный 082.
+* **#131 fixed** — `VENDOR_URL` есть у front, Go и Python; в 084 Python-консьюмер
+  `FeeDesk` вызывает CityPay из своего контейнера (503 → retry → счёт).
+* **#132 fixed** — W056 называет `io.publish` на queue-топике и предлагает
+  `io.queuePublish`; это warning, exit code 0.
+
+084-municipal-permits — **PASS**: 3 рантайма (Node Api, Python FeeDesk, Go
+Inspector), 6 внешних систем (postgres, redis queue+kv, s3, keycloak, mailpit,
+мок CityPay), 5 job'ов. Сценарий: заявка → Python считает пошлину 21900 и
+открывает счёт (первый вызов шлюза 503, ретрай) → напоминание письмом →
+PNG 70 байт через `bytes` → оплата 21900 и 409 на повтор → Go читает объект,
+проверяет magic и зоны → разрешение `PM-2026-…` в публичном реестре; вторая
+заявка (event 600 sqm, битый «PNG») → `rejected` с findings. `check` 0 ошибок,
+smoke PASS.
+
+Пробелы:
+
+* **#133** — A141: модуль 082, собиравшийся на `24c836e`, свежим компилятором
+  не собирается; «отдельный sql alias» означает вторую базу, read-only SQL
+  потребителя нет.
+* **#134** — `bytes`-параметр это base64-текст: `max` считает символы, реальный
+  потолок 3/4 объявленного (2 MiB фото не проходит), +33 % трафика.
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| A141: второй SQL-сервис с другим планом ломает `check`/`build`; 082 больше не собирается; нет read-only/merge режима | #133 (новый) |
+| `bytes`-параметр — base64-текст: `max` считает закодированную длину, 2 MiB бинарника не проходит, +33 % | #134 (новый) |
+| Go helper-only файл не должен объявлять `package`; A138 называет валидный Go «not valid Go» | #129 (комментарий, перепроверка) |
+
