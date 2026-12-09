@@ -1,0 +1,81 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Platform administrator" },
+      { "name": "operator", "description": "Charging network operator" },
+      { "name": "partner", "description": "Roaming partner desk" }
+    ]
+  },
+  "users": [
+    {
+      "username": "ann",
+      "enabled": true,
+      "email": "ann@example.com",
+      "emailVerified": true,
+      "firstName": "Ann",
+      "lastName": "Driver",
+      "realmRoles": [],
+      "credentials": [{ "type": "password", "value": "ann", "temporary": false }]
+    },
+    {
+      "username": "ben",
+      "enabled": true,
+      "email": "ben@example.com",
+      "emailVerified": true,
+      "firstName": "Ben",
+      "lastName": "Driver",
+      "realmRoles": [],
+      "credentials": [{ "type": "password", "value": "ben", "temporary": false }]
+    },
+    {
+      "username": "ops",
+      "enabled": true,
+      "email": "ops@voltgrid.test",
+      "emailVerified": true,
+      "firstName": "Olga",
+      "lastName": "Operator",
+      "realmRoles": ["operator"],
+      "credentials": [{ "type": "password", "value": "ops", "temporary": false }]
+    },
+    {
+      "username": "roam",
+      "enabled": true,
+      "email": "roam@hub.test",
+      "emailVerified": true,
+      "firstName": "Rita",
+      "lastName": "Roaming",
+      "realmRoles": ["partner"],
+      "credentials": [{ "type": "password", "value": "roam", "temporary": false }]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web",
+      "name": "Arcod web",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "enabled": true,
+      "redirectUris": ["http://localhost:*/*", "http://127.0.0.1:*/*"],
+      "webOrigins": ["+"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "arcod-service",
+      "name": "Arcod service",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "arcod-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "enabled": true
+    }
+  ]
+}
