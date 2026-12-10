@@ -1,0 +1,111 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "sponsor",
+        "description": "Trial sponsor"
+      },
+      {
+        "name": "site",
+        "description": "Investigative site"
+      },
+      {
+        "name": "dsmb",
+        "description": "Data safety monitoring board"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "spon",
+      "enabled": true,
+      "email": "sponsor@trials.test",
+      "emailVerified": true,
+      "firstName": "Sara",
+      "lastName": "Sponsor",
+      "realmRoles": [
+        "sponsor"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "spon",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "site",
+      "enabled": true,
+      "email": "site@trials.test",
+      "emailVerified": true,
+      "firstName": "Ivan",
+      "lastName": "Site",
+      "realmRoles": [
+        "site"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "site",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "dsmb",
+      "enabled": true,
+      "email": "dsmb@trials.test",
+      "emailVerified": true,
+      "firstName": "Dana",
+      "lastName": "Board",
+      "realmRoles": [
+        "dsmb"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dsmb",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web",
+      "name": "Arcod web",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "enabled": true,
+      "redirectUris": [
+        "http://localhost:*/*",
+        "http://127.0.0.1:*/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "arcod-service",
+      "name": "Arcod service",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "arcod-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "enabled": true
+    }
+  ]
+}
