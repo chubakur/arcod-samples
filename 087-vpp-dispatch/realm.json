@@ -1,0 +1,89 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "operator",
+        "description": "Fleet operator"
+      },
+      {
+        "name": "agent",
+        "description": "Site agent"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "ops",
+      "enabled": true,
+      "email": "ops@vpp.test",
+      "emailVerified": true,
+      "firstName": "Olga",
+      "lastName": "Operator",
+      "realmRoles": [
+        "operator"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ops",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "agent",
+      "enabled": true,
+      "email": "agent@vpp.test",
+      "emailVerified": true,
+      "firstName": "Anton",
+      "lastName": "Agent",
+      "realmRoles": [
+        "agent"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "agent",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web",
+      "name": "Arcod web",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "enabled": true,
+      "redirectUris": [
+        "http://localhost:*/*",
+        "http://127.0.0.1:*/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "arcod-service",
+      "name": "Arcod service",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "arcod-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "enabled": true
+    }
+  ]
+}

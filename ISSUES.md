@@ -136,6 +136,12 @@
 | [#134](https://github.com/chubakur/arcod/issues/134) | http: `bytes`-параметр это base64-текст, `max` считает закодированную длину | 084, `uploadEvidence` 2mb | open | 09.12.2026 |
 | [#135](https://github.com/chubakur/arcod/issues/135) | kv: `io.claim` пишет raw-ключ, `io.del` — `msg:`; claim нельзя отпустить, отказ держит станцию весь TTL | 085, denied start → valid start = 409 | open | 09.12.2026 |
 | [#136](https://github.com/chubakur/arcod/issues/136) | docs: Go `io.QueuePublish` показан как statement, но возвращает `(id, error)` — сборка падает | 085, `build --impl` | open | 09.12.2026 |
+| [#137](https://github.com/chubakur/arcod/issues/137) | olap: `bool` в `where` уходит как JSON `true`, ClickHouse отвергает параметр `UInt8` — чтение 503 | 086, `where { serious: true }` | open | 10.12.2026 |
+| [#138](https://github.com/chubakur/arcod/issues/138) | python: job с одним параметром получает `{param: value}`, Node — голое значение | 086, `checkDiary` | open | 10.12.2026 |
+| [#139](https://github.com/chubakur/arcod/issues/139) | mail: `to` — один адрес, cc/bcc нет, список через запятую — 400 | 086, письма спонсору и DSMB | open | 10.12.2026 |
+| [#140](https://github.com/chubakur/arcod/issues/140) | queue: у топика нет типа — поле payload, не объявленное в job-параметрах, теряется, тело берёт default и ack-ает сообщение молча | 087, `aggregate` без `readingId`: окно не закрылось, ни лога, ни dead-letter | open | 10.12.2026 |
+| [#141](https://github.com/chubakur/arcod/issues/141) | kit parity: `io.messageId` в Node-job, у Go/Python идентичности доставки нет — дубль #142 | 087, `readingId` пришлось нести в payload | closed, дубль #142 | 10.12.2026 |
+| [#142](https://github.com/chubakur/arcod/issues/142) | kit parity: `io.messageId` есть только в Node — Go/Python-консьюмер не видит идентичность доставки | 087, идемпотентность окна через `KV.Claim` по полю payload | open | 10.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -381,3 +387,40 @@ AE 2/1 → Python собирает DSMB CSV из снимка, отчёт ready,
 | OLAP: `bool` в `where` уходит как `true`, ClickHouse `UInt8` отвергает параметр, чтение — 503 | #137 (новый) |
 | Python: job с одним параметром получает `{param: value}`, Node — значение | #138 (новый) |
 | Mail: `to` — один адрес, cc/bcc и список адресатов не поддержаны | #139 (новый) |
+
+## Прогон 10.12.2026 — 087-vpp-dispatch
+
+Перепроверка закрытых: после прогона 086 (10.12, worktree `origin/main` = `bd5f04b`)
+новых закрытий нет. Последний `closedAt` в трекере — 09.12 22:19 (#125), он уже
+проверен на чистом состоянии в прогоне 086; #128, #134–#136 закрыты тем же вечером
+и тоже проверены. Чистый worktree не поднимался — перепроверять нечего.
+
+087-vpp-dispatch — **PASS**: 3 рантайма (Node Api, Go Tracker, Python Settler),
+7 внешних систем (postgres, redis queue+kv+stream, s3, keycloak, mailpit,
+clickhouse, мок оператора сети), 4 job. Сценарий: оператор заводит площадку с
+запечатанным суточным планом в S3 и одноразовым ключом счётчика (в строке —
+sha256), открывает окно часа 3 (план 5 кВт), счётчик присылает 1000+1500+500 Вт·ч,
+Go складывает их в один сырой счётчик Redis, замораживает снимок в S3, пишет
+`TelemetryHour` в ClickHouse и закрывает окно, Python считает небаланс −2000 Вт·ч,
+берёт 2 кВт·ч × 20 ¢ × 1.5 = 60 ¢, вызывает мок оператора сети (GRID-0001), кладёт
+CSV в S3, Node проводит расчёт, пишет письмо и живой борд. Диспетчерская команда
+уходит в очередь, чужой ключ площадки получает 404 на ack, неотвеченная команда
+истекает по отложенному сообщению, операторский websocket получает событие,
+`GET /v1/board` читает строку Go из ClickHouse. `check` 0 ошибок, smoke PASS.
+
+Пробелы:
+
+* **#140** — у очереди нет типа: поле payload, которое job не объявил
+  параметром, теряется; тело берёт default и ack-ает сообщение. В прогоне Go-джоб
+  без `readingId` молча проглотил три чтения — окно не закрылось, ни лога, ни
+  dead-letter, `check` чист. Обход: `readingId` объявлен в job.
+* **#142** — `io.messageId` есть только в Node-job; Go и Python идентичность
+  доставки не видят, поэтому идемпотентность окна держится на поле payload,
+  которое пишет Node (`#141` — дубль, созданный GitHub на 504, закрыт).
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Queue: у топика нет типа — необъявленное поле payload теряется, тело ack-ает сообщение молча | #140 (новый) |
+| Kit parity: `io.messageId` только в Node — Go/Python не видят идентичность доставки | #142 (новый; #141 — дубль) |
