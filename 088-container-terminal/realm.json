@@ -1,0 +1,73 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "operator",
+        "description": "Terminal operator"
+      },
+      {
+        "name": "trucker",
+        "description": "Trucking company"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "ops",
+      "enabled": true,
+      "email": "ops@terminal.test",
+      "emailVerified": true,
+      "firstName": "Olga",
+      "lastName": "Operator",
+      "realmRoles": [
+        "operator"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ops",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "driver",
+      "enabled": true,
+      "email": "driver@trucking.test",
+      "emailVerified": true,
+      "firstName": "Dmitri",
+      "lastName": "Driver",
+      "realmRoles": [
+        "trucker"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "driver",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web",
+      "name": "Arcod web",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "*"
+      ],
+      "webOrigins": [
+        "*"
+      ]
+    }
+  ]
+}

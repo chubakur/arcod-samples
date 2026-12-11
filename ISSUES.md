@@ -128,7 +128,7 @@
 | [#123](https://github.com/chubakur/arcod/issues/123) | kv: `io.counter` без TTL — счётчик не годится в dedupe-маркер | 074, `seen:*` | open | 07.12.2026 |
 | [#124](https://github.com/chubakur/arcod/issues/124) | vector: нет ANN/vector-провайдера — поиск идёт полным сканом | 075, `search` | fixed (проверено 09.12, f775e79: pgvector + `uses index: vector(dim:)`) | 09.12.2026 |
 | [#125](https://github.com/chubakur/arcod/issues/125) | geo: нет `geometry`/пространственных предикатов — point-in-polygon вручную | 041, `impl/quote.mjs` | open | 07.12.2026 |
-| [#126](https://github.com/chubakur/arcod/issues/126) | module: нет поддерживаемой композиции нескольких модулей — mixed `check` и общие миграции | 055, три рантайма в одном модуле | open | 07.12.2026 |
+| [#126](https://github.com/chubakur/arcod/issues/126) | module: нет поддерживаемой композиции нескольких модулей — mixed `check` и общие миграции | 055, три рантайма в одном модуле; `include` в `examples/telehealth` | fixed (проверено 11.12, 2bbf35f: check 0 ошибок, build 3 рантайма) | 11.12.2026 |
 | [#118](https://github.com/chubakur/arcod/issues/118) | olap: у `append` нет ключа идемпотентности — rollup через Postgres+ClickHouse нельзя повторить ровно один раз | 077, `loadOee`: append → update флага | open | 07.12.2026 |
 | [#131](https://github.com/chubakur/arcod/issues/131) | compose: endpoint URL есть только у front-сервиса — Go/Python-консьюмер не может вызвать внешний сервис | 083, Go `io.Call` / Python `io.remote` → `INSURER_URL is empty` | fixed (проверено 09.12, f775e79) | 09.12.2026 |
 | [#132](https://github.com/chubakur/arcod/issues/132) | check: Node `io.publish` (stream) и `io.queuePublish` (queue) молча взаимозаменяемы | 083, `claim_requested` через `io.publish` → job не стартовал | fixed (проверено 09.12, f775e79: W056) | 09.12.2026 |
@@ -136,12 +136,14 @@
 | [#134](https://github.com/chubakur/arcod/issues/134) | http: `bytes`-параметр это base64-текст, `max` считает закодированную длину | 084, `uploadEvidence` 2mb | open | 09.12.2026 |
 | [#135](https://github.com/chubakur/arcod/issues/135) | kv: `io.claim` пишет raw-ключ, `io.del` — `msg:`; claim нельзя отпустить, отказ держит станцию весь TTL | 085, denied start → valid start = 409 | open | 09.12.2026 |
 | [#136](https://github.com/chubakur/arcod/issues/136) | docs: Go `io.QueuePublish` показан как statement, но возвращает `(id, error)` — сборка падает | 085, `build --impl` | open | 09.12.2026 |
-| [#137](https://github.com/chubakur/arcod/issues/137) | olap: `bool` в `where` уходит как JSON `true`, ClickHouse отвергает параметр `UInt8` — чтение 503 | 086, `where { serious: true }` | open | 10.12.2026 |
-| [#138](https://github.com/chubakur/arcod/issues/138) | python: job с одним параметром получает `{param: value}`, Node — голое значение | 086, `checkDiary` | open | 10.12.2026 |
+| [#137](https://github.com/chubakur/arcod/issues/137) | olap: `bool` в `where` уходит как JSON `true`, ClickHouse отвергает параметр `UInt8` — чтение 503 | 086, `where { serious: true }`; минимальный olap-спек | fixed (проверено 11.12, 2bbf35f: count по `serious: true` = 1) | 11.12.2026 |
+| [#138](https://github.com/chubakur/arcod/issues/138) | python: job с одним параметром получает `{param: value}`, Node — голое значение | 086, `checkDiary`; Go+Python джобы на одном Redis | fixed (проверено 11.12, 2bbf35f: оба читают `input["p"]` = alpha) | 11.12.2026 |
 | [#139](https://github.com/chubakur/arcod/issues/139) | mail: `to` — один адрес, cc/bcc нет, список через запятую — 400 | 086, письма спонсору и DSMB | open | 10.12.2026 |
-| [#140](https://github.com/chubakur/arcod/issues/140) | queue: у топика нет типа — поле payload, не объявленное в job-параметрах, теряется, тело берёт default и ack-ает сообщение молча | 087, `aggregate` без `readingId`: окно не закрылось, ни лога, ни dead-letter | open | 10.12.2026 |
+| [#140](https://github.com/chubakur/arcod/issues/140) | queue: у топика нет типа — поле payload, не объявленное в job-параметрах, теряется, тело берёт default и ack-ает сообщение молча | 087, `aggregate` без `readingId`: окно не закрылось, ни лога, ни dead-letter; 088, W057 + строка консьюмера | fixed (проверено 11.12, 2bbf35f: W057 на обе публикации, лог у Go и Python) | 11.12.2026 |
 | [#141](https://github.com/chubakur/arcod/issues/141) | kit parity: `io.messageId` в Node-job, у Go/Python идентичности доставки нет — дубль #142 | 087, `readingId` пришлось нести в payload | closed, дубль #142 | 10.12.2026 |
-| [#142](https://github.com/chubakur/arcod/issues/142) | kit parity: `io.messageId` есть только в Node — Go/Python-консьюмер не видит идентичность доставки | 087, идемпотентность окна через `KV.Claim` по полю payload | open | 10.12.2026 |
+| [#142](https://github.com/chubakur/arcod/issues/142) | kit parity: `io.messageId` есть только в Node — Go/Python-консьюмер не видит идентичность доставки | 087, идемпотентность окна через `KV.Claim` по полю payload; 088, Go+Python | fixed (проверено 11.12, 2bbf35f: `MessageID()`/`message_id` = id сообщения) | 11.12.2026 |
+| [#143](https://github.com/chubakur/arcod/issues/143) | python: `io.remote` из джоба на холодном старте — `Errno 101`/`-2`, Node и `exec` в том же контейнере получают 200 | 088, `Customs.screen` | open | 11.12.2026 |
+| [#144](https://github.com/chubakur/arcod/issues/144) | compose: нельзя объявить дополнительный контейнер (мок внешней системы) | 088, `mocks/customs.mjs` | open | 11.12.2026 |
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -424,3 +426,47 @@ CSV в S3, Node проводит расчёт, пишет письмо и жив
 |---|---|
 | Queue: у топика нет типа — необъявленное поле payload теряется, тело ack-ает сообщение молча | #140 (новый) |
 | Kit parity: `io.messageId` только в Node — Go/Python не видят идентичность доставки | #142 (новый; #141 — дубль) |
+
+## Прогон 11.12.2026 — 088-container-terminal
+
+Перепроверка закрытых: после прогона 087 закрылись #126 (10.12, 22:11), #137 и
+#138 (10.12, 19:08), #140 (19:16), #142 (19:47). Чистый worktree
+`origin/main` = `2bbf35f`, сборка `node /tmp/arcod-verify/bin/arcod.mjs`,
+глобальный npm link не трогался. Все пять — «не воспроизводится»:
+
+* #126 — `examples/telehealth` (три файла, два `include`): `check` чист,
+  `build --impl` собрал Node, Go и Python.
+* #137 — минимальный olap-спек: `where { serious: true }` → `{"n":1}`, 200;
+  ClickHouse параметр `UInt8` принял.
+* #138 — Python `pyTake(p)` и Go `goTake(p)` на одном Redis: оба тела читают
+  `input["p"]` и получают `alpha`, голого значения нет.
+* #140 — публикация `{p, undeclared}`: `check` даёт W057 на Go- и Python-топик,
+  оба консьюмера пишут одну строку «payload carries undeclared…»; молчаливого
+  ack нет.
+* #142 — `io.MessageID()` (Go) и `io.message_id` (Python) вернули id доставки.
+
+088-container-terminal — **PASS**: 3 рантайма (Node Gate, Go Yard, Python
+Customs), 7 внешних систем (postgres, redis queue+kv, s3, keycloak, mailpit,
+clickhouse, мок таможни), 2 консьюмера + поток `gate_in → yard_placed →
+customs_requested → customs_decided`; `check` 0 ошибок, `smoke.sh` PASS.
+Сценарий: 40-футовый бокс 26 т → блок B, кран `crane-B-1`, квитанция
+`22500 + 18000 = 40500`, письмо; бокс `TGHU…` шлюз не пропустил — `hold` без
+счёта; пульт `2/2/1/2/40500`.
+
+Пробелы:
+
+* **#143** — Python-джоб не смог вызвать внешний сервис на холодном старте:
+  4 попытки `Errno 101` (мок на хосте), один прогон `Errno -2` (мок
+  контейнером в сети проекта); из `exec` в том же контейнере и `io.remote`
+  из Node — 200. Обход: вызов шлюза в операции двери, Python — манифест,
+  пошлина, CSV.
+* **#144** — сгенерированный compose нельзя расширить своим контейнером; мок
+  живёт отдельным процессом на хосте и ходит через
+  `host.docker.internal`.
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Python-джоб `io.remote` на холодном старте — `Errno 101`/`-2` при рабочем Node и `exec` | #143 (новый) |
+| Compose: нет способа объявить дополнительный контейнер-мок | #144 (новый) |
