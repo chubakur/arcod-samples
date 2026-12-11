@@ -144,6 +144,9 @@
 | [#142](https://github.com/chubakur/arcod/issues/142) | kit parity: `io.messageId` есть только в Node — Go/Python-консьюмер не видит идентичность доставки | 087, идемпотентность окна через `KV.Claim` по полю payload; 088, Go+Python | fixed (проверено 11.12, 2bbf35f: `MessageID()`/`message_id` = id сообщения) | 11.12.2026 |
 | [#143](https://github.com/chubakur/arcod/issues/143) | python: `io.remote` из джоба на холодном старте — `Errno 101`/`-2`, Node и `exec` в том же контейнере получают 200 | 088, `Customs.screen` | open | 11.12.2026 |
 | [#144](https://github.com/chubakur/arcod/issues/144) | compose: нельзя объявить дополнительный контейнер (мок внешней системы) | 088, `mocks/customs.mjs` | open | 11.12.2026 |
+| [#145](https://github.com/chubakur/arcod/issues/145) | go: сервис не может нести auth/roles — турникет обязан быть публичным, роль не проверить | 089, Turnstile + uses auth/roles → A134/A133 | open | 11.12.2026 |
+| [#146](https://github.com/chubakur/arcod/issues/146) | impl: arcod impl пишет только Node-тела, для Go/Python нет заглушек по контракту | 089, impl/TicketMill/issueTicket.py, impl/Turnstile/scan.go | open | 11.12.2026 |
+
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
 
@@ -470,3 +473,39 @@ customs_requested → customs_decided`; `check` 0 ошибок, `smoke.sh` PASS.
 |---|---|
 | Python-джоб `io.remote` на холодном старте — `Errno 101`/`-2` при рабочем Node и `exec` | #143 (новый) |
 | Compose: нет способа объявить дополнительный контейнер-мок | #144 (новый) |
+
+## Прогон 11.12.2026 — 089-ticketing
+
+Перепроверка закрытых: после прогона 088 (11.12, 08:46) новых закрытий нет —
+самый поздний closedAt остаётся 10.12 22:11 (#126), он уже проверен в
+прошлом прогоне. Перепроверять нечего.
+
+089-ticketing — **PASS**: 3 рантайма (Node EventDesk, Python TicketMill,
+Go Turnstile), 7 внешних систем (postgres, redis queue+kv, s3, keycloak,
+mailpit, clickhouse, мок платёжного шлюза), 2 консьюмера
+(ticket_issued → ticket_ready), hold места через io.claim + io.set.
+check — 0 ошибок (12 W012 без examples), smoke.sh — PASS. Сценарий:
+show на 3 места → hold A1 → второй покупатель 409 → гонка за A3 даёт ровно
+один 201 → оплата 5000, билет в S3, письмо → Go-скан 200, повтор 409 →
+отказ карты 402 сохраняет hold → повтор с card-ok проходит → борд
+1/3/2/2/2/2/10000.
+
+Пробелы:
+
+* **#145** — Go-сервис не может объявить auth/roles (A134/A133), поэтому
+  турникет — public op, единственный секрет — ключ объекта в QR.
+* **#146** — arcod impl генерирует только Node-тела; Python и Go написаны
+  руками, компилятор проверяет лишь наличие файла, не сигнатуру.
+* #143 — платёжный вызов оставлен в Node из-за холодного старта io.remote
+  в Python-джобе (подтверждено комментарием).
+* #118 — вход держится на claim до olapAppend, а не на идемпотентности
+  append (подтверждено комментарием).
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Go-сервис не может нести auth/roles | #145 (новый) |
+| arcod impl генерирует только Node-тела | #146 (новый) |
+| Python-джоб io.remote на холодном старте | #143 (существующий, комментарий) |
+| olapAppend без ключа идемпотентности | #118 (существующий, комментарий) |
