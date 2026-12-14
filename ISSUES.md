@@ -116,9 +116,9 @@
 | [#110](https://github.com/chubakur/arcod/issues/110) | python: sql-сервис тащит DTO-таблицы в MIGRATIONS — второй SQL-сервис падает на общем `arcod_migrations` | 076, `Books` на sql до обхода | **regressed**, переоткрыт: `accountack` в `MIGRATIONS` | 07.12.2026 |
 | [#111](https://github.com/chubakur/arcod/issues/111) | check: W048 срабатывает на `io.remote` внутри `try/catch`, хотя подсказка предлагает именно catch | 076, `quote` + FX 503 | fixed (проверено 07.12, 2c710c0: W048 нет, fallback 200) | 07.12.2026 |
 | [#112](https://github.com/chubakur/arcod/issues/112) | go: тело не может использовать `regexp` — content guard ищет секреты вручную | 075, `impl/Guard/scan.go` | fixed (проверено 07.12, 2c710c0: `regexp` в allowlist) | 07.12.2026 |
-| [#113](https://github.com/chubakur/arcod/issues/113) | python: тело не может импортировать `csv` — выписка собирается вручную | 076, `impl/Books/statement.py` | open | 07.12.2026 |
+| [#113](https://github.com/chubakur/arcod/issues/113) | python: тело не может импортировать `csv` — выписка собирается вручную | 076, `impl/Books/statement.py` | fixed (закрыт; 086 импортирует `csv`/`StringIO`) | 14.12.2026 |
 | [#114](https://github.com/chubakur/arcod/issues/114) | stream: `?token=` проверяет JWT, но `canJoin` видит `io.actor() === null` — владельцу 403 | 076, `/ws?topic=account:<id>&token=…` | open | 07.12.2026 |
-| [#115](https://github.com/chubakur/arcod/issues/115) | http: тело-`bytes` больше 64 КиБ отбивается 400, если операция не называется `create`; объявленный `max` игнорируется | 078, `createSnapshot` с `max: 1mb`, тело 176 КБ | open | 07.12.2026 |
+| [#115](https://github.com/chubakur/arcod/issues/115) | http: тело-`bytes` больше 64 КиБ отбивается 400, если операция не называется `create`; объявленный `max` игнорируется | 078, `createSnapshot` с `max: 1mb`, тело 176 КБ | fixed (проверено 14.12, 98ba706: bytes вторым параметром, 173 КБ → 202, 1.6 МБ → 400) | 14.12.2026 |
 | [#116](https://github.com/chubakur/arcod/issues/116) | hash: Node `io.digest` приводит Buffer к строке — sha256 бинарных байтов неверен | 078, `restoreObject` → `io.digest` | open | 07.12.2026 |
 | [#117](https://github.com/chubakur/arcod/issues/117) | go: Go-кит уже, чем Node — SQL/OLAP/mail недоступны, «Go — единственный писатель таблицы» не собрать | 078; 079, Planner/Collector не пишут `ScheduleRun` | open | 07.12.2026 |
 | [#119](https://github.com/chubakur/arcod/issues/119) | blob: нет потокового чтения/записи — большой объект S3 читается и пишется целиком | 079, `Analyst.report`, `createSchedule` | open | 07.12.2026 |
@@ -143,9 +143,11 @@
 | [#141](https://github.com/chubakur/arcod/issues/141) | kit parity: `io.messageId` в Node-job, у Go/Python идентичности доставки нет — дубль #142 | 087, `readingId` пришлось нести в payload | closed, дубль #142 | 10.12.2026 |
 | [#142](https://github.com/chubakur/arcod/issues/142) | kit parity: `io.messageId` есть только в Node — Go/Python-консьюмер не видит идентичность доставки | 087, идемпотентность окна через `KV.Claim` по полю payload; 088, Go+Python | fixed (проверено 11.12, 2bbf35f: `MessageID()`/`message_id` = id сообщения) | 11.12.2026 |
 | [#143](https://github.com/chubakur/arcod/issues/143) | python: `io.remote` из джоба на холодном старте — `Errno 101`/`-2`, Node и `exec` в том же контейнере получают 200 | 088, `Customs.screen` | open | 11.12.2026 |
-| [#144](https://github.com/chubakur/arcod/issues/144) | compose: нельзя объявить дополнительный контейнер (мок внешней системы) | 088, `mocks/customs.mjs` | open | 11.12.2026 |
+| [#144](https://github.com/chubakur/arcod/issues/144) | compose: нельзя объявить дополнительный контейнер (мок внешней системы) | 088, `mocks/customs.mjs` | fixed (проверено 14.12, 98ba706: override переживает build, второй `-f`; живой 090 — мок `society:9096`); авторская часть — #147 | 14.12.2026 |
 | [#145](https://github.com/chubakur/arcod/issues/145) | go: сервис не может нести auth/roles — турникет обязан быть публичным, роль не проверить | 089, Turnstile + uses auth/roles → A134/A133 | open | 11.12.2026 |
-| [#146](https://github.com/chubakur/arcod/issues/146) | impl: arcod impl пишет только Node-тела, для Go/Python нет заглушек по контракту | 089, impl/TicketMill/issueTicket.py, impl/Turnstile/scan.go | open | 11.12.2026 |
+| [#146](https://github.com/chubakur/arcod/issues/146) | impl: arcod impl пишет только Node-тела, для Go/Python нет заглушек по контракту | 089, impl/TicketMill/issueTicket.py, impl/Turnstile/scan.go | fixed (проверено 14.12, 98ba706: go — `skipped`, node/python планируются, прогон не рвётся) | 14.12.2026 |
+| [#147](https://github.com/chubakur/arcod/issues/147) | build: `compose.override.yml` в корне модуля не подхватывается — копировать в `.arcod/build` руками | 090, `smoke.sh` + `compose.override.yml` | open | 14.12.2026 |
+| [#148](https://github.com/chubakur/arcod/issues/148) | go: `encoding/csv` нет в allowlist — CSV-валидатор разбирает строки `strings.Split` | 090, `impl/UsageGuard/validate.go` | open | 14.12.2026 |
 
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
@@ -509,3 +511,54 @@ show на 3 места → hold A1 → второй покупатель 409 →
 | arcod impl генерирует только Node-тела | #146 (новый) |
 | Python-джоб io.remote на холодном старте | #143 (существующий, комментарий) |
 | olapAppend без ключа идемпотентности | #118 (существующий, комментарий) |
+
+
+## Прогон 14.12.2026 — 090-royalty-clearing
+
+Перепроверка закрытых: после прогона 089 (11.12, 08:46 MSK) закрылись #144
+(11.12 19:41), #146 (19:47) и #115 (20:16). Чистый worktree
+`origin/main` = `98ba706`, сборка `node /tmp/arcod-verify/bin/arcod.mjs`,
+глобальный npm link не трогался. Все три — «не воспроизводится»:
+
+* #115 — минимальный спек `ingest(sourceId: string, content: bytes(max: 1mb))`:
+  `maxBody: 1048576`, `BODY_LIMITS.ingest`; тело 173 336 байт → 202, 1.6 МБ →
+  400 `content must be at most 1048576 bytes`.
+* #144 — оверрайд пережил два `build --impl`; `arcod run --down` с фейковым
+  docker дал argv `-f base -f override`; живой 090 поднял мок `society`
+  контейнером, Node получил `PRO-2026-11-1` с `http://society:9096`.
+* #146 — `impl --dry-run --json 089`: 12 задач, 2 go со
+  `skipped: go body is hand-written`, 9 node + 1 python в плане; модуль не
+  обрывается. Exit 1 в dry-run — «prompt not sent», не язык.
+
+090-royalty-clearing — **PASS**: 3 рантайма (Node Api, Go UsageGuard,
+Python Settler), 7 внешних систем (postgres, redis queue+kv, s3, keycloak,
+mailpit, clickhouse, мок общества в compose-контейнере), 2 консьюмера
+(usage_uploaded → usage_validated → settlement_ready). Сценарий: два
+произведения (60/40 и 50/50), CSV на 3 строки с одним неизвестным ISRC →
+Go-манифест (3 строки, 2 совпало, 1 unmatched), Python делит 36 000 ¢ на три
+выписки (14 400 / 6 000 / 15 600), Node пишет строки, шлёт три письма,
+отчитывается обществу на 36 000 и пишет 3 метрики в ClickHouse; битый ISRC →
+`usage_rejected`, партия rejected, письмо дистрибьютору. `check` 0 ошибок
+(10 W012), smoke PASS на чистом компиляторе.
+
+Пробелы:
+
+* **#147** — `compose.override.yml` в корне модуля не копируется в
+  `.arcod/build`; smoke делает `cp` руками. #144 закрыл merge и `-f`, но не
+  авторский путь.
+* **#148** — в Go allowlist нет `encoding/csv`; CSV разбирается
+  `strings.Split`, кавычки и запятые в полях не поддержаны.
+* #143 — Python-джоб не вызывает внешний сервис (холодный старт), поэтому
+  отчёт обществу делает Node (комментарий в issue).
+* #139 — `mail.to` один адрес, три выписки — три письма (комментарий).
+* #146 — Go-тела по-прежнему руками (`skipped`), сигнатуру помним сами.
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Go: `encoding/csv` нет в allowlist — CSV разбирается `strings.Split` | #148 (новый) |
+| Compose: корневой `compose.override.yml` не подхватывается | #147 (новый) |
+| Python-джоб и `io.remote` на холодном старте — отчёт общества в Node | #143 (существующий, комментарий) |
+| Mail: один адресат — три отдельных письма | #139 (существующий, комментарий) |
+| Go-тела не генерируются, `impl` только помечает `skipped` | #146 (существующий, комментарий) |

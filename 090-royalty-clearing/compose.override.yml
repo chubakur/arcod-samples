@@ -1,0 +1,11 @@
+# arcod keeps .arcod/build/docker-compose.override.yml across rebuilds and
+# merges it as a second -f. smoke.sh copies this file there, so the society
+# mock runs on the project network and Node reaches it as http://society:9096.
+services:
+  society:
+    image: node:24-alpine
+    command: ["node", "/mocks/society.mjs", "9096"]
+    volumes:
+      - ../../mocks:/mocks:ro
+    ports:
+      - "9096:9096"

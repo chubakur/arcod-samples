@@ -1,0 +1,95 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "label",
+        "description": "Record label"
+      },
+      {
+        "name": "distributor",
+        "description": "Usage distributor"
+      },
+      {
+        "name": "accountant",
+        "description": "Royalty accountant"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "label1",
+      "enabled": true,
+      "email": "label1@clearing.test",
+      "emailVerified": true,
+      "firstName": "Lena",
+      "lastName": "Label",
+      "realmRoles": [
+        "label"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "label1",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "dist1",
+      "enabled": true,
+      "email": "dist1@clearing.test",
+      "emailVerified": true,
+      "firstName": "Dima",
+      "lastName": "Distributor",
+      "realmRoles": [
+        "distributor"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dist1",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "acct1",
+      "enabled": true,
+      "email": "acct1@clearing.test",
+      "emailVerified": true,
+      "firstName": "Anna",
+      "lastName": "Accountant",
+      "realmRoles": [
+        "accountant"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "acct1",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web",
+      "name": "Arcod web",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "*"
+      ],
+      "webOrigins": [
+        "*"
+      ]
+    }
+  ]
+}
