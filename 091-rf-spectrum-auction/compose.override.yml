@@ -1,0 +1,11 @@
+# arcod keeps .arcod/build/docker-compose.override.yml across rebuilds and
+# merges it as a second -f. smoke.sh copies this file there, so the registry
+# mock runs on the project network and Node reaches it as http://registry:9095.
+services:
+  registry:
+    image: node:24-alpine
+    command: ["node", "/mocks/registry.mjs", "9095"]
+    volumes:
+      - ../../mocks:/mocks:ro
+    ports:
+      - "9095:9095"
