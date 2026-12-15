@@ -697,3 +697,36 @@ mailpit, clickhouse, ISO-мок в compose-контейнере). Цепочка
 | Пункт README | Issue |
 |---|---|
 | Python-кит не несёт OLAP: `uses analytics: olap` → A115, нет `io.olapAppend` | #150 (новый) |
+
+## Прогон 15.12.2026 (третий) — 095-rtb-antifraud
+
+Проверка на компиляторе `7b98fa7` (локальный `/opt/homebrew/bin/arcod`,
+совпадает с `origin/main`). Перепроверка закрытых не запускалась: новых
+закрытых issue после прогона 094 нет.
+
+095-rtb-antifraud — **PASS**: 3 рантайма (Node Api, Go Bidder, Python
+Antifraud), 6 внешних систем (postgres, redis kv+queue, clickhouse, s3,
+keycloak, mailpit). Сценарий: 2 рекламодателя, 3 кампании; Go Bidder читает
+снимки из Redis и проводит Vickrey-аукцион: 3 победы C1 по второй цене 160,
+4-й аукцион с ценой, ограниченной остатком бюджета (20), затем C2 по floor
+100; u-behave: 4 показа и 3 клика (третий — `behavior_anomaly`); четвёртый
+показ C2 на 100 ¢ отклонён по балансу (`declined`). Python Antifraud:
+`fast_click` (100 мс), `suspicious_ua` (curl/8.0), `behavior_anomaly`,
+`ip_farm` (третий event с 10.0.0.9) — 4 fraud-alert письма и 1 Low budget;
+Redis pace: C1 500, C2 400, C3 60; ClickHouse: C1 3/0/480/3 eCPM 160000,
+C2 4/2/300/2 CTR 0.5 eCPM 75000, C3 2/0/40/2 eCPM 20000; борд до закрытия
+2/3/15/11/4, 780 settled, 40 reserved, 100 declined, 11 метрик; closeDay
+только admin, повтор 409, акт 9/2/4/15, 820 settled, 100 declined, digest и
+HMAC-подпись, CSV из S3; после закрытия 0 reserved, акт 1, балансы ann 480 /
+ben 50. `check` 0 ошибок (17 W012), `smoke.sh` PASS.
+
+Новых issue нет:
+
+* **Go-счётчики** — чтение `rtb:spent:<id>:<day>` пришлось делать
+  `io.KV.Counter` (или `GetRaw`), а не `KV.Get`: `Get` живёт в
+  `msg:`-пространстве записей, `Incr` пишет сырой ключ. Это ровно
+  закрытое поведение #90 (B199, `GetRaw`/`Counter`), не регресс и не новый
+  баг; в README 095 отмечено.
+* **#150** (Python без OLAP) остаётся открытым и обойдён: `AdMetric` в
+  ClickHouse пишет Node-job `settleEvent`; `uses analytics: olap` у
+  Python-сервиса не объявлялся.
