@@ -1,0 +1,8 @@
+services:
+  services:
+    image: node:24-alpine
+    command: ["node", "/mocks/services.mjs", "9097"]
+    volumes:
+      - ../../mocks:/mocks:ro
+    ports:
+      - "9097:9097"

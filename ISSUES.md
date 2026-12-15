@@ -149,6 +149,7 @@
 | [#147](https://github.com/chubakur/arcod/issues/147) | build: `compose.override.yml` в корне модуля не подхватывается — копировать в `.arcod/build` руками | 090, `smoke.sh` + `compose.override.yml` | fixed (проверено 15.12, 7b98fa7: build копирует override сам; 093 без ручного cp) | 15.12.2026 |
 | [#148](https://github.com/chubakur/arcod/issues/148) | go: `encoding/csv` нет в allowlist — CSV-валидатор разбирает строки `strings.Split` | 090, `impl/UsageGuard/validate.go` | fixed (проверено 15.12, 7b98fa7: ops.go получает `encoding/csv`) | 15.12.2026 |
 | [#149](https://github.com/chubakur/arcod/issues/149) | go: тело операции требует третьего аргумента `actor`, check/build молчат | 091, тела Guard | fixed (проверено 15.12, 7b98fa7: A145 на 2 аргумента, build отказывает) | 15.12.2026 |
+| [#150](https://github.com/chubakur/arcod/issues/150) | python: в ките нет OLAP — консьюмер не может писать метрики в ClickHouse (A115) | 094, `ClusterStudy` + `uses analytics: olap` | open | 15.12.2026 |
 
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
@@ -659,3 +660,40 @@ review`; борд: 1 полис, 2 требования, 2 платежа, 1 о�
 |---|---|
 | `bytes`-параметр — base64-текст, `max` по длине base64; декодирование вручную | #134 (существующий, подтверждён комментарием) |
 | OLAP `append` без ключа идемпотентности — дубль `LossMetric` | #118 (существующий, подтверждён комментарием) |
+
+## Прогон 15.12.2026 (второй) — 094-grid-interconnection
+
+Перепроверка закрытых: после прогона 093 (15.12, `7b98fa7`) новых закрытых
+issue в chubakur/arcod нет — последние шесть (#149, #148, #147, #145, #139,
+#120) закрыты 08:32Z и уже проверены на чистом worktree в 093. Открытые до
+прогона: #109, #118, #133, #143; добавлен #150. `origin/main` остался
+`7b98fa7`, `pull --ff-only` — already up to date.
+
+094-grid-interconnection — **PASS**: 3 рантайма (Node Api, Go CapacityChecker,
+Python ClusterStudy), 7 внешних систем (postgres, redis queue, s3, keycloak,
+mailpit, clickhouse, ISO-мок в compose-контейнере). Цепочка
+`application_queued → capacity_checked → (rejected | capacity_ok) → cluster_ready
+→ study_done → approved`. Сценарий: 3 фидера (F-NORTH-1 40/35, F-NORTH-2
+30/20, F-SOUTH-1 35 кВ 20/5); 4 МВт solar на F1 → `capacity_ok` (headroom 5);
+3 МВт wind на F2 → `capacity_ok` (headroom 10); 3 МВт gas на F1 при занятых
+4 МВт → `rejected`, `insufficient_headroom`, headroom 1, письмо; 2 МВт wind
+на F3 (35 кВ) → `rejected`, `voltage_below_wind_requirement`, второе письмо.
+Кластер North: 2 участника, 7 МВт, стоимость 380000 ¢; Python делит 217143 ¢
+(4 МВт, 5714 б.п.) и 162857 ¢ (3 МВт, 4285 б.п.), CSV в S3; ISO-мок вызван
+один раз, 2 письма `Interconnection approved`, борд: 3/4/1, 2 approved,
+2 rejected, 7 МВт, 380000 ¢, 1 метрика ClickHouse. `check` 0 ошибок
+(12 предупреждений), `smoke.sh` PASS на чистом компиляторе `7b98fa7`.
+
+Пробел:
+
+* **#150 (новый)** — `ClusterStudy` на `language: python` с
+  `uses analytics: olap` получает A115 «the Python kit does not carry uses
+  analytics: olap yet»; в сгенерированном `arcodio.py` нет `io.olapAppend`.
+  Обход: метрику `GridMetric` пишет Node-job `finalizeStudy` после
+  `study_done`.
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Python-кит не несёт OLAP: `uses analytics: olap` → A115, нет `io.olapAppend` | #150 (новый) |

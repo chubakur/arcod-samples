@@ -1,0 +1,113 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "applicant",
+        "description": "Interconnection applicant"
+      },
+      {
+        "name": "engineer",
+        "description": "Grid engineer"
+      },
+      {
+        "name": "regulator",
+        "description": "Market regulator"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "eng1",
+      "enabled": true,
+      "email": "eng1@grid.test",
+      "emailVerified": true,
+      "firstName": "Elena",
+      "lastName": "Engineer",
+      "realmRoles": [
+        "engineer"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "eng1",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "app1",
+      "enabled": true,
+      "email": "app1@grid.test",
+      "emailVerified": true,
+      "firstName": "Petr",
+      "lastName": "Applicant",
+      "realmRoles": [
+        "applicant"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "app1",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "app2",
+      "enabled": true,
+      "email": "app2@grid.test",
+      "emailVerified": true,
+      "firstName": "Maria",
+      "lastName": "Applicant",
+      "realmRoles": [
+        "applicant"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "app2",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "reg1",
+      "enabled": true,
+      "email": "reg1@grid.test",
+      "emailVerified": true,
+      "firstName": "Oleg",
+      "lastName": "Regulator",
+      "realmRoles": [
+        "regulator"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "reg1",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web",
+      "name": "Arcod web",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "*"
+      ],
+      "webOrigins": [
+        "*"
+      ]
+    }
+  ]
+}
