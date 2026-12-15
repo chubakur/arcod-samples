@@ -1,6 +1,6 @@
 // A direct quote, so the split can be checked without a queue round trip.
 // The formula is the one the consumer uses: integer cents, commission floored.
-func opQuote(io *arcodio.IO, in map[string]any) (any, error) {
+func opQuote(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	amount := quoteInt(in["amountCents"])
 	feeBps := quoteInt(in["feeBps"])
 	if amount < 0 {

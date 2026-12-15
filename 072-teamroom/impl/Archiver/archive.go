@@ -1,7 +1,7 @@
 // The archive builder: the markdown arrives in the message, so this service
 // never touches SQL. The hash is the proof the owner receives, the object key
 // is what the API later serves.
-func opArchive(io *arcodio.IO, in map[string]any) (any, error) {
+func opArchive(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	roomID, _ := in["roomId"].(string)
 	title, _ := in["title"].(string)
 	markdown, _ := in["markdown"].(string)

@@ -1,5 +1,5 @@
 // The Go ledger reads the two counters the record consumer keeps per day.
-func opLedger(io *arcodio.IO, in map[string]any) (any, error) {
+func opLedger(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	day, _ := in["day"].(string)
 	if day == "" {
 		return map[string]any{"day": "", "payments": 0, "amountCents": 0}, nil

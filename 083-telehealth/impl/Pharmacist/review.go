@@ -8,7 +8,7 @@ func coverageText(value any) string {
 	return ""
 }
 
-func opReviewPrescription(io *arcodio.IO, in map[string]any) (any, error) {
+func opReviewPrescription(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	prescriptionID := coverageText(in["prescriptionId"])
 	patientID := coverageText(in["patientId"])
 	drug := coverageText(in["drug"])

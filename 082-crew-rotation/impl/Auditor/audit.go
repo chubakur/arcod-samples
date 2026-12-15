@@ -75,7 +75,7 @@ func crewAdd(findings []crewFinding, code, severity, crewCode, detail string) []
 	return append(findings, crewFinding{Code: code, Severity: severity, CrewCode: crewCode, Detail: detail})
 }
 
-func opAudit(io *arcodio.IO, in map[string]any) (any, error) {
+func opAudit(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	rotationID := crewText(in["rotationId"])
 	inputKey := crewText(in["inputKey"])
 	legsKey := crewText(in["legsKey"])

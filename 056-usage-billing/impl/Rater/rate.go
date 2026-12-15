@@ -22,7 +22,7 @@ func toInt(value any) int {
 	}
 }
 
-func opRate(io *arcodio.IO, in map[string]any) (any, error) {
+func opRate(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	plan, _ := in["plan"].(string)
 	apiCalls := toInt(in["apiCalls"])
 	storageGb := toInt(in["storageGb"])

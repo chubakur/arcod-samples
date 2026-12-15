@@ -20,7 +20,7 @@ func canonicalRef(raw string) string {
 	return out.String()
 }
 
-func opScreen(io *arcodio.IO, in map[string]any) (any, error) {
+func opScreen(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	txId, _ := in["txId"].(string)
 	accountId, _ := in["accountId"].(string)
 	externalId, _ := in["externalId"].(string)

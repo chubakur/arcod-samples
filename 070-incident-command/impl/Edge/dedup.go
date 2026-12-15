@@ -3,7 +3,7 @@
 // fingerprint goes through, repeats are counted, and every third one is let
 // through again so a rolling storm is not invisible. The counter is one string
 // key with a TTL, so the valve forgets a storm by itself.
-func opDedup(io *arcodio.IO, in map[string]any) (any, error) {
+func opDedup(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	alertID, _ := in["alertId"].(string)
 	serviceID, _ := in["serviceId"].(string)
 	fingerprint, _ := in["fingerprint"].(string)

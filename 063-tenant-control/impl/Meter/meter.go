@@ -18,7 +18,7 @@ func asInt64(value any) int64 {
 	return 0
 }
 
-func opMeter(io *arcodio.IO, in map[string]any) (any, error) {
+func opMeter(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	tenantId, _ := in["tenantId"].(string)
 	metric, _ := in["metric"].(string)
 	quantity := asInt64(in["quantity"])

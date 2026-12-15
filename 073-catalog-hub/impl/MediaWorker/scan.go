@@ -1,7 +1,7 @@
 // PNG and JPEG are recognised from their own headers; the dimensions come
 // from the IHDR or the SOF segment, not from an image library. A file that is
 // neither is stored as rejected with a reason, never retried forever.
-func opScan(io *arcodio.IO, in map[string]any) (any, error) {
+func opScan(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	mediaID, _ := in["mediaId"].(string)
 	productID, _ := in["productId"].(string)
 	key, _ := in["key"].(string)

@@ -29,7 +29,7 @@ type schedBatch struct {
 	Bytes int    `json:"bytes"`
 }
 
-func opPlan(io *arcodio.IO, in map[string]any) (any, error) {
+func opPlan(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	runID := schedText(in["runId"])
 	datasetKey := schedText(in["datasetKey"])
 	channel := schedText(in["channel"])

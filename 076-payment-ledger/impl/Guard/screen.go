@@ -8,7 +8,7 @@ func guardText(value any) string {
 	return ""
 }
 
-func opScreen(io *arcodio.IO, in map[string]any) (any, error) {
+func opScreen(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	transferID := guardText(in["transferId"])
 	receiptKey := guardText(in["receiptKey"])
 	memo := guardText(in["memo"])

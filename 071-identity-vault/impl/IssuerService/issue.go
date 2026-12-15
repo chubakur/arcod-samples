@@ -3,7 +3,7 @@
 // revocation list, the signature proves the expiry was ours.
 const tokenSecret = "identity-vault-dev-secret"
 
-func opIssue(io *arcodio.IO, in map[string]any) (any, error) {
+func opIssue(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	userID, _ := in["userId"].(string)
 	if userID == "" {
 		return map[string]any{"token": "", "expiresAt": 0}, nil

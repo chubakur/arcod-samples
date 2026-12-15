@@ -8,7 +8,7 @@ type segmentEntry struct {
 	Words int    `json:"words"`
 }
 
-func opSegment(io *arcodio.IO, in map[string]any) (any, error) {
+func opSegment(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	importId, _ := in["importId"].(string)
 	projectId, _ := in["projectId"].(string)
 	locale, _ := in["locale"].(string)

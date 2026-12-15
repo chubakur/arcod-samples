@@ -60,7 +60,7 @@ func bankClean(value string) string {
 	return strings.TrimSpace(text)
 }
 
-func opBankFile(io *arcodio.IO, in map[string]any) (any, error) {
+func opBankFile(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	linesJson, _ := in["linesJson"].(string)
 	expected := int64(0)
 	switch typed := in["expectedNetCents"].(type) {

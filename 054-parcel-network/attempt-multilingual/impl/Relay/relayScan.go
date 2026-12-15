@@ -1,4 +1,4 @@
-func opRelayScan(io *arcodio.IO, in map[string]any) (any, error) {
+func opRelayScan(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	parcelId, _ := in["parcelId"].(string)
 	raw, err := json.Marshal(map[string]any{"b": map[string]any{"zone": in["zone"], "status": in["status"]}, "h": nil})
 	if err != nil {

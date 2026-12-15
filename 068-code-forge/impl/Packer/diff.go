@@ -146,7 +146,7 @@ func forgeScan(path string, lines []string) []string {
 	return found
 }
 
-func opDiff(io *arcodio.IO, in map[string]any) (any, error) {
+func opDiff(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	prID, _ := in["prId"].(string)
 	repoID, _ := in["repoId"].(string)
 	title, _ := in["title"].(string)

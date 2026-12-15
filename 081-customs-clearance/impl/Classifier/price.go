@@ -39,7 +39,7 @@ type customsLine struct {
 	OriginCountry  string `json:"originCountry"`
 }
 
-func opPrice(io *arcodio.IO, in map[string]any) (any, error) {
+func opPrice(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	declarationID := dataFlowText(in["declarationId"])
 	linesJSON := dataFlowText(in["linesJson"])
 	pricedAt := dataFlowText(in["pricedAt"])

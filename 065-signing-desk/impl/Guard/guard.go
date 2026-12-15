@@ -33,7 +33,7 @@ func guardString(value any) string {
 	return text
 }
 
-func opGuard(io *arcodio.IO, in map[string]any) (any, error) {
+func opGuard(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	envelopeId := guardString(in["envelopeId"])
 	signerId := guardString(in["signerId"])
 	email := strings.ToLower(guardString(in["email"]))

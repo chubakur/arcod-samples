@@ -1,4 +1,4 @@
-func opVerify(io *arcodio.IO, in map[string]any) (any, error) {
+func opVerify(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	token, _ := in["token"].(string)
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {

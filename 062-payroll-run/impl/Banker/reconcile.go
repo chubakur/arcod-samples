@@ -37,7 +37,7 @@ func reconIbanValid(raw string) bool {
 	return remainder == 1
 }
 
-func opReconcile(io *arcodio.IO, in map[string]any) (any, error) {
+func opReconcile(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	runId, _ := in["runId"].(string)
 	linesJson, _ := in["linesJson"].(string)
 	if runId == "" {

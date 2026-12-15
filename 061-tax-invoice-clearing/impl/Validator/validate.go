@@ -100,7 +100,7 @@ func checkBatch(io *arcodio.IO, batchId, objectKey string, rateBps, declaredCoun
 	}, nil
 }
 
-func opValidate(io *arcodio.IO, in map[string]any) (any, error) {
+func opValidate(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	batchId, _ := in["batchId"].(string)
 	objectKey, _ := in["objectKey"].(string)
 	return checkBatch(

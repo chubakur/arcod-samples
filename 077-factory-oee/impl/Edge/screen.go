@@ -17,7 +17,7 @@ func edgeInt(value any) int {
 	return int(number)
 }
 
-func opScreen(io *arcodio.IO, in map[string]any) (any, error) {
+func opScreen(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	batchID := edgeText(in["batchId"])
 	runID := edgeText(in["runId"])
 	machineID := edgeText(in["machineId"])

@@ -10,7 +10,7 @@ func schedIntText(value string) int {
 	return number
 }
 
-func opCollect(io *arcodio.IO, in map[string]any) (any, error) {
+func opCollect(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	runID := schedText(in["runId"])
 	index := schedInt(in["index"])
 	attempt := schedInt(in["attempt"])

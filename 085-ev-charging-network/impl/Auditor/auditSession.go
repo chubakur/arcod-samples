@@ -20,7 +20,7 @@ func auditInt(value any) int {
 	return 0
 }
 
-func opAuditSession(io *arcodio.IO, in map[string]any) (any, error) {
+func opAuditSession(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	sessionID := auditText(in["sessionId"])
 	manifestKey := auditText(in["manifestKey"])
 	if sessionID == "" || manifestKey == "" {

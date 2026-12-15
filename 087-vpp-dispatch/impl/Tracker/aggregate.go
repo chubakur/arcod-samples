@@ -32,7 +32,7 @@ func trackerBool(value any) bool {
 	return false
 }
 
-func opAggregate(io *arcodio.IO, in map[string]any) (any, error) {
+func opAggregate(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	windowID := trackerText(in["windowId"])
 	siteID := trackerText(in["siteId"])
 	readingID := trackerText(in["readingId"])

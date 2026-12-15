@@ -1,6 +1,6 @@
 // The Go consumer keeps one counter pair per day. INCRBY is one Redis step,
 // so two replicas counting at once do not lose a payment.
-func opRecord(io *arcodio.IO, in map[string]any) (any, error) {
+func opRecord(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	day, _ := in["day"].(string)
 	amount := int64(0)
 	switch value := in["amountCents"].(type) {

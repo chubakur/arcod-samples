@@ -18,7 +18,7 @@ func ticketLine(content string, prefix string) string {
 	return ""
 }
 
-func opScan(io *arcodio.IO, in map[string]any) (any, error) {
+func opScan(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	ticketID := turnstileText(in["ticketId"])
 	key := turnstileText(in["key"])
 	if ticketID == "" || key == "" {

@@ -38,7 +38,7 @@ func ffString(in map[string]any, name string) string {
 	return value
 }
 
-func opEvaluate(io *arcodio.IO, in map[string]any) (any, error) {
+func opEvaluate(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	key := ffString(in, "key")
 	subjectID := ffString(in, "subjectId")
 	plan := ffString(in, "plan")

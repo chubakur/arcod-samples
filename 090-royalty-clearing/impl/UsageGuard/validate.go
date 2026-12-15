@@ -44,7 +44,7 @@ func usageReject(io *arcodio.IO, batchID string, reason string) (any, error) {
 	return map[string]any{"ok": false, "reason": reason}, nil
 }
 
-func opValidate(io *arcodio.IO, in map[string]any) (any, error) {
+func opValidate(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	batchID := usageText(in["batchId"])
 	period := usageText(in["period"])
 	csvKey := usageText(in["csvKey"])

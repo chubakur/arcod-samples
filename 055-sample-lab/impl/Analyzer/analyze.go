@@ -1,7 +1,7 @@
 // The Go body owns the reference table: the Node edge never re-implements
 // it. The analysis stays in redis under the same key naming the Node kit
 // reads, and the result topic is the one the Node job consumes.
-func opAnalyze(io *arcodio.IO, in map[string]any) (any, error) {
+func opAnalyze(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	sampleId, _ := in["sampleId"].(string)
 	testCode, _ := in["testCode"].(string)
 	value, _ := in["value"].(float64)

@@ -1,7 +1,7 @@
 // The pacing ledger: two raw Redis counters per campaign, bumped on every won
 // auction. The budget check is against the counter, not SQL, so the decision is
 // taken once per message and the number is readable with GET.
-func opPace(io *arcodio.IO, in map[string]any) (any, error) {
+func opPace(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	campaignID := textValue(in["campaignId"])
 	if campaignID == "" {
 		return map[string]any{"skipped": true}, nil

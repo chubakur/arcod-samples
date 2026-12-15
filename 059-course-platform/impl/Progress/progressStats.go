@@ -1,6 +1,6 @@
 // The live counter as the edge reads it: number of completed lessons and the
 // last one the consumer saw. Missing keys are zero and the empty string.
-func opProgressStats(io *arcodio.IO, in map[string]any) (any, error) {
+func opProgressStats(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	courseId, _ := in["courseId"].(string)
 	studentId, _ := in["studentId"].(string)
 	if courseId == "" || studentId == "" {

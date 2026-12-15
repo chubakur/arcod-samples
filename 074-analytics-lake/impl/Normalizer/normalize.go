@@ -2,7 +2,7 @@
 // a name or a parseable timestamp is rejected and counted, never forwarded.
 // The source and the bot flag are derived here so the Node loader and the
 // ClickHouse rows never have to parse a URL or a user agent.
-func opNormalize(io *arcodio.IO, in map[string]any) (any, error) {
+func opNormalize(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	batchID := textOf(in["batchId"])
 	tenantID := textOf(in["tenantId"])
 	rawKey := textOf(in["rawKey"])

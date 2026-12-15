@@ -1,7 +1,7 @@
 // Content guard: private keys, cloud access keys and card-like digit runs.
 // No regexp package in the Go body allowlist, so the checks are explicit. The
 // verdict object is the durable evidence; the queue carries its summary.
-func opScan(io *arcodio.IO, in map[string]any) (any, error) {
+func opScan(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	documentID := guardText(in["documentId"])
 	spaceID := guardText(in["spaceId"])
 	chunkKey := guardText(in["chunkKey"])

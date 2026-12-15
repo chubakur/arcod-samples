@@ -48,7 +48,7 @@ func inspectImageMagic(data []byte) (string, bool) {
 	return "", false
 }
 
-func opInspect(io *arcodio.IO, in map[string]any) (any, error) {
+func opInspect(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	applicationID := inspectText(in["applicationId"])
 	if applicationID == "" {
 		return map[string]any{"ok": false, "skipped": true}, nil

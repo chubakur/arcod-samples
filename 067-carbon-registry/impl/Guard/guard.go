@@ -58,7 +58,7 @@ func guardOverlap(stored []guardRange, start, end int64) string {
 	return ""
 }
 
-func opGuard(io *arcodio.IO, in map[string]any) (any, error) {
+func opGuard(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	batchID, _ := in["batchId"].(string)
 	projectID, _ := in["projectId"].(string)
 	attestationKey, _ := in["attestationKey"].(string)

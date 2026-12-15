@@ -22,7 +22,7 @@ func dataRoomInt(value any) int {
 	}
 }
 
-func opScan(io *arcodio.IO, in map[string]any) (any, error) {
+func opScan(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	documentID := dataRoomText(in["documentId"])
 	roomID := dataRoomText(in["roomId"])
 	objectKey := dataRoomText(in["objectKey"])

@@ -2,7 +2,7 @@
 // paid order, this service computes the commission and publishes the result.
 // The kv marker is written after the publish, so a crash between the two
 // repeats the message — the Node consumer and the ledger ids absorb that.
-func opSettle(io *arcodio.IO, in map[string]any) (any, error) {
+func opSettle(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	orderId, _ := in["orderId"].(string)
 	if orderId == "" {
 		return nil, nil

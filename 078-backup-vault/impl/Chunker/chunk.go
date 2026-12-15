@@ -37,7 +37,7 @@ func vaultInt(value any) int {
 	}
 }
 
-func opChunk(io *arcodio.IO, in map[string]any) (any, error) {
+func opChunk(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	snapshotID := vaultText(in["snapshotId"])
 	sourceKey := vaultText(in["sourceKey"])
 	wholeDigest := vaultText(in["wholeDigest"])

@@ -1,4 +1,4 @@
-func opStats(io *arcodio.IO, in map[string]any) (any, error) {
+func opStats(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	envelopeId := guardString(in["envelopeId"])
 	lastHash := ""
 	seen := int64(0)

@@ -1,7 +1,7 @@
 // The Go consumer keeps the live completion counter. A kv marker makes a
 // redelivered event a no-op, and the counter is one key per (course, student),
 // so the edge can read it without touching SQL.
-func opTrack(io *arcodio.IO, in map[string]any) (any, error) {
+func opTrack(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	courseId, _ := in["courseId"].(string)
 	studentId, _ := in["studentId"].(string)
 	lessonId, _ := in["lessonId"].(string)
