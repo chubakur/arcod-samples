@@ -122,7 +122,7 @@
 | [#116](https://github.com/chubakur/arcod/issues/116) | hash: Node `io.digest` приводит Buffer к строке — sha256 бинарных байтов неверен | 078, `restoreObject` → `io.digest` | open | 07.12.2026 |
 | [#117](https://github.com/chubakur/arcod/issues/117) | go: Go-кит уже, чем Node — SQL/OLAP/mail недоступны, «Go — единственный писатель таблицы» не собрать | 078; 079, Planner/Collector не пишут `ScheduleRun` | open | 07.12.2026 |
 | [#119](https://github.com/chubakur/arcod/issues/119) | blob: нет потокового чтения/записи — большой объект S3 читается и пишется целиком | 079, `Analyst.report`, `createSchedule` | open | 07.12.2026 |
-| [#120](https://github.com/chubakur/arcod/issues/120) | lifecycle: нет `onStart`/повторяющегося job — самопубликующийся тик-цикл не переживает потерю цепочки | 079, `Api.tick`/`createSchedule` | open | 07.12.2026 |
+| [#120](https://github.com/chubakur/arcod/issues/120) | lifecycle: нет `onStart`/повторяющегося job — самопубликующийся тик-цикл не переживает потерю цепочки | 079, `Api.tick`/`createSchedule` | fixed (проверено 15.12, 7b98fa7: `every: 300ms` — boot-tick и рестарт без HTTP) | 15.12.2026 |
 | [#121](https://github.com/chubakur/arcod/issues/121) | saga: шаг саги — только HTTP-операция, `internal op` нет | 060, шаги `holdFlight`/`bookHotel`/`charge` | open | 07.12.2026 |
 | [#122](https://github.com/chubakur/arcod/issues/122) | go: в allowlist нет `crypto/subtle` — HMAC сравнивается через `==` | 071, `impl/Signer/*` | open | 07.12.2026 |
 | [#123](https://github.com/chubakur/arcod/issues/123) | kv: `io.counter` без TTL — счётчик не годится в dedupe-маркер | 074, `seen:*` | open | 07.12.2026 |
@@ -138,16 +138,17 @@
 | [#136](https://github.com/chubakur/arcod/issues/136) | docs: Go `io.QueuePublish` показан как statement, но возвращает `(id, error)` — сборка падает | 085, `build --impl` | open | 09.12.2026 |
 | [#137](https://github.com/chubakur/arcod/issues/137) | olap: `bool` в `where` уходит как JSON `true`, ClickHouse отвергает параметр `UInt8` — чтение 503 | 086, `where { serious: true }`; минимальный olap-спек | fixed (проверено 11.12, 2bbf35f: count по `serious: true` = 1) | 11.12.2026 |
 | [#138](https://github.com/chubakur/arcod/issues/138) | python: job с одним параметром получает `{param: value}`, Node — голое значение | 086, `checkDiary`; Go+Python джобы на одном Redis | fixed (проверено 11.12, 2bbf35f: оба читают `input["p"]` = alpha) | 11.12.2026 |
-| [#139](https://github.com/chubakur/arcod/issues/139) | mail: `to` — один адрес, cc/bcc нет, список через запятую — 400 | 086, письма спонсору и DSMB | open | 10.12.2026 |
+| [#139](https://github.com/chubakur/arcod/issues/139) | mail: `to` — один адрес, cc/bcc нет, список через запятую — 400 | 086, письма спонсору и DSMB | fixed (проверено 15.12, 7b98fa7: to-список + cc в одном письме Mailpit) | 15.12.2026 |
 | [#140](https://github.com/chubakur/arcod/issues/140) | queue: у топика нет типа — поле payload, не объявленное в job-параметрах, теряется, тело берёт default и ack-ает сообщение молча | 087, `aggregate` без `readingId`: окно не закрылось, ни лога, ни dead-letter; 088, W057 + строка консьюмера | fixed (проверено 11.12, 2bbf35f: W057 на обе публикации, лог у Go и Python) | 11.12.2026 |
 | [#141](https://github.com/chubakur/arcod/issues/141) | kit parity: `io.messageId` в Node-job, у Go/Python идентичности доставки нет — дубль #142 | 087, `readingId` пришлось нести в payload | closed, дубль #142 | 10.12.2026 |
 | [#142](https://github.com/chubakur/arcod/issues/142) | kit parity: `io.messageId` есть только в Node — Go/Python-консьюмер не видит идентичность доставки | 087, идемпотентность окна через `KV.Claim` по полю payload; 088, Go+Python | fixed (проверено 11.12, 2bbf35f: `MessageID()`/`message_id` = id сообщения) | 11.12.2026 |
 | [#143](https://github.com/chubakur/arcod/issues/143) | python: `io.remote` из джоба на холодном старте — `Errno 101`/`-2`, Node и `exec` в том же контейнере получают 200 | 088, `Customs.screen` | open | 11.12.2026 |
 | [#144](https://github.com/chubakur/arcod/issues/144) | compose: нельзя объявить дополнительный контейнер (мок внешней системы) | 088, `mocks/customs.mjs` | fixed (проверено 14.12, 98ba706: override переживает build, второй `-f`; живой 090 — мок `society:9096`); авторская часть — #147 | 14.12.2026 |
-| [#145](https://github.com/chubakur/arcod/issues/145) | go: сервис не может нести auth/roles — турникет обязан быть публичным, роль не проверить | 089, Turnstile + uses auth/roles → A134/A133 | open | 11.12.2026 |
+| [#145](https://github.com/chubakur/arcod/issues/145) | go: сервис не может нести auth/roles — турникет обязан быть публичным, роль не проверить | 089, Turnstile + uses auth/roles → A134/A133 | fixed (проверено 15.12, 7b98fa7: `check` 0 ошибок, в main.go `HasRole`) | 15.12.2026 |
 | [#146](https://github.com/chubakur/arcod/issues/146) | impl: arcod impl пишет только Node-тела, для Go/Python нет заглушек по контракту | 089, impl/TicketMill/issueTicket.py, impl/Turnstile/scan.go | fixed (проверено 14.12, 98ba706: go — `skipped`, node/python планируются, прогон не рвётся) | 14.12.2026 |
-| [#147](https://github.com/chubakur/arcod/issues/147) | build: `compose.override.yml` в корне модуля не подхватывается — копировать в `.arcod/build` руками | 090, `smoke.sh` + `compose.override.yml` | open | 14.12.2026 |
-| [#148](https://github.com/chubakur/arcod/issues/148) | go: `encoding/csv` нет в allowlist — CSV-валидатор разбирает строки `strings.Split` | 090, `impl/UsageGuard/validate.go` | open | 14.12.2026 |
+| [#147](https://github.com/chubakur/arcod/issues/147) | build: `compose.override.yml` в корне модуля не подхватывается — копировать в `.arcod/build` руками | 090, `smoke.sh` + `compose.override.yml` | fixed (проверено 15.12, 7b98fa7: build копирует override сам; 093 без ручного cp) | 15.12.2026 |
+| [#148](https://github.com/chubakur/arcod/issues/148) | go: `encoding/csv` нет в allowlist — CSV-валидатор разбирает строки `strings.Split` | 090, `impl/UsageGuard/validate.go` | fixed (проверено 15.12, 7b98fa7: ops.go получает `encoding/csv`) | 15.12.2026 |
+| [#149](https://github.com/chubakur/arcod/issues/149) | go: тело операции требует третьего аргумента `actor`, check/build молчат | 091, тела Guard | fixed (проверено 15.12, 7b98fa7: A145 на 2 аргумента, build отказывает) | 15.12.2026 |
 
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
@@ -612,3 +613,49 @@ CSV из S3. `check` 0 ошибок (10 W012), `smoke.sh` PASS на чистом
 | Compose: корневой `compose.override.yml` не подхватывается | #147 (существующий, комментарий) |
 | Mail: один адресат — два победителя = два письма | #139 (существующий, комментарий) |
 | OLAP: append без ключа идемпотентности | #118 (существующий, комментарий) |
+
+## Прогон 15.12.2026 — 093-insurance-claims
+
+Перепроверка закрытых: после прогона 091 (14.12) закрылись #149, #148, #147,
+#145, #139, #120. Чистый worktree `origin/main` = `7b98fa7`, сборка через
+`node /tmp/arcod-verify/bin/arcod.mjs`, глобальный npm link не трогался.
+Все шесть — «не воспроизводится»:
+
+* #149 — тела Guard с прежней 2-аргументной сигнатурой: `check` даёт A145
+  на оба тела, `build --impl` отказывает до Docker с тем же текстом.
+* #148 — Go-тело с `csv.NewReader`: `check` 0 ошибок, `build --impl`
+  успешен, в `.arcod/build/service/ops.go` появился `"encoding/csv"`.
+* #147 — копия 091 без `.arcod`: после `build --impl` файл
+  `.arcod/build/docker-compose.override.yml` уже на месте, ручной `cp` не нужен.
+* #145 — Go Turnstile из 089 с `uses auth: identity`, `roles: scanner`,
+  `auth op scan`: `check` 0 ошибок (A133/A134 нет), `build --impl` собрал
+  `main.go` с `actor.HasRole(role)`.
+* #139 — минимальный Node-сервис: `mailSend` с `to: [a,b]`, `cc: [c]` → POST
+  200, в Mailpit одно письмо (count=1), To = a,b, Cc = c.
+* #120 — job с `every: 300ms`: чистый процесс сам делает boot-tick
+  (GET /v1/count через 2с = 7), после рестарта снова тикает (через 1.2с = 4).
+
+093-insurance-claims — **PASS**: 3 рантайма (Node Api, Go Guard, Python
+Reserver), 7 внешних систем (postgres, redis queue, s3, keycloak, mailpit,
+clickhouse, мок ассистента/платежей в compose-контейнере), цепочка
+`claim_filed → claim_screened → claim_reserved`. Сценарий: полис P-1001,
+низкий риск 120000 ¢ с фото в S3 → Go score 0 `low` → Python резерв 95000 ¢,
+2 рассрочки по 47500 ¢ + CSV → ассистент 1 вызов, платежи 2, письмо
+`Claim P-1001 paid`, LossMetric; высокий риск 400000 ¢ `fire` + prior claim →
+score 70 `high`, `investigation`, payable 0, без выплат, письмо `under
+review`; борд: 1 полис, 2 требования, 2 платежа, 1 оплачено, резерв 470000 ¢,
+выплачено 95000 ¢, 2 метрики. `check` 0 ошибок (12 W012), `smoke.sh` PASS.
+
+Пробелы (подтверждены комментариями):
+
+* #134 — `bytes`-параметр приходит base64-текстом, тело декодирует вручную,
+  `max` считает длину base64; 093 `uploadEvidence`.
+* #118 — `io.olapAppend` без ключа идемпотентности; ретрай после append и до
+  update Claim даст дубль `LossMetric`.
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| `bytes`-параметр — base64-текст, `max` по длине base64; декодирование вручную | #134 (существующий, подтверждён комментарием) |
+| OLAP `append` без ключа идемпотентности — дубль `LossMetric` | #118 (существующий, подтверждён комментарием) |

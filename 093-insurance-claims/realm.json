@@ -1,0 +1,68 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "adjuster", "description": "Claims adjuster" },
+      { "name": "policyholder", "description": "Insurance policyholder" },
+      { "name": "auditor", "description": "Claims auditor" }
+    ]
+  },
+  "users": [
+    {
+      "username": "adj1",
+      "enabled": true,
+      "email": "adj1@claims.test",
+      "emailVerified": true,
+      "firstName": "Anna",
+      "lastName": "Adjuster",
+      "realmRoles": ["adjuster"],
+      "credentials": [{ "type": "password", "value": "adj1", "temporary": false }]
+    },
+    {
+      "username": "holder1",
+      "enabled": true,
+      "email": "holder1@claims.test",
+      "emailVerified": true,
+      "firstName": "Olga",
+      "lastName": "Holder",
+      "realmRoles": ["policyholder"],
+      "credentials": [{ "type": "password", "value": "holder1", "temporary": false }]
+    },
+    {
+      "username": "holder2",
+      "enabled": true,
+      "email": "holder2@claims.test",
+      "emailVerified": true,
+      "firstName": "Ivan",
+      "lastName": "Other",
+      "realmRoles": ["policyholder"],
+      "credentials": [{ "type": "password", "value": "holder2", "temporary": false }]
+    },
+    {
+      "username": "aud1",
+      "enabled": true,
+      "email": "aud1@claims.test",
+      "emailVerified": true,
+      "firstName": "Alex",
+      "lastName": "Auditor",
+      "realmRoles": ["auditor"],
+      "credentials": [{ "type": "password", "value": "aud1", "temporary": false }]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web",
+      "name": "Arcod web",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"]
+    }
+  ]
+}
