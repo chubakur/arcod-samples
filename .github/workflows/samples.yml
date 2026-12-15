@@ -59,12 +59,15 @@ jobs:
         # One sample per shape of stack, not every sample: the point is that
         # each capability survives a real container, and a red row names the
         # capability. 001 is kv only, 009 adds mysql + minio + queue, 036 is
-        # the mail path (mailpit), 053 is the OLAP path (clickhouse).
+        # the mail path (mailpit), 053 is the OLAP path (clickhouse), 088 is
+        # the polyglot path (node + go + python on postgres, redis, s3, kc,
+        # mailpit, clickhouse and the customs mock; B307 cold start).
         sample:
           - 001-expense-splitter
           - 009-report-pipeline
           - 036-notification-center
           - 053-csv-olap
+          - 088-container-terminal
     steps:
       - uses: actions/checkout@v4
         with:
