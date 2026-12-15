@@ -26,7 +26,7 @@ func yardInt(value any) int64 {
 	return 0
 }
 
-func opYardPlace(io *arcodio.IO, in map[string]any) (any, error) {
+func opYardPlace(io *arcodio.IO, in map[string]any, actor *arcodio.Actor) (any, error) {
 	containerID := yardText(in["containerId"])
 	slotID := yardText(in["slotId"])
 	weight := yardInt(in["weightKg"])
