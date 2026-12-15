@@ -1,0 +1,6 @@
+services:
+  upstream:
+    image: node:24-alpine
+    command: ["node", "/mocks/upstream.mjs", "9099"]
+    volumes:
+      - ../../mocks:/mocks:ro
