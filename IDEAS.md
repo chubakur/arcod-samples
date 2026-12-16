@@ -104,6 +104,8 @@
 | 084 | Очередь техприсоединения к сети: заявки, кластерные исследования, распределение стоимости | sql, queue, blob, identity, mail, olap, endpoint | done — [094-grid-interconnection](094-grid-interconnection/) (3 рантайма node+go+python, 7 систем: postgres, redis queue, s3, keycloak, mailpit, clickhouse, ISO-мок; Go проверяет остаток фидера и напряжение ветра, Python делит стоимость кластера методом наибольших остатков, Node — дверь, SQL, ISO и письма; `check` 0 ошибок, smoke PASS; новый #150 — Python без OLAP) |
 | 085 | RTB-биржа рекламы: Vickrey-аукцион в Go на Redis, антифрод в Python, клиринг SQL/OLAP, подписанный акт в S3 | sql, kv, queue, blob, mail, identity, olap, hash | done — [095-rtb-antifraud](095-rtb-antifraud/) (3 рантайма node+go+python, 6 систем: postgres, redis kv+queue, clickhouse, s3, keycloak, mailpit; Go Bidder читает снимки кампаний и счётчики pace из Redis, Python Antifraud ловит fast_click/suspicious_ua/ip_farm/behavior_anomaly, Node settleEvent фехтит событие, резервирует и списывает деньги с защитой от овердрафта, пишет OLAP и письма, closeDay формирует акт с HMAC и CSV; `check` 0 ошибок (17 W012), smoke PASS) |
 
+| 086 | Cold-chain guard: сенсорные батчи в S3, Go-проверка окна, Python-оценка потерь и CSV, disposition, OLAP-метрики | sql, kv, queue, blob, mail, identity, olap | done — [096-coldchain-guard](096-coldchain-guard/) (3 рантайма node+go+python, 6 систем: postgres, redis cache+queue, s3, keycloak, mailpit, clickhouse; 3 консьюмера; Python пишет ColdMetric в ClickHouse; `check` 0 ошибок (13 W012), smoke PASS; #150 перепроверен на чистом `fdd75e5`) |
+
 ## Покрытие capability (по `use capability` в 54 проектах)
 
 | capability | примеров | где |
