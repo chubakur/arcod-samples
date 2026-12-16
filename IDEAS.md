@@ -105,6 +105,10 @@
 | 085 | RTB-биржа рекламы: Vickrey-аукцион в Go на Redis, антифрод в Python, клиринг SQL/OLAP, подписанный акт в S3 | sql, kv, queue, blob, mail, identity, olap, hash | done — [095-rtb-antifraud](095-rtb-antifraud/) (3 рантайма node+go+python, 6 систем: postgres, redis kv+queue, clickhouse, s3, keycloak, mailpit; Go Bidder читает снимки кампаний и счётчики pace из Redis, Python Antifraud ловит fast_click/suspicious_ua/ip_farm/behavior_anomaly, Node settleEvent фехтит событие, резервирует и списывает деньги с защитой от овердрафта, пишет OLAP и письма, closeDay формирует акт с HMAC и CSV; `check` 0 ошибок (17 W012), smoke PASS) |
 
 | 086 | Cold-chain guard: сенсорные батчи в S3, Go-проверка окна, Python-оценка потерь и CSV, disposition, OLAP-метрики | sql, kv, queue, blob, mail, identity, olap | done — [096-coldchain-guard](096-coldchain-guard/) (3 рантайма node+go+python, 6 систем: postgres, redis cache+queue, s3, keycloak, mailpit, clickhouse; 3 консьюмера; Python пишет ColdMetric в ClickHouse; `check` 0 ошибок (13 W012), smoke PASS; #150 перепроверен на чистом `fdd75e5`) |
+| 087 | Колокейшн ЦОД: телеметрия PDU, контроль мощности, овердрафт, счета | sql, kv, queue, blob, mail, identity, olap, endpoint | done — [097-colocation-guard](097-colocation-guard/) (3 рантайма node+go+python, 7 систем: postgres, redis cache+queue, s3, keycloak, mailpit, clickhouse, мок UtilityMeter; Go метрит NDJSON из S3, Python зовёт тариф через io.remote, пишет CSV и PowerMetric в ClickHouse, Node — дверь, SQL, счета и письма; check 0 ошибок, smoke PASS; #143 перепроверен на чистом fdd75e5) |
+| 088 | Аэропортовый слот-координатор: заявки авиакомпаний, ёмкость полос, сезонный клиринг, мок ATC | sql, kv, queue, blob, mail, identity, olap, endpoint | todo |
+| 089 | Сеть аптек: рецепты, резервы, маркировка, возвраты, мок производителя | sql, kv, queue, blob, mail, identity, endpoint | todo |
+| 090 | Реестр отходов: лицензии перевозчиков, веса, талоны полигона, экомониторинг | sql, kv, queue, blob, mail, identity, olap, endpoint | todo |
 
 ## Покрытие capability (по `use capability` в 54 проектах)
 

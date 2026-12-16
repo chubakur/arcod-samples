@@ -142,7 +142,7 @@
 | [#140](https://github.com/chubakur/arcod/issues/140) | queue: у топика нет типа — поле payload, не объявленное в job-параметрах, теряется, тело берёт default и ack-ает сообщение молча | 087, `aggregate` без `readingId`: окно не закрылось, ни лога, ни dead-letter; 088, W057 + строка консьюмера | fixed (проверено 11.12, 2bbf35f: W057 на обе публикации, лог у Go и Python) | 11.12.2026 |
 | [#141](https://github.com/chubakur/arcod/issues/141) | kit parity: `io.messageId` в Node-job, у Go/Python идентичности доставки нет — дубль #142 | 087, `readingId` пришлось нести в payload | closed, дубль #142 | 10.12.2026 |
 | [#142](https://github.com/chubakur/arcod/issues/142) | kit parity: `io.messageId` есть только в Node — Go/Python-консьюмер не видит идентичность доставки | 087, идемпотентность окна через `KV.Claim` по полю payload; 088, Go+Python | fixed (проверено 11.12, 2bbf35f: `MessageID()`/`message_id` = id сообщения) | 11.12.2026 |
-| [#143](https://github.com/chubakur/arcod/issues/143) | python: `io.remote` из джоба на холодном старте — `Errno 101`/`-2`, Node и `exec` в том же контейнере получают 200 | 088, `Customs.screen` | fixed (проверено 15.12: живой 088 job 152850681911 PASS, `io.remote` 200 на холодном старте) | 11.12.2026 |
+| [#143](https://github.com/chubakur/arcod/issues/143) | python: `io.remote` из джоба на холодном старте — `Errno 101`/`-2`, Node и `exec` в том же контейнере получают 200 | 088, `Customs.screen` | fixed (проверено 15.12: живой 088 job 152850681911 PASS; перепроверено 16.12, fdd75e5: копия 088 с `io.remote` в Python-джобе, smoke PASS; 097 Settlement → UtilityMeter) | 16.12.2026 |
 | [#144](https://github.com/chubakur/arcod/issues/144) | compose: нельзя объявить дополнительный контейнер (мок внешней системы) | 088, `mocks/customs.mjs` | fixed (проверено 14.12, 98ba706: override переживает build, второй `-f`; живой 090 — мок `society:9096`); авторская часть — #147 | 14.12.2026 |
 | [#145](https://github.com/chubakur/arcod/issues/145) | go: сервис не может нести auth/roles — турникет обязан быть публичным, роль не проверить | 089, Turnstile + uses auth/roles → A134/A133 | fixed (проверено 15.12, 7b98fa7: `check` 0 ошибок, в main.go `HasRole`) | 15.12.2026 |
 | [#146](https://github.com/chubakur/arcod/issues/146) | impl: arcod impl пишет только Node-тела, для Go/Python нет заглушек по контракту | 089, impl/TicketMill/issueTicket.py, impl/Turnstile/scan.go | fixed (проверено 14.12, 98ba706: go — `skipped`, node/python планируются, прогон не рвётся) | 14.12.2026 |
@@ -285,3 +285,41 @@ OLAP, закрыт и перепроверен), #88 (Python blob), #76 (Go blob
 | Python-джоб не читал S3-объект — Assessor читает `checked/<batchId>.json` | #88 (fixed, проверено) |
 | Go-консьюмер не читал blob — Ingest читает `readings/<batchId>.ndjson` | #76 (fixed, проверено) |
 | Межъязыковой адрес S3-объекта (Node `objects/` vs Go) | #93 (fixed, проверено) |
+
+## Прогон 16.12.2026 — 097-colocation-guard
+
+Проверка на компиляторе `fdd75e5` (`origin/main`, чистый worktree
+`/tmp/arcod-verify`, сборка через `node /tmp/arcod-verify/bin/arcod.mjs`;
+глобальный `npm link` не трогали). Перепроверка закрытых: #143 закрыт
+15.12 20:02 UTC после прошлой проверки (#150 перепроверен в прогоне 096).
+В копии 088-container-terminal вернул `io.remote("CustomsGateway", "screen", ...)`
+в Python-джоб `Customs.screen` (Node `declareCustoms` только публикует
+`customs_requested`), удалил контейнеры и `.arcod`, поднял мок шлюза на
+хосте, холодный `run --impl`. Python-консьюмер позвал шлюз на холодном
+старте, CSV и счёт записались; `smoke.sh` → PASS (`two boxes in, one duty
+invoice, one hold`). Комментарий в #143; Errno 101/-2 не воспроизводится,
+статус `fixed`. Worktree удалён.
+
+097-colocation-guard — **PASS**: 3 рантайма (Node Api, Go Metering, Python
+Settlement), 7 внешних систем (postgres, redis cache+queue, s3, keycloak,
+mailpit, clickhouse, мок UtilityMeter), 3 консьюмера (reading_batch → Go,
+meter_checked → Python, assessment_ready → Node job). Сценарий: 2 зала,
+3 контракта; minor (30 мин / 250 Wh → 5 центов), major (60 мин / 1200 Wh
+→ 22 цента), critical (180 мин / 18000 Wh → 412 центов); Python-джоб зовёт
+UtilityMeter через `io.remote` на холодном старте (3 вызова: eu-north ×2,
+eu-west ×1); CSV оценки, 3 письма Power overage alert; счёт без оценок 409,
+2 счёта (27 и 412 центов) с CSV и письмами, запрет батча на invoiced;
+board 2/2/3/3/3/2/19450/439/1/1/1/3. `check` 0 ошибок (16 W012),
+`smoke.sh` PASS.
+
+Новых issue нет: README «Чего не хватило» покрыт закрытыми существующими
+#143, #150, #131, #93; все подтверждены примерами (комментарии в issue).
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Python-джоб не мог звать внешний HTTP на холодном старте (Errno 101/-2) — Settlement зовёт UtilityMeter через `io.remote` | #143 (fixed, перепроверен на `fdd75e5`) |
+| Python-кит не нёс OLAP (A115, `io.olapAppend`) — Settlement пишет PowerMetric в ClickHouse | #150 (fixed, проверено здесь) |
+| Compose не отдавал URL внешнего сервиса Python-консьюмеру — Settlement получает `UTILITY_METER_URL` | #131 (fixed, проверено здесь) |
+| Межъязыковой адрес S3-объекта (Node `objects/` vs Go) — Node пишет `pdu/…`, Go читает тот же ключ | #93 (fixed, проверено здесь) |
