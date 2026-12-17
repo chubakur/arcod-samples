@@ -363,3 +363,46 @@ issue).
 | Python-кит не нёс OLAP (A115, `io.olapAppend`) — Clearing пишет `SlotMetric` в ClickHouse | #150 (fixed, проверено здесь) |
 | Go-консьюмер не читал blob — Capacity читает `seasons/<id>.json` и `requests/<id>.json` | #76 (fixed, проверено здесь) |
 | Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `seasons/`/`requests/`, Go читает, Python читает `checked/` | #93 (fixed, проверено здесь) |
+
+
+## Прогон 17.12.2026 — 099-waste-registry
+
+Проверка на компиляторе `b7f7b58` (`origin/main`, глобальный `arcod` —
+symlink на этот checkout; worktree не поднимался, потому что новых закрытых
+issue нет). Перепроверка закрытых: после проверки
+перед 098 (#133 закрыт 16.12 19:08 UTC, проверен в прогоне 098) новых
+закрытых issue нет — все CLOSED имеют closedAt не позже 16.12. Чистый
+worktree не поднимался, переоткрывать нечего.
+
+099-waste-registry — **PASS**: 3 рантайма (Node Api, Go Inspector, Python
+Monitor), 7 внешних систем (postgres, redis cache+queue, s3, keycloak,
+mailpit, clickhouse, мок LandfillGate), 3 консьюмера (manifest_submitted →
+Go, manifest_checked → Python, ticket_ready → Node job). Сценарий:
+3 перевозчика (ann ETR A,B; dan CCY A,B,C; ben GWN — лицензия истекла
+2026-06-30 → submit 409), 2 полигона (PLN 1000 кг, классы A,B, 12 центов/кг;
+PLS 500 кг, классы A,B,C, 15 центов/кг); 6 манифестов: M1 accepted 400 кг
+(T-PLN-0001, GATE-1, levy 800, fee 5600), M2 rejected class_not_allowed
+300 кг, M3 partial 600/100 partial_limit (T-PLN-0002, GATE-2, levy 1200,
+fee 8400), M4 accepted 200 кг (T-PLS-0003, GATE-1, levy 400, fee 3400),
+M5 rejected daily_limit 100 кг, M6 partial 300/200 partial_limit
+(T-PLS-0004, GATE-2, levy 600, fee 5100); CSV талона, 6 писем Waste
+manifest decision, 4 вызова LandfillGate (1500 кг), счётчики полигонов
+PLN 4/1000/500/14000 и PLS 2/500/200/8500, отчёты CSV обоих полигонов
+(по 2 строки, отклонённые не попали), борд
+3/2/6/6/2/2/2/1500/700/22500/6. `check` 0 ошибок (14 W012), `smoke.sh`
+PASS.
+
+Новых issue нет: README «Чего не хватило» покрыт закрытыми существующими
+#143, #131, #150, #76, #93; все подтверждены примером 099 (комментарии в
+issue).
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Python-джоб не мог звать внешний HTTP на холодном старте (Errno 101/-2) — Monitor зовёт LandfillGate через `io.remote` | #143 (fixed, перепроверен на `b7f7b58`) |
+| Compose не отдавал URL внешнего сервиса Python-консьюмеру — Monitor получает `LANDFILLGATE_URL` из bind `LandfillGate` | #131 (fixed, проверено здесь) |
+| Python-кит не нёс OLAP (A115, `io.olapAppend`) — Monitor пишет `EcoMetric` в ClickHouse | #150 (fixed, проверено здесь) |
+| Go-консьюмер не читал blob — Inspector читает `sites/<id>.json` и `manifests/<id>.json` | #76 (fixed, проверено здесь) |
+| Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `sites/`/`manifests/`, Go читает, Python пишет `tickets/`, Node отдаёт CSV | #93 (fixed, проверено здесь) |
+
