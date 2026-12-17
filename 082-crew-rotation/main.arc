@@ -312,7 +312,7 @@ service Api : http {
 // not a log line.
 service Auditor : http {
   language: go
-  uses store: sql
+  uses store: sql(migrations: false)
   uses events: queue
   uses files: blob
 

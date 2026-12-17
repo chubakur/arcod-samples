@@ -1,0 +1,51 @@
+{
+  "realm": "arcod",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Airport slot system admin" },
+      { "name": "airline", "description": "Airline submitting slot requests" },
+      { "name": "coordinator", "description": "Airport slot coordinator" }
+    ]
+  },
+  "users": [
+    {
+      "username": "ann", "enabled": true, "email": "ann@airline.test", "emailVerified": true,
+      "firstName": "Ann", "lastName": "Air", "realmRoles": ["airline"],
+      "credentials": [{ "type": "password", "value": "ann", "temporary": false }]
+    },
+    {
+      "username": "ben", "enabled": true, "email": "ben@airline.test", "emailVerified": true,
+      "firstName": "Ben", "lastName": "Blue", "realmRoles": ["airline"],
+      "credentials": [{ "type": "password", "value": "ben", "temporary": false }]
+    },
+    {
+      "username": "clara", "enabled": true, "email": "clara@airport.test", "emailVerified": true,
+      "firstName": "Clara", "lastName": "Coord", "realmRoles": ["coordinator"],
+      "credentials": [{ "type": "password", "value": "clara", "temporary": false }]
+    },
+    {
+      "username": "ops", "enabled": true, "email": "ops@airport.test", "emailVerified": true,
+      "firstName": "Ops", "lastName": "Admin", "realmRoles": ["admin"],
+      "credentials": [{ "type": "password", "value": "ops", "temporary": false }]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "arcod-web", "name": "Arcod web", "protocol": "openid-connect",
+      "publicClient": true, "standardFlowEnabled": true, "directAccessGrantsEnabled": true,
+      "enabled": true,
+      "redirectUris": ["http://localhost:*/*", "http://127.0.0.1:*/*"],
+      "webOrigins": ["+"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "arcod-service", "name": "Arcod service", "protocol": "openid-connect",
+      "publicClient": false, "secret": "arcod-secret", "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false, "directAccessGrantsEnabled": false, "enabled": true
+    }
+  ]
+}

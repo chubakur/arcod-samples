@@ -132,7 +132,7 @@
 | [#118](https://github.com/chubakur/arcod/issues/118) | olap: у `append` нет ключа идемпотентности — rollup через Postgres+ClickHouse нельзя повторить ровно один раз | 077, `loadOee`: append → update флага | fixed (проверено 15.12, 4303d21: `idempotencyKey`, test/olap-append-idempotency) | 07.12.2026 |
 | [#131](https://github.com/chubakur/arcod/issues/131) | compose: endpoint URL есть только у front-сервиса — Go/Python-консьюмер не может вызвать внешний сервис | 083, Go `io.Call` / Python `io.remote` → `INSURER_URL is empty` | fixed (проверено 09.12, f775e79) | 09.12.2026 |
 | [#132](https://github.com/chubakur/arcod/issues/132) | check: Node `io.publish` (stream) и `io.queuePublish` (queue) молча взаимозаменяемы | 083, `claim_requested` через `io.publish` → job не стартовал | fixed (проверено 09.12, f775e79: W056) | 09.12.2026 |
-| [#133](https://github.com/chubakur/arcod/issues/133) | check: A141 блокирует сборку модуля, чей второй sql-сервис уже работал (082) | 082, `check` → 5 A141 | open | 09.12.2026 |
+| [#133](https://github.com/chubakur/arcod/issues/133) | check: A141 блокирует сборку модуля, чей второй sql-сервис уже работал (082) | 082, `check` → 5 A141 | fixed (проверено 17.12, b7f7b58: при `Auditor sql(migrations: false)` check 0, build ок, smoke PASS; строка применена к 082) | 17.12.2026 |
 | [#134](https://github.com/chubakur/arcod/issues/134) | http: `bytes`-параметр это base64-текст, `max` считает закодированную длину | 084, `uploadEvidence` 2mb | fixed (закрыт 09.12, B286: отказ с числом, min, `x-arcod-unit`; base64-посылка не подтвердилась) | 09.12.2026 |
 | [#135](https://github.com/chubakur/arcod/issues/135) | kv: `io.claim` пишет raw-ключ, `io.del` — `msg:`; claim нельзя отпустить, отказ держит станцию весь TTL | 085, denied start → valid start = 409 | fixed (закрыт 09.12, 6d2107d: `claim` и `del` согласованы) | 09.12.2026 |
 | [#136](https://github.com/chubakur/arcod/issues/136) | docs: Go `io.QueuePublish` показан как statement, но возвращает `(id, error)` — сборка падает | 085, `build --impl` | fixed (закрыт 09.12, ab147a2: README `io.QueuePublish` с двумя значениями, test/docs-go-signatures) | 09.12.2026 |
@@ -323,3 +323,43 @@ board 2/2/3/3/3/2/19450/439/1/1/1/3. `check` 0 ошибок (16 W012),
 | Python-кит не нёс OLAP (A115, `io.olapAppend`) — Settlement пишет PowerMetric в ClickHouse | #150 (fixed, проверено здесь) |
 | Compose не отдавал URL внешнего сервиса Python-консьюмеру — Settlement получает `UTILITY_METER_URL` | #131 (fixed, проверено здесь) |
 | Межъязыковой адрес S3-объекта (Node `objects/` vs Go) — Node пишет `pdu/…`, Go читает тот же ключ | #93 (fixed, проверено здесь) |
+
+## Прогон 17.12.2026 — 098-airport-slot-coordinator
+
+Проверка на компиляторе `b7f7b58` (`origin/main`, чистый worktree
+`/tmp/arcod-verify`, сборка через `node /tmp/arcod-verify/bin/arcod.mjs`;
+глобальный `npm link` не трогали). Перепроверка закрытых: #133 закрыт
+16.12 19:08 UTC после прошлой проверки. В копии 082-crew-rotation перевёл
+Go Auditor на `uses store: sql(migrations: false)`, удалил контейнеры и
+`.arcod`, собрал свежим компилятором: `check` 0 ошибок (15 W012),
+`build --impl` собирает один `migrations/` без `service-auditor`
+чейнджлога, `smoke.sh` PASS (3 рантайма, 6 систем, 3 консьюмера). Ветка
+samples не содержала упомянутого в issue коммита 53e9efd, поэтому строку
+`migrations: false` применил к 082 в этом репозитории. Комментарий в #133;
+не воспроизводится, статус `fixed`. Worktree удалён.
+
+098-airport-slot-coordinator — **PASS**: 3 рантайма (Node Api, Go Capacity,
+Python Clearing), 7 внешних систем (postgres, redis cache+queue, s3,
+keycloak, mailpit, clickhouse, мок SlotATC), 3 консьюмера. Сценарий:
+2 авиакомпании (SU с историей, DP новая), 2 аэропорта (SVO 2 слота/час,
+LED 1), 2 сезона (S26/SVO опубликован, W26/LED открыт); 6 заявок:
+SU101 2/2 allocated (09L, 240 центов), DP202 waitlisted (час 8 занят),
+DP203 1/1 allocated (27R, 120), SU303 rejected/curfew (час 23), DP404 2/2
+allocated (240), SU505 partial 3→2 (27R, 240); CSV аллокации, 6 писем
+Slot decision, 4 вызова SlotATC (7 слотов), счётчики сезона 6/7/1/1,
+CSV расписания из 4 выданных, запрет заявки на published, борд
+2/2/2/6/6/3/1/1/1/7/840/6. `check` 0 ошибок (16 W012), `smoke.sh` PASS.
+
+Новых issue нет: README «Чего не хватило» покрыт закрытыми существующими
+#143, #131, #150, #76, #93; все подтверждены примером 098 (комментарии в
+issue).
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Python-джоб не мог звать внешний HTTP на холодном старте (Errno 101/-2) — Clearing зовёт SlotATC через `io.remote` | #143 (fixed, перепроверен на `b7f7b58`) |
+| Compose не отдавал URL внешнего сервиса Python-консьюмеру — Clearing получает `SLOT_ATC_URL` из bind `SlotATC` | #131 (fixed, проверено здесь) |
+| Python-кит не нёс OLAP (A115, `io.olapAppend`) — Clearing пишет `SlotMetric` в ClickHouse | #150 (fixed, проверено здесь) |
+| Go-консьюмер не читал blob — Capacity читает `seasons/<id>.json` и `requests/<id>.json` | #76 (fixed, проверено здесь) |
+| Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `seasons/`/`requests/`, Go читает, Python читает `checked/` | #93 (fixed, проверено здесь) |
