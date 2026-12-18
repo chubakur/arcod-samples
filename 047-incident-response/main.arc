@@ -214,6 +214,13 @@ service Incidents : http {
       post: result.breached >= 0
     }
 
+    // Runtime-scheduled SLA sweep (#12); POST /v1/sweep stays manual.
+    job slaTick() {
+      every: 60s
+      effects: store.find, store.update, store.insert, events.publish, uuid.new
+      errors: none
+    }
+
     public op postmortem(id: string) -> Postmortem {
       route: "GET /v1/incidents/:id/postmortem"
       effects: store.fetch, files.get

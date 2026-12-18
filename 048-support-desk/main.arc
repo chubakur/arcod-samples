@@ -381,13 +381,18 @@ service Desk : http {
       on error Forbidden: tenantId != null
     }
 
-    // SLA sweep, called by an external runner: jobs are queue consumers, not
-    // cron tasks (#12). now is explicit so the check is testable.
+    // SLA sweep: the runtime runs it every 60s; POST /v1/sweep stays manual.
     public op sweep(now: datetime) -> SweepResult {
       route: "POST /v1/sweep"
       effects: store.find, store.update, store.insert, uuid.new
       errors: none
       post: result.breached >= 0
+    }
+
+    job slaTick() {
+      every: 60s
+      effects: store.find, store.update, store.insert, uuid.new
+      errors: none
     }
 
     public op dead() -> list<string> {

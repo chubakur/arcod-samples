@@ -148,7 +148,7 @@ service FraudShield : http {
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, store.aggregate, events.publish, events.dead, live.publish, files.put, files.get, RiskService.score, uuid.new
+    allow store.insert, store.fetch, store.update, store.updateWhere, store.find, store.count, store.aggregate, events.publish, events.dead, live.publish, files.put, files.get, RiskService.score, uuid.new
     deny net, fs, exec
   }
 
@@ -244,7 +244,7 @@ service FraudShield : http {
     public op resolveCase(caseId: string, assignee: string = "", notes: string = "") -> Case {
       route: "POST /v1/cases/:caseId/resolve"
       status: 200
-      effects: store.fetch, store.update
+      effects: store.fetch, store.updateWhere
       errors: NotFound, Conflict
       post: result.id != null
       on error NotFound: caseId != null
@@ -288,6 +288,13 @@ service FraudShield : http {
       effects: store.find, events.publish
       errors: none
       post: result.stale >= 0
+    }
+
+    // Runtime-scheduled stale-attempt sweep (#12); POST /v1/sweep stays manual.
+    job sweepTick() {
+      every: 60s
+      effects: store.find, events.publish
+      errors: none
     }
 
     public op dead() -> list<string> {

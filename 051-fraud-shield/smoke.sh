@@ -119,9 +119,13 @@ REPEAT=$(post "/v1/merchants/$M1/attempts" '{"cardFingerprint":"card-ok","amount
 say "blocklist: declined, case + evidence in S3"
 A2=$(submit "$M1" '{"cardFingerprint":"card-stolen","amount":900,"clientRef":"stolen-1"}')
 wait_attempt "$A2" declined || fail "blocklisted attempt must be declined"
-D2=$(getj "/v1/attempts/$A2")
+for _ in $(seq 1 30); do
+  D2=$(getj "/v1/attempts/$A2")
+  CASE2=$(printf '%s' "$D2" | jq -r '.cases[0].id')
+  [ -n "$CASE2" ] && [ "$CASE2" != "null" ] && break
+  sleep 0.2
+done
 [ "$(printf '%s' "$D2" | jq -r '.attempt.reasons')" = "blocklist:stolen-card" ] || fail "blocklist reason missing"
-CASE2=$(printf '%s' "$D2" | jq -r '.cases[0].id')
 [ -n "$CASE2" ] && [ "$CASE2" != "null" ] || fail "declined attempt must open a case"
 EV=$(getj "/v1/cases/$CASE2/evidence")
 [ "$(printf '%s' "$EV" | jq -r .key)" = "evidence/$A2.json" ] || fail "evidence key mismatch"
@@ -131,7 +135,11 @@ EV=$(getj "/v1/cases/$CASE2/evidence")
 say "amount limit: review, case opened"
 A3=$(submit "$M1" '{"cardFingerprint":"card-big","amount":60000,"clientRef":"big-1"}')
 wait_attempt "$A3" review || fail "large amount must go to review"
-D3=$(getj "/v1/attempts/$A3")
+for _ in $(seq 1 30); do
+  D3=$(getj "/v1/attempts/$A3")
+  [ "$(printf '%s' "$D3" | jq -r '.cases | length')" = "1" ] && break
+  sleep 0.2
+done
 [ "$(printf '%s' "$D3" | jq -r '.attempt.reasons' | grep -c 'amount_limit:60000>50000')" = "1" ] || fail "amount_limit reason missing"
 [ "$(printf '%s' "$D3" | jq -r '.cases | length')" = "1" ] || fail "review must open a case"
 

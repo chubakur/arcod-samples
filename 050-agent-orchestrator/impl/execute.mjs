@@ -34,6 +34,20 @@ function exParse(content) {
   return null;
 }
 
+function exToolCall(reply) {
+  const calls = reply && Array.isArray(reply.tool_calls) ? reply.tool_calls : [];
+  const first = calls[0];
+  if (!first) return null;
+  const fn = first.function || first;
+  const name = String(fn.name || '').trim();
+  if (!name) return null;
+  let args = fn.arguments;
+  if (typeof args === 'string') {
+    try { args = JSON.parse(args); } catch (error) { args = {}; }
+  }
+  return { tool: name, args: args && typeof args === 'object' ? args : {} };
+}
+
 function exFinalText(content) {
   const text = String(content || '').trim();
   if (!text.startsWith('{')) return text;
@@ -144,12 +158,14 @@ export async function execute(input, io) {
       break;
     }
     const content = String((reply && reply.content) || '');
-    const turnTokens = promptTokens + exTokens(content);
+    const usage = (reply && reply.usage) || {};
+    const reported = Number(usage.total || 0);
+    const turnTokens = reported > 0 ? reported : promptTokens + exTokens(content);
     tokens += turnTokens;
     seq += 1;
     const at = new Date().toISOString();
 
-    const call = exParse(content);
+    const call = exToolCall(reply) || exParse(content);
     if (!call) {
       answer = exFinalText(content);
       await io.insert('Step', {

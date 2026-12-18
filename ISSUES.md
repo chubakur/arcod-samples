@@ -518,3 +518,19 @@ issue).
   `smoke.sh` PASS.
 - **046** — `sweep` фильтрует `readyBy <= now` в `io.find` вместо JS,
   пометки о `io.claim`/`queuePublishLater`/`updateWhere`, `smoke.sh` PASS.
+
+### Четвёртый батч пересмотра 18.12.2026
+
+- **047** — `job slaTick` (`every: 60s`, #12) с общим `impl/lib/sweep.mjs`;
+  пометки о `kv+sql`/`mail`/`endpoint`, `smoke.sh` PASS.
+- **048** — `job slaTick` (SLA-sweep) с `impl/lib/sweep.mjs`; пометки
+  о закрытых #64/#48/#12/#60/#63/#58, `smoke.sh` PASS.
+- **049** — `job escalationTick` (`every: 60s`) с `impl/lib/sweep.mjs`;
+  пометки о #12/#58/#64/#60, `smoke.sh` PASS.
+- **050** — `execute` использует `reply.usage.total` в бюджете (#65) и
+  `reply.tool_calls` (#66), `openai(baseUrl: localhost)` снова работает
+  после #67; дефолт `tools: string = ""` у `createAgent`, smoke ждёт
+  async-ошибку инструмента с телом #86 и считает шаги под usage; `smoke.sh` PASS.
+- **051** — `resolveCase` через условный `io.updateWhere` (#58),
+  `job sweepTick` (`every: 60s`, #12), пометки о #63/#56/#53/#48/#59;
+  smoke ждёт асинхронное открытие кейса после declined/review; `smoke.sh` PASS.

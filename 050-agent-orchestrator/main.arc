@@ -147,7 +147,7 @@ service Orchestrator : http {
 
     // tools is a comma-separated allow-list. A tool the model invents is a
     // failed run, not a call: the runner checks the list before io.remote.
-    public op createAgent(name: string, systemPrompt: string, tools: string, maxSteps: int = 6, tokenBudget: int = 8000, pricePer1kTokens: int = 10, pricePerToolCall: int = 2) -> Agent {
+    public op createAgent(name: string, systemPrompt: string, tools: string = "", maxSteps: int = 6, tokenBudget: int = 8000, pricePer1kTokens: int = 10, pricePerToolCall: int = 2) -> Agent {
       route: "POST /v1/agents"
       effects: store.find, store.insert, uuid.new
       errors: Invalid, Conflict
@@ -273,7 +273,7 @@ environment dev {
   bind files -> s3(host: "s3", port: 9000)
   // localhost is not rewritten for an llm binding: the container cannot reach
   // the host loopback, so the mock address is spelled out.
-  bind model -> openai(baseUrl: "http://host.docker.internal:9099/v1", model: "arcod-mock")
+  bind model -> openai(baseUrl: "http://localhost:9099/v1", model: "arcod-mock")
   bind uuid -> local
   bind Tools -> endpoint(url: "http://localhost:9098")
   deploy docker

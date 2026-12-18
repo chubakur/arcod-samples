@@ -123,18 +123,19 @@ start_run "$AID" '{"input":"broken order lookup"}' >/dev/null
 R4=$(J .id)
 wait_status "$R4" failed || fail "run 4 must fail"
 D4=$(getj "/v1/runs/$R4")
-[ "$(printf '%s' "$D4" | jq -r .run.error | grep -c 'unreachable')" = "1" ] || fail "tool failure must be reported"
+[ "$(printf '%s' "$D4" | jq -r .run.error | grep -c 'order service is down')" = "1" ] || fail "tool failure must be reported"
 [ "$(printf '%s' "$D4" | jq -r '.steps[0].kind')" = "error" ] || fail "error step must be recorded"
 
 say "budget: a looping model is stopped by the token budget"
-[ "$(json_post /v1/agents '{"name":"looper","systemPrompt":"Loop forever.","tools":"lookup_order","maxSteps":8,"tokenBudget":200}')" = "201" ] || fail "looper must be 201"
+[ "$(json_post /v1/agents '{"name":"looper","systemPrompt":"Loop forever.","tools":"lookup_order","maxSteps":12,"tokenBudget":200}')" = "201" ] || fail "looper must be 201"
 BID=$(J .id)
 start_run "$BID" '{"input":"loop until the budget dies"}' >/dev/null
 RB=$(J .id)
 wait_status "$RB" budget_exceeded || { getj "/v1/runs/$RB"; fail "run must hit budget_exceeded"; }
 DB=$(getj "/v1/runs/$RB")
 [ "$(printf '%s' "$DB" | jq -r .run.tokens)" -ge 200 ] || fail "budget must be crossed"
-[ "$(printf '%s' "$DB" | jq -r '.steps | map(.kind) | join(",")')" = "tool,tool" ] || fail "two tool steps expected before the stop"
+[ "$(printf '%s' "$DB" | jq -r '.steps | length')" -ge 2 ] || fail "at least two tool steps expected before the stop"
+[ "$(printf '%s' "$DB" | jq -r '.steps | map(.kind) | unique | join(",")')" = "tool" ] || fail "only tool steps expected before the budget stop"
 
 say "cancel: 200 while running, the runner stops between steps"
 [ "$(json_post /v1/agents '{"name":"slowpoke","systemPrompt":"Do things slowly.","tools":"sleep","tokenBudget":4000}')" = "201" ] || fail "slowpoke must be 201"

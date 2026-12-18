@@ -377,6 +377,13 @@ service Moderation : http {
       post: result.escalated >= 0
     }
 
+    // Runtime-scheduled escalation pass (#12); POST /v1/sweep stays manual.
+    job escalationTick() {
+      every: 60s
+      effects: store.find, store.update, store.insert, uuid.new
+      errors: none
+    }
+
     public op dead() -> list<string> {
       route: "GET /v1/dead"
       effects: events.dead
