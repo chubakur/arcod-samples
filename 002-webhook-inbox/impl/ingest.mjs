@@ -11,13 +11,12 @@ export async function ingest(input, io) {
   if (payload.length > 65536) return { error: 'Invalid' };
   if (!Number.isInteger(failFirst) || failFirst < 0 || failFirst > 10) return { error: 'Invalid' };
 
-  // Idempotency: the pair (source, key) is the sender's stable event id.
-  const idemKey = 'k:' + source + ':' + key;
-  const seen = await io.load(idemKey);
-  if (seen && seen.b) {
-    const found = await io.find('Event', { where: { id: String(seen.b) }, limit: 1 });
-    const existing = (found.items || [])[0];
-    if (existing) return { result: { event: existing, duplicate: true } };
+  // Idempotency: the composite unique key (source, key) is the sender's stable
+  // event id; the insert itself is the atomic arbiter, so two concurrent
+  // deliveries of the same hook produce one event and one duplicate.
+  const existing = await io.find('Event', { where: { source, key }, limit: 1 });
+  if ((existing.items || []).length > 0) {
+    return { result: { event: existing.items[0], duplicate: true } };
   }
 
   const id = await io.new();
@@ -34,8 +33,17 @@ export async function ingest(input, io) {
     deliveredAt: null,
   };
 
-  await io.insert('Event', event);
-  await io.save(idemKey, { b: id, h: null });
+  try {
+    await io.insert('Event', event);
+  } catch (error) {
+    const code = error && (error.error || error.name);
+    if (code === 'Conflict') {
+      const raced = await io.find('Event', { where: { source, key }, limit: 1 });
+      const foundRow = (raced.items || [])[0];
+      if (foundRow) return { result: { event: foundRow, duplicate: true } };
+    }
+    throw error;
+  }
   await io.queuePublish('deliveries', id);
 
   return { result: { event, duplicate: false } };

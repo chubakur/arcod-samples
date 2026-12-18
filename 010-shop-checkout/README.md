@@ -1,8 +1,8 @@
 # 010 — Shop Checkout
 
 Магазин с оплатой через внешний платёжный шлюз. Каталог и заказы живут в MySQL,
-счёт-фактура — в S3, задание на упаковку — в RabbitMQ, деньги авторизует чужой
-сервис по HTTP. Четыре интеграции, фоновый консьюмер и внешний вызов в одном
+счёт-фактура — в S3, задание на упаковку — в очереди Redis, деньги авторизует
+чужой сервис по HTTP. Четыре интеграции, фоновый консьюмер и внешний вызов в одном
 сервисе — не «сервис + kv».
 
 ## Стек
@@ -16,9 +16,9 @@
 | `Gateway` | авторизация платежа | `endpoint` (внешний сервис, `mock/gateway.mjs`) |
 
 ```
-POST /v1/orders ──▶ mysql: Product (stock -= qty)
+POST /v1/orders ──▶ mysql: Product updateWhere stock >= qty, stock -= qty
                  ├─▶ Gateway POST /v1/charges ── approved?
-                 ├─▶ mysql: Order status=paid|rejected
+                 ├─▶ mysql: Order status=paid|rejected (отказ возвращает остаток)
                  └─▶ outbox ──▶ redis pack ──▶ consumer:
                                                    s3.put invoice
                                                    mysql: Order status=packed
@@ -35,7 +35,8 @@ POST /v1/orders ──▶ mysql: Product (stock -= qty)
 |-------|------|------------|
 | POST | `/v1/products` | создать товар; `sku` уникален; цена в копейках |
 | GET | `/v1/products/:id` | товар и остаток |
-| POST | `/v1/orders` | проверить остаток, авторизовать платёж, поставить в очередь |
+| GET | `/v1/products?limit=&cursor=` | каталог: свежие товары и keyset-курсор `next` |
+| POST | `/v1/orders` | атомарно списать остаток, авторизовать платёж, поставить в очередь |
 | GET | `/v1/orders/:id` | статус: `paid`, `rejected`, `packed` |
 | GET | `/v1/orders/:id/invoice` | счёт из S3; до упаковки — `409` |
 
@@ -58,15 +59,17 @@ docker compose -f .arcod/build/docker-compose.yml up -d
 
 ## Опыт использования Arc
 
-Что сработало:
+Проект переписан на текущих возможностях Arcod:
 
-- `external service` + `bind Gateway -> endpoint(url:)` — рабочий способ описать
-  чужой HTTP-сервис; в compose появляется `GATEWAY_URL`, localhost переписан на
-  `host.docker.internal`, вызов из operation дошёл до mock без правок.
-- `rules { unique Product.sku }` реально работает: повторный `insert` бросает
-  `ArcodError('Conflict')`, и impl может вернуть объявленную ошибку, а не 500.
-- Outbox + `queue.publish` + `job` дают at-least-once доставку: после оплаты
-  консьюмер сам пишет счёт в S3 и меняет статус.
+- `GET /v1/products` восстановлен после #22: `io.find` фильтрует, сортирует и
+  отдаёт keyset-курсор `next`; обход `io['fetch']` больше не нужен.
+- Остаток списывается атомарно через `io.updateWhere('Product', { id, stock: { gte:
+  qty } }, { stock: { dec: qty } })`: гонка двух заказов больше не уводит stock
+  в минус, отказ шлюза возвращает резерв через `{ stock: { inc: qty } }`.
+- `external service` + `bind Gateway -> endpoint(url:)` по-прежнему дёргает mock
+  из operation; ответ `io.remote` читается как документированный `{ status, body }`.
+- `rules { unique Product.sku }` и outbox + `queue.publish` + `job` остались как
+  были: повторный `insert` — `409 Conflict`, упаковка пишет счёт в S3.
 
 Чего не хватило:
 

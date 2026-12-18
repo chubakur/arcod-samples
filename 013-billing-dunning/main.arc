@@ -82,7 +82,7 @@ service Billing : http {
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, locks.seen, locks.set, events.publish, files.put, files.get, uuid.new, Gateway.charge, mail.send
+    allow store.insert, store.fetch, store.update, store.find, store.count, store.aggregate, locks.seen, locks.set, events.publish, events.publishLater, files.put, files.get, uuid.new, Gateway.charge, mail.send
     deny net, fs, exec
   }
 
@@ -170,7 +170,7 @@ service Billing : http {
 
     public op stats() -> Stats {
       route: "GET /v1/stats"
-      effects: store.count, store.find
+      effects: store.count, store.aggregate
       errors: none
       post: result != null
     }
@@ -185,7 +185,7 @@ service Billing : http {
     job dunning(invoiceId: InvoiceId, attempt: int) {
       on: events.dunning
       retry: 1
-      effects: store.fetch, store.update, events.publish, mail.send
+      effects: store.fetch, store.update, events.publishLater, mail.send
       errors: none
     }
   }

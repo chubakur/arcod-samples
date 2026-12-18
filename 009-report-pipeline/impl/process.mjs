@@ -5,7 +5,7 @@ export async function process(input, io) {
 
   let report = null;
   try {
-    report = await io['fetch']('Report', id);
+    report = await io.fetch('Report', id);
   } catch {
     return { result: false };
   }

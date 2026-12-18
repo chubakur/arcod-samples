@@ -51,6 +51,11 @@ say "catalog: duplicate sku 409 (unique rule)"
 
 [ "$(curl -sS "$BASE/v1/products/$PID" | jq -r .stock)" = "10" ]
 
+LIST=$(curl -fsS "$BASE/v1/products?limit=10")
+[ "$(printf '%s' "$LIST" | jq -r '.items | length')" = "1" ]
+[ "$(printf '%s' "$LIST" | jq -r '.items[0].id')" = "$PID" ]
+say "catalog: GET /v1/products lists the product with next cursor"
+
 ORDER=$(curl -fsS -X POST "$BASE/v1/orders" -H 'content-type: application/json' \
   -d "{\"product\":\"$PID\",\"qty\":3,\"token\":\"visa-4242\"}")
 OID=$(printf '%s' "$ORDER" | jq -r .id)

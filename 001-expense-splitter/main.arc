@@ -67,6 +67,31 @@ service ExpenseSplitter : http {
     }
   }
 
+  examples {
+    example group_and_expense {
+      when {
+        let g = createGroup("Trip", ["ann", "bob", "cid"], "EUR")
+        let e = addExpense(g.id, "ann", 1000, ["ann", "bob", "cid"], "dinner")
+        let l = getLedger(g.id)
+      }
+      then {
+        g.name == "Trip"
+        e.amount == 1000
+        l.group.id == g.id
+        l.expenses != null
+      }
+    }
+
+    example single_member_group_is_rejected {
+      when {
+        let e = createGroup("Solo", ["ann"], "EUR")
+      }
+      then {
+        e is Invalid
+      }
+    }
+  }
+
 }
 
 environment dev {

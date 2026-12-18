@@ -168,7 +168,7 @@ service Flows : http {
   uses uuid: ids
 
   effects {
-    allow store.get, store.set, store.insert, store.find, store.fetch, store.update, store.remove, uuid.new
+    allow store.get, store.set, store.insert, store.find, store.fetch, store.update, store.remove, store.count, uuid.new
     deny net, fs, exec
   }
 
@@ -271,7 +271,7 @@ service Flows : http {
 
     public op health() -> Health {
       route: "GET /v1/health"
-      effects: store.find
+      effects: store.count
       post: result.ok == true
     }
   }

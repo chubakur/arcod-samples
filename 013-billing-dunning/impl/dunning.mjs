@@ -1,6 +1,8 @@
 // Consumer #2: decide what a declined charge means. Below the limit it
 // re-arms the charge, at the limit it parks the subscription.
 const DUNNING_MAX_ATTEMPTS = 3;
+// Dunning cadence: in production this is days (1, 3, 7); the sample keeps the
+// same policy compressed to seconds so smoke can watch the retries.
 
 export async function dunning(input, io) {
   const id = String(input.invoiceId || (input.dunning && input.dunning.invoiceId) || '');
@@ -12,7 +14,8 @@ export async function dunning(input, io) {
   if (inv.status === 'paid' || inv.status === 'failed') return { result: true };
 
   if (attempt < DUNNING_MAX_ATTEMPTS) {
-    await io.queuePublish('charge', { invoiceId: id, attempt: attempt + 1 });
+    const delays = [0, 2, 4];
+    await io.queuePublishLater('charge', { invoiceId: id, attempt: attempt + 1 }, delays[attempt] ?? 4);
     return { result: true };
   }
 

@@ -26,9 +26,11 @@ type Event = {
 type Receipt = { event: Event, duplicate: bool }
 type EventPage = { items: list<Event>, next: string? }
 type Stats = { received: int, pending: int, retrying: int, delivered: int, dead: int }
+type DeadView = { topic: string, total: int, ids: list<string>, errors: list<string> }
 
 error Invalid
 error NotFound
+error Conflict
 
 service WebhookInbox : http {
   uses store: kv(ttl: 2592000s, consistency: strong)
@@ -36,16 +38,21 @@ service WebhookInbox : http {
   uses events: queue
 
   effects {
-    allow store.get, store.set, store.insert, store.find, store.update, uuid.new, events.publish
+    allow store.insert, store.find, store.update, store.count, uuid.new, events.publish, events.dead
+  }
+
+  rules {
+    unique Event.(source, key)
   }
 
   contract {
     public op ingest(source: string, key: string, eventType: string, payload: string, failFirst: int?) -> Receipt {
       route: "POST /v1/hooks/:source"
-      effects: store.get, store.set, store.insert, store.find, uuid.new, events.publish
-      errors: Invalid
+      effects: store.insert, store.find, uuid.new, events.publish
+      errors: Invalid, Conflict
       post: result != null
       on error Invalid: source != null
+      on error Conflict: source != null
     }
 
     public op getEvent(id: EventId) -> Event {
@@ -72,14 +79,45 @@ service WebhookInbox : http {
 
     public op stats() -> Stats {
       route: "GET /v1/stats"
-      effects: store.find
+      effects: store.count
       post: result != null
+    }
+
+    public op dead() -> DeadView {
+      route: "GET /v1/dead"
+      effects: events.dead
+      errors: none
+      post: result.total >= 0
     }
 
     job deliver(eventId: string) {
       on: events.deliveries
-      retry: 3
+      retry: 2
       effects: store.find, store.update
+    }
+  }
+
+  examples {
+    example ingest_and_duplicate {
+      when {
+        let first = ingest("github", "delivery-1", "push", "{}", 0)
+        let second = ingest("github", "delivery-1", "push", "{}", 0)
+        let stored = getEvent(first.event.id)
+      }
+      then {
+        first.duplicate == false
+        second.duplicate == true
+        stored.key == "delivery-1"
+      }
+    }
+
+    example rejects_empty_type {
+      when {
+        let e = ingest("github", "delivery-2", "", "{}", 0)
+      }
+      then {
+        e is Invalid
+      }
     }
   }
 }

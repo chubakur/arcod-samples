@@ -37,14 +37,29 @@ def submitClaim(input, io):
     receipt_key = "claims/" + claim_id + ".csv"
     io.blobPut(receipt_key, "".join(sink.parts), "text/csv; charset=utf-8")
 
-    # The insurer is called by Node: the compose emitter does not pass an
-    # endpoint URL to a non-front service (#131). Python's deliverable is the
-    # claim document itself.
+    reply = io.remote("Insurer", "claims", {
+        "claimId": claim_id,
+        "memberId": member_id,
+        "diagnosis": diagnosis,
+        "amountCents": amount,
+    })
+    if not reply or not (200 <= int(reply.get("status") or 0) < 300):
+        raise RuntimeError("insurer did not adjudicate claim " + claim_id)
+    body = reply.get("body") or {}
+    approved = int(body.get("approvedCents") or 0)
+    patient_cents = int(body.get("patientCents") or 0)
+    claim_ref = str(body.get("claimRef") or "")
+
     io.publish("claim_prepared", {
         "claimId": claim_id,
         "appointmentId": appointment_id,
         "patientId": patient_id,
         "amountCents": amount,
         "receiptKey": receipt_key,
+        "approvedCents": approved,
+        "patientCents": patient_cents,
+        "claimRef": claim_ref,
     })
-    return {"ok": True, "amountCents": amount, "receiptKey": receipt_key}
+    return {"ok": True, "amountCents": amount, "receiptKey": receipt_key,
+            "approvedCents": approved, "patientCents": patient_cents,
+            "claimRef": claim_ref}

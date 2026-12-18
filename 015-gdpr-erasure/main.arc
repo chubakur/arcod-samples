@@ -10,6 +10,7 @@ use capability arcod.std.sql @1
 use capability arcod.std.queue @1
 use capability arcod.std.blob @1
 use capability arcod.std.ids @1
+use capability arcod.std.hash @1
 
 type RequestId = uuid
 type Stamp = string
@@ -100,18 +101,19 @@ service Erasure : http {
   uses events: queue
   uses files: blob
   uses uuid: ids
+  uses hasher: hash
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, store.remove, uuid.new, events.publish, files.put, files.get, Compliance.certify
+    allow store.insert, store.fetch, store.update, store.find, store.count, store.aggregate, store.remove, uuid.new, hasher.digest, events.publish, files.put, files.get, Compliance.certify
     deny net, fs, exec
   }
 
   contract {
     // A request is accepted in one write and then handed to the queue: the
     // cascade is minutes of work, not a request timeout.
-    public op create(subjectEmail: string, reason: string) -> ErasureRequest {
+    public op create(subjectEmail: string, reason: string = "data-subject request") -> ErasureRequest {
       route: "POST /v1/requests"
-      effects: store.find, store.insert, events.publish, uuid.new
+      effects: store.find, store.insert, events.publish, uuid.new, hasher.digest
       errors: Invalid, Conflict
       post: result.id != null
       on error Invalid: subjectEmail != null
@@ -147,7 +149,7 @@ service Erasure : http {
     // other subjects were not touched.
     public op subject(subjectEmail: string) -> SubjectView {
       route: "GET /v1/subjects/:subjectEmail"
-      effects: store.find, store.count
+      effects: store.find, store.count, hasher.digest
       errors: Invalid
       post: result.remaining != null
       on error Invalid: subjectEmail != null
@@ -174,7 +176,7 @@ service Erasure : http {
 
     public op stats() -> Stats {
       route: "GET /v1/stats"
-      effects: store.count, store.find
+      effects: store.count, store.aggregate
       errors: none
       post: result.total >= 0
     }
@@ -182,7 +184,7 @@ service Erasure : http {
     // Demo data only: three tables of PII for two subjects.
     public op seed() -> Ack {
       route: "POST /v1/dev/seed"
-      effects: store.find, store.insert, uuid.new
+      effects: store.find, store.insert, uuid.new, hasher.digest
       errors: none
       post: result.ok == true
     }
@@ -204,6 +206,29 @@ service Erasure : http {
       errors: none
     }
   }
+
+  examples {
+    example create_and_show {
+      when {
+        let r = create("alice@example.com", "gdpr request")
+        let s = show(r.id)
+      }
+      then {
+        r.state == "pending"
+        s.request.id == r.id
+        s.request.subjectLabel == "a***@example.com"
+      }
+    }
+
+    example rejects_bad_email {
+      when {
+        let e = create("not-an-email", "x")
+      }
+      then {
+        e is Invalid
+      }
+    }
+  }
 }
 
 environment dev {
@@ -211,6 +236,7 @@ environment dev {
   bind events -> redis(host: "queue", port: 6379)
   bind files -> s3(host: "s3", port: 9000)
   bind uuid -> local
+  bind hasher -> local
   bind Compliance -> endpoint(url: "http://localhost:9097")
 }
 
@@ -219,5 +245,6 @@ environment test {
   bind events -> redis(host: "queue", port: 6379)
   bind files -> s3(host: "s3", port: 9000)
   bind uuid -> local
+  bind hasher -> local
   bind Compliance -> endpoint(url: "http://localhost:9097")
 }

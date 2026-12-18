@@ -157,7 +157,7 @@ service Api : http {
           events.publish, events.publishLater,
           files.put,
           mail.send, auth.actor, uuid.new, live.publish,
-          Insurer.eligibility, Insurer.claims, VideoVendor.room
+          Insurer.eligibility, VideoVendor.room
     deny net, fs, exec
   }
 
@@ -294,13 +294,13 @@ service Api : http {
       on error Unauthorized: result != null
     }
 
-    // Python prepared the claim document; the door submits it to the insurer
-    // and mails the receipt. The vendor call stays in Node because the compose
-    // emitter does not hand an endpoint URL to a non-front service (#131).
-    job adjudicateClaim(claimId: string, appointmentId: string, patientId: string, amountCents: int, receiptKey: string) {
+    // Python called the insurer and built the claim document; the door stores
+    // the verdict and mails the patient (cc the clinician). Every service of
+    // the module receives the Insurer endpoint URL now (#131).
+    job adjudicateClaim(claimId: string, appointmentId: string, patientId: string, amountCents: int, receiptKey: string, approvedCents: int, patientCents: int, claimRef: string) {
       on: events.claim_prepared
       retry: 3
-      effects: store.fetch, store.update, mail.send, live.publish, Insurer.claims
+      effects: store.fetch, store.update, mail.send, live.publish
       errors: none
     }
 
@@ -326,7 +326,7 @@ service Api : http {
 // plus an event. No Node conventions, no external call.
 service Pharmacist : http {
   language: go
-  uses store: sql
+  uses store: sql(migrations: false)
   uses events: queue
 
   effects {
@@ -351,16 +351,17 @@ service Pharmacist : http {
   }
 }
 
-// Python builds the claim document from the notes object and publishes it.
-// It owns no SQL: the claim row is Node's, and the insurer is called by the
-// door (an endpoint URL does not reach a non-front service yet, #131).
+// Python builds the claim document from the notes object, submits it to the
+// insurer over the endpoint URL the compose emitter now passes to every
+// service (#131), and publishes the adjudication. It owns no SQL: the claim
+// row is Node's.
 service Claims : http {
   language: python
   uses events: queue
   uses files: blob
 
   effects {
-    allow files.get, files.put, events.publish
+    allow files.get, files.put, events.publish, Insurer.claims
   }
 
   contract {
@@ -374,7 +375,7 @@ service Claims : http {
     job submitClaim(claimId: string, appointmentId: string, patientId: string, amountCents: int, diagnosis: string, notesKey: string, memberId: string) {
       on: events.claim_requested
       retry: 3
-      effects: files.get, files.put, events.publish
+      effects: files.get, files.put, events.publish, Insurer.claims
       errors: none
     }
   }

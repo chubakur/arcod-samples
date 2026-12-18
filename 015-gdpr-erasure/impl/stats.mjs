@@ -1,10 +1,16 @@
 export async function stats(input, io) {
-  const found = await io.find('ErasureRequest', { where: {}, limit: 1000 });
-  const rows = (found && found.items) || [];
-  const out = { total: rows.length, pending: 0, erasing: 0, erased: 0, certified: 0, failed: 0, rowsErased: 0 };
-  for (const row of rows) {
-    if (Object.prototype.hasOwnProperty.call(out, row.state)) out[row.state] += 1;
-    out.rowsErased += Number(row.rowsDeleted || 0);
-  }
-  return { result: out };
+  const count = (state) => io.count('ErasureRequest', { where: { state } });
+  const total = await io.count('ErasureRequest', { where: {} });
+  const rowsErased = await io.aggregate('ErasureRequest', { field: 'rowsDeleted', op: 'sum', where: {} });
+  return {
+    result: {
+      total: Number(total || 0),
+      pending: Number((await count('pending')) || 0),
+      erasing: Number((await count('erasing')) || 0),
+      erased: Number((await count('erased')) || 0),
+      certified: Number((await count('certified')) || 0),
+      failed: Number((await count('failed')) || 0),
+      rowsErased: Number(rowsErased || 0),
+    },
+  };
 }

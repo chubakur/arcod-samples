@@ -10,6 +10,7 @@ use capability arcod.std.sql @1
 use capability arcod.std.queue @1
 use capability arcod.std.blob @1
 use capability arcod.std.ids @1
+use capability arcod.std.hash @1
 
 type EnvelopeId = uuid
 type SignerId = uuid
@@ -129,10 +130,11 @@ service ContractSigning : http {
   uses events: queue
   uses files: blob
   uses uuid: ids
+  uses hasher: hash
 
   effects {
     allow store.insert, store.fetch, store.update, store.find, store.count, uuid.new,
-      files.put, files.get, events.publish, Mailer.send
+      files.put, files.get, events.publish, Mailer.send, hasher.digest
   }
 
   contract {
@@ -173,7 +175,7 @@ service ContractSigning : http {
 
     public op sign(id: EnvelopeId, email: email, code: string) -> EnvelopeView {
       route: "POST /v1/envelopes/:id/sign"
-      effects: store.fetch, store.find, store.update, files.get, events.publish
+      effects: store.fetch, store.find, store.update, files.get, events.publish, hasher.digest
       errors: Forbidden, NotFound, Conflict
       post: result.envelope != null
       on error Forbidden: email != null
@@ -207,7 +209,7 @@ service ContractSigning : http {
     // against the document as it is stored today.
     public op manifest(id: EnvelopeId) -> Manifest {
       route: "GET /v1/envelopes/:id/manifest"
-      effects: store.fetch, files.get
+      effects: store.fetch, files.get, hasher.digest
       errors: NotFound, Conflict
       post: result.envelopeId != null
       on error NotFound: id != null
@@ -245,7 +247,7 @@ service ContractSigning : http {
     job seal(envelopeId: string) {
       on: events.seal
       retry: 2
-      effects: store.fetch, store.find, store.update, store.insert, uuid.new, files.put
+      effects: store.fetch, store.find, store.update, store.insert, uuid.new, files.put, hasher.digest
       errors: none
     }
   }
@@ -256,6 +258,7 @@ environment dev {
   bind events -> redis(host: "queue", port: 6379)
   bind files -> s3(host: "s3", port: 9000)
   bind uuid -> local
+  bind hasher -> local
   bind Mailer -> endpoint(url: "http://mailer:9097")
   deploy docker
 }

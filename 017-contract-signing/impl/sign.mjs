@@ -1,12 +1,6 @@
 // Signing is serial: one named person at a time, in the invited order. The
 // signature is an scrypt record over the document as it sits in S3 right now,
 // the address and the instant, so a later edit of the object breaks verify.
-async function sigDigest(value) {
-  const bytes = new TextEncoder().encode(String(value));
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 export async function sign(input, io) {
   const id = String(input.id || '');
   const email = String(input.email || '').trim().toLowerCase();
@@ -31,7 +25,7 @@ export async function sign(input, io) {
   const text = String(document);
 
   const signedAt = new Date().toISOString();
-  const signature = await sigDigest(text + '|' + email + '|' + signedAt);
+  const signature = await io.digest('sha256', text + '|' + email + '|' + signedAt);
 
   await io.update('Signer', me.id, { status: 'signed', signedAt, signature });
   await io.insert('Audit', {

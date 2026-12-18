@@ -9,15 +9,15 @@
 | Компонент | Роль | Provider |
 |-----------|------|----------|
 | `ReportPipeline` | HTTP API + consumer очереди | — |
-| `db` | отчёты и outbox | `mysql` |
+| `db` | отчёты и outbox | `postgres` |
 | `s3` | тело отчёта | `s3` (S3) |
 | `queue` | очередь заданий | `redis` |
 
 ```
-POST /v1/reports ──▶ mysql: status=queued
+POST /v1/reports ──▶ postgres: status=queued
                  └─▶ s3: body
                  └─▶ outbox ──▶ redis jobs ──▶ consumer:
-                                                    s3.read → count → mysql: done
+                                                    s3.read → count → postgres: done
 ```
 
 Публикация идёт через outbox в той же транзакции, что и запись отчёта, поэтому
@@ -27,6 +27,7 @@ POST /v1/reports ──▶ mysql: status=queued
 
 - `POST /v1/reports` — `{name, body}`; сохраняет тело, ставит в очередь, отдаёт запись.
 - `GET /v1/reports/:id` — статус и статистика (`queued`, `done`, `failed`).
+- `GET /v1/reports?status=&limit=` — список отчётов с keyset-курсором `next`.
 - `POST /v1/reports/:id/retry` — вернуть в очередь; на `queued` — `409 Conflict`.
 
 ## Запуск
@@ -54,12 +55,8 @@ docker tag leto-local-s3:latest motoserver/moto:latest
 
 ## Опыт использования Arc
 
-Что нашлось на этом проекте:
-
-- `io.find` в сгенерированном SQLStore падает: локальная переменная `const q = query`
-  перекрывает функцию квотирования `q(name)` → любой список отдаёт 500. Список
-  пришлось убрать из контракта, поэтому эндпоинта `GET /v1/reports` нет (issue #22).
-- Песочница `impl` считает `io.fetch(...)` сырым сетевым вызовом из-за regex
-  `\bfetch\s*\(`; пришлось писать `io['fetch'](...)` (issue #23).
-- `bind store -> postgres(...)` создаёт Postgres, но сгенерированный store говорит
-  по MySQL-протоколу и `/healthz` зависает навсегда; рабочий вариант — mysql (issue #24).
+Проект переписан после исправлений #22/#23/#24: снова работает `bind store ->
+postgres`, `io.fetch` вызывается напрямую, а `GET /v1/reports` восстановлен —
+`io.find` со статусом, сортировкой `createdAt desc` и keyset-курсором `next`.
+Песочница больше не путает `io.fetch` с сетевым вызовом, поэтому обход
+`io['fetch']` убран.

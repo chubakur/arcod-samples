@@ -24,13 +24,14 @@
                                         ▼
                                   Claims (Python)
                                   notes + csv → claims/<id>.csv
+                                  Insurer.claims (HTTP) ── adjudication
                                         │ claim_prepared
                                         ▼
-                                  adjudicateClaim (Node) ── Insurer.claims (HTTP)
-                                                             │
-                                                             ├─ Claim settled
-                                                             ├─ mail с квитанцией
-                                                             └─ live: session:<id>
+                                  adjudicateClaim (Node)
+                                        │
+                                        ├─ Claim settled
+                                        ├─ mail с квитанцией (cc clinician)
+                                        └─ live: session:<id>
 
  prescription_requested ──► Pharmacist (Go)
                             Patient.allergies + Prescription
@@ -46,8 +47,8 @@
   рецепт record-глаголами, сравнивает препарат со списком аллергий, пишет
   вердикт и публикует `prescription_reviewed`.
 * **Claims (Python)** — консьюмер `claim_requested`: читает заметки визита из
-  S3, собирает CSV-документ claim через stdlib `csv` и публикует
-  `claim_prepared`.
+  S3, собирает CSV-документ claim через stdlib `csv`, сам зовёт
+  `Insurer.claims` по endpoint-адресу и публикует `claim_prepared` с вердиктом.
 
 Пять консьюмеров: `Pharmacist.reviewPrescription`, `Claims.submitClaim`,
 `Api.adjudicateClaim`, `Api.prescriptionResult`, `Api.sendReminder`.
@@ -123,9 +124,9 @@ docker compose -f .arcod/build/docker-compose.yml down -v
 5. `M-DENY` бронируется как `denied`; `startSession` — 400.
 6. `startSession` создаёт комнату у видео-вендора, визит `live`.
 7. Websocket с `?token=` открывается и получает `ready` (проверка #114).
-8. `endSession`: заметки в S3, claim `pending`; Python пишет CSV и публикует
-   `claim_prepared`; Node вызывает страховщика, claim `settled`, approved 10500,
-   patient 1500, письмо с квитанцией.
+8. `endSession`: заметки в S3, claim `pending`; Python пишет CSV, зовёт
+   страховщика и публикует `claim_prepared`; Node сохраняет вердикт, claim
+   `settled`, approved 10500, patient 1500, письмо с квитанцией (cc clinician).
 9. Go одобряет `amoxicillin` и отклоняет `penicillin` (аллергия), письма уходят.
 10. `stats`: 2 пациента, 2 визита, 1 settled, 1 claim, 10500 approved.
 
@@ -148,17 +149,14 @@ docker compose -f .arcod/build/docker-compose.yml down -v
   `io.queuePublish`; в Python `io.publish` — очередь. Пока писали
   `claim_requested`, сообщение ушло в websocket и потерялось; `check` молчал
   (#132).
-* **Endpoint только у front-сервиса.** Go/Python не получили `INSURER_URL` в
-  compose, поэтому вызовы страховщика и видео остались в Node, а Go/Python
-  работают через SQL/S3/очередь (#131). Мультиязычный сценарий «Go сам зовёт
-  страховщика» сегодня не собирается без хака.
-
-## Чего не хватило
-
-| Пункт | Issue |
-|---|---|
-| `bind Insurer -> endpoint(url:)` попадает в compose только front-сервису; Go/Python-консьюмер не может вызвать внешний сервис (`INSURER_URL is empty`); `uses Insurer: endpoint` даёт A009/A115 | [#131](https://github.com/chubakur/arcod/issues/131) |
-| Node `io.publish` — это stream, очередь — `io.queuePublish`; Python `io.publish` — очередь. Перепутанный глагол проходит `check` и молча теряет сообщение | [#132](https://github.com/chubakur/arcod/issues/132) |
-
-Оба пробела обойдены в примере: вендоры вызываются из Node, очередь — только
-через `io.queuePublish`/`io.publish` того рантайма, где это очередь.
+* **Endpoint и не-front сервисам (#131 закрыт).** Python Claims получает
+  `INSURER_URL` из bind `Insurer` и зовёт страховщика сам через `io.remote`;
+  вендор больше не привязан к Node-двери.
+* **Вторая SQL-планка — `migrations: false`.** Pharmacist (Go) пишет в те же
+  таблицы, но DDL не владеет: `uses store: sql(migrations: false)` снимает
+  A141 и не дублирует план Api.
+* **Cc в письме.** Квитанция уходит пациенту, а врач в копии (`cc` списком в
+  одном `io.mailSend`), без второго письма и отдельного вызова.
+* **Чего не хватило — новых issue нет.** #131 и #132 закрыты и проверены выше;
+  очередь в Python по-прежнему называется `io.publish`, в Node —
+  `io.queuePublish`. Имена `claim` в Api и SQL-таблица `claim` не конфликтуют.

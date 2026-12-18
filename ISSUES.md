@@ -448,3 +448,40 @@ issue).
 | Compose не отдавал URL внешнего сервиса Python-консьюмеру — оба Python-сервиса получают `MANUFACTURER_URL` из bind `Manufacturer` | #131 (fixed, проверено здесь) |
 | Go-консьюмер не читал blob — Labeler читает `prescriptions/<id>.json` и `stock/<branch>/<sku>.json` | #76 (fixed, проверено здесь) |
 | Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `prescriptions/`/`stock/`/`returns/`, Go читает и пишет `checked/`, Python пишет `prepared/`/`labels/` и акты, Node отдаёт CSV | #93 (fixed, проверено здесь) |
+
+## Пересмотр 18.12.2026 — старые примеры на новых возможностях
+
+Проверка на компиляторе `381bb72` (`origin/main`). `arcod check` прогнан по
+всем 100 каталогам: после починки 083 — 0 ошибок. Старые примеры переписаны
+там, где новые возможности убирают обходы уже закрытых issue:
+
+- **001** — `examples` с литералами списков (#3): `group_and_expense` и
+  `single_member_group_is_rejected`, `arcod test . --impl` — 2 passed.
+- **002** — составной `unique Event.(source, key)` вместо ручного kv-ключа,
+  `stats` через `io.count`, `GET /v1/dead` через `queueDead` (#7),
+  `retry: 2` согласован с `MAX_ATTEMPTS`, `examples` (2 passed),
+  `smoke.sh` PASS.
+- **008** — тик использует `find` с `in`/`lte`/`order` (#20) вместо
+  фильтрации страницы в JS, `health` через `io.count` (#15).
+- **009** — `bind store -> postgres` (#24), прямой `io.fetch` (#23),
+  восстановлен `GET /v1/reports` с keyset-курсором (#22), `smoke.sh` PASS.
+- **010** — атомарное списание остатка через `io.updateWhere(..., { stock: {
+  dec } })`, восстановлен `GET /v1/products` (#22), `io.remote` читает
+  `{status, body}`, `smoke.sh` PASS.
+- **011** — ночной `job retention` с `cron: "0 3 * * *"` (#12) и общий
+  `impl/lib/retention.mjs`, ручной `POST /v1/admin/sweep` остался;
+  `smoke.sh` PASS.
+- **013** — dunning через `io.queuePublishLater` (задержки сжаты до секунд),
+  `stats` через `io.aggregate` (#34), `examples` (2 passed), `smoke.sh` PASS.
+- **015** — `io.digest('sha256', …)` через capability `hash` (#44),
+  `stats` через `io.count`/`io.aggregate`, общий `impl/lib/subject.mjs` (#39),
+  дефолт `reason` (#83), `examples` (2 passed), `smoke.sh` PASS.
+- **017** — sha256 через `io.digest` вместо `crypto.subtle` (#44),
+  `smoke.sh` PASS.
+- **083** — новый `check` A141: `Pharmacist` переведён на
+  `sql(migrations: false)`; Python `Claims` сам зовёт `Insurer.claims`
+  через endpoint (#131), Node сохраняет вердикт и шлёт письмо с `cc` врача;
+  smoke использовал прошедшую дату слота — заменена на будущую; `smoke.sh` PASS.
+
+Новых issue нет: всё, что не хватало переписанным примерам, уже закрыто
+(#3, #7, #12, #15, #20, #22–#24, #34, #39, #44, #83, #131, #141–#144).

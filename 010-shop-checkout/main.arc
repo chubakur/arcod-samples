@@ -63,7 +63,7 @@ service Shop : http {
   uses events: queue
 
   effects {
-    allow store.insert, store.fetch, store.update, uuid.new, invoices.put, invoices.get, events.publish, Gateway.authorize
+    allow store.insert, store.fetch, store.update, store.updateWhere, store.find, uuid.new, invoices.put, invoices.get, events.publish, Gateway.authorize
     deny net, fs, exec
   }
 
@@ -89,9 +89,15 @@ service Shop : http {
       on error NotFound: id != null
     }
 
+    public op listProducts(limit: int?, cursor: string?) -> { items: list<Product>, next: string? } {
+      route: "GET /v1/products"
+      effects: store.find
+      post: result.items != null
+    }
+
     public op placeOrder(product: ProductId, qty: int, token: string) -> Order {
       route: "POST /v1/orders"
-      effects: store.fetch, store.insert, store.update, uuid.new, Gateway.authorize, events.publish
+      effects: store.fetch, store.insert, store.update, store.updateWhere, uuid.new, Gateway.authorize, events.publish
       errors: Invalid, NotFound, Conflict, Rejected, Unavailable
       post: result != null
       on error Invalid: qty != null

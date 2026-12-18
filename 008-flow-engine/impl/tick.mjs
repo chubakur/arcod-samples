@@ -235,10 +235,13 @@ export async function tick(input, io) {
   const nowIso = iso(Date.now());
   let spawned = 0;
 
-  const schedules = await io.find('ScheduleRec', { limit: 200 });
+  // Range filters and the order live in the store now, not in JS after a page.
+  const schedules = await io.find('ScheduleRec', {
+    where: { enabled: true, nextAt: { lte: nowIso } },
+    order: 'nextAt asc',
+    limit: 200,
+  });
   for (const schedule of schedules.items || []) {
-    if (!schedule.enabled) continue;
-    if (String(schedule.nextAt) > nowIso) continue;
     if (spawned >= limit) break;
 
     const def = await io.fetch('WorkflowRec', schedule.workflow);
@@ -288,12 +291,12 @@ export async function tick(input, io) {
     spawned += 1;
   }
 
-  const pending = await io.find('RunRec', { where: { status: 'pending' }, limit: 200 });
-  const running = await io.find('RunRec', { where: { status: 'running' }, limit: 200 });
-  const due = [...(pending.items || []), ...(running.items || [])]
-    .filter((run) => run.nextAt == null || String(run.nextAt) <= nowIso)
-    .sort((a, b) => String(a.nextAt || '').localeCompare(String(b.nextAt || '')))
-    .slice(0, limit);
+  const duePage = await io.find('RunRec', {
+    where: { status: { in: ['pending', 'running'] }, nextAt: { lte: nowIso } },
+    order: 'nextAt asc',
+    limit,
+  });
+  const due = duePage.items || [];
 
   let claimed = 0;
   let advanced = 0;

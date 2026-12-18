@@ -5,7 +5,7 @@ export async function pack(input, io) {
 
   let order = null;
   try {
-    order = await io['fetch']('Order', id);
+    order = await io.fetch('Order', id);
   } catch {
     return { result: false };
   }

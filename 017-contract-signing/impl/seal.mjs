@@ -1,12 +1,6 @@
 // Seal consumer: the manifest is built from the signer rows, hashed with the
 // runtime's salted hash, stored next to the document and only then does the
 // envelope become completed.
-async function sealDigest(value) {
-  const bytes = new TextEncoder().encode(String(value));
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 export async function seal(input, io) {
   const envelopeId = String(input.envelopeId || '');
   const envelope = await io.fetch('Envelope', envelopeId);
@@ -30,7 +24,7 @@ export async function seal(input, io) {
   };
 
   const body = JSON.stringify(manifest);
-  const manifestHash = await sealDigest(body);
+  const manifestHash = await io.digest('sha256', body);
   await io.blobPut(envelopeId + '/manifest.json', body, 'application/json');
   await io.update('Envelope', envelopeId, {
     status: 'completed',

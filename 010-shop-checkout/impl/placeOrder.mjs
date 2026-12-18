@@ -7,9 +7,16 @@ export async function placeOrder(input, io) {
   if (!Number.isInteger(qty) || qty < 1 || qty > 99) return { error: 'Invalid' };
   if (!token || token.length > 64) return { error: 'Invalid' };
 
-  const product = await io['fetch']('Product', productId);
+  const product = await io.fetch('Product', productId);
   if (!product) return { error: 'NotFound' };
-  if (Number(product.stock) < qty) return { error: 'Conflict' };
+
+  // Reserve the units with one conditional write: the stock predicate and the
+  // decrement travel together, so two concurrent orders cannot oversell.
+  const reserved = await io.updateWhere('Product', {
+    id: productId,
+    stock: { gte: qty },
+  }, { stock: { dec: qty } });
+  if (!reserved || Number(reserved.updated) === 0) return { error: 'Conflict' };
 
   const id = await io.new();
   const amount = Number(product.price) * qty;
@@ -18,12 +25,14 @@ export async function placeOrder(input, io) {
   let auth = null;
   try {
     const out = await io.remote('Gateway', 'authorize', { order: id, amount, token });
-    auth = out && out.body !== undefined ? out.body : out;
+    if (out && out.status >= 200 && out.status < 300) auth = out.body;
   } catch {
-    // The gateway said nothing: the order is not created, the caller may retry.
+    // The gateway said nothing: the reservation is returned to the shelf.
+    await io.updateWhere('Product', { id: productId }, { stock: { inc: qty } });
     return { error: 'Unavailable' };
   }
   if (!auth || typeof auth.ref !== 'string' || auth.ref.length === 0) {
+    await io.updateWhere('Product', { id: productId }, { stock: { inc: qty } });
     return { error: 'Unavailable' };
   }
 
@@ -41,11 +50,11 @@ export async function placeOrder(input, io) {
   };
   await io.insert('Order', order);
 
-  if (!approved) return { result: order };
+  if (!approved) {
+    await io.updateWhere('Product', { id: productId }, { stock: { inc: qty } });
+    return { result: order };
+  }
 
-  // Reserve the units. Read-modify-write: two concurrent orders can oversell,
-  // there is no compare-and-set in the store contract (issue).
-  await io.update('Product', productId, { stock: Number(product.stock) - qty });
   await io.queuePublish('pack', id);
   return { result: order };
 }

@@ -128,6 +128,9 @@ say "health: node + go + python + postgres + redis + s3 + keycloak + mailpit + m
 
 ANN="$(token ann)"
 [ -n "$ANN" ] || fail "no token for ann"
+# Slots must be in the future: bookAppointment refuses a past instant.
+SLOT1="$(node -e "console.log(new Date(Date.now() + 2 * 86400000).toISOString())")"
+SLOT2="$(node -e "console.log(new Date(Date.now() + 2 * 86400000 + 3600000).toISOString())")"
 
 say "anonymous registration is 401"
 STATUS=$(post /v1/patients none '{"name":"Anon","memberId":"M-X","plan":"basic","allergies":""}')
@@ -143,7 +146,7 @@ STATUS=$(post /v1/patients "$ANN" '{"name":"Ann Again","memberId":"M-100","plan"
 echo "patient: $PATIENT"
 
 say "booking calls the insurer: covered with a 2500 copay"
-STATUS=$(post /v1/appointments "$ANN" "{\"patientId\":\"$PATIENT\",\"slotAt\":\"2026-12-09T10:00:00Z\",\"clinicianEmail\":\"dr.house@clinic.test\",\"reason\":\"sore throat\"}")
+STATUS=$(post /v1/appointments "$ANN" "{\"patientId\":\"$PATIENT\",\"slotAt\":\"$SLOT1\",\"clinicianEmail\":\"dr.house@clinic.test\",\"reason\":\"sore throat\"}")
 [ "$STATUS" = "201" ] || fail "bookAppointment answered $STATUS: $(cat "$BODY")"
 APPT="$(J .id)"
 [ "$(J .status)" = "covered" ] || fail "appointment status $(J .status)"
@@ -164,7 +167,7 @@ say "a denied member is booked but cannot start a session"
 STATUS=$(post /v1/patients "$ANN" '{"name":"Ben Denied","memberId":"M-DENY","plan":"basic","allergies":""}')
 [ "$STATUS" = "201" ] || fail "denied patient registration answered $STATUS"
 DENIED_PATIENT="$(J .id)"
-STATUS=$(post /v1/appointments "$ANN" "{\"patientId\":\"$DENIED_PATIENT\",\"slotAt\":\"2026-12-09T11:00:00Z\",\"clinicianEmail\":\"dr.house@clinic.test\",\"reason\":\"cough\"}")
+STATUS=$(post /v1/appointments "$ANN" "{\"patientId\":\"$DENIED_PATIENT\",\"slotAt\":\"$SLOT2\",\"clinicianEmail\":\"dr.house@clinic.test\",\"reason\":\"cough\"}")
 [ "$STATUS" = "201" ] || fail "denied booking answered $STATUS: $(cat "$BODY")"
 DENIED_APPT="$(J .id)"
 [ "$(J .status)" = "denied" ] || fail "denied appointment status $(J .status)"

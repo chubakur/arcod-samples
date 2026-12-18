@@ -56,6 +56,12 @@ service ReportPipeline : http {
       on error NotFound: id != null
     }
 
+    public op listReports(status: string?, limit: int?) -> { items: list<Report>, next: string? } {
+      route: "GET /v1/reports"
+      effects: store.find
+      post: result.items != null
+    }
+
     public op retry(id: ReportId) -> Report {
       route: "POST /v1/reports/:id/retry"
       effects: store.fetch, store.update, events.publish
@@ -75,7 +81,7 @@ service ReportPipeline : http {
 }
 
 environment dev {
-  bind store -> mysql(host: "db", port: 3306)
+  bind store -> postgres(host: "db", port: 5432)
   bind files -> s3(host: "s3", port: 9000)
   bind events -> redis(host: "queue", port: 6379)
   bind uuid -> local

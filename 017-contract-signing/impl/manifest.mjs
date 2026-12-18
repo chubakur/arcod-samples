@@ -1,12 +1,6 @@
 // Read the sealed artefact back. intact says the JSON in S3 is the one the
 // sealer hashed; verified says every signature still matches the document that
 // is stored today. The two are separate on purpose.
-async function manifestDigest(value) {
-  const bytes = new TextEncoder().encode(String(value));
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 export async function manifest(input, io) {
   const id = String(input.id || '');
   const envelope = await io.fetch('Envelope', id);
@@ -17,7 +11,7 @@ export async function manifest(input, io) {
   if (raw == null) return { error: 'Conflict' };
   const body = String(raw);
 
-  const intact = (await manifestDigest(body)) === envelope.manifestHash;
+  const intact = (await io.digest('sha256', body)) === envelope.manifestHash;
   let sealed = null;
   try {
     sealed = JSON.parse(body);
@@ -33,7 +27,7 @@ export async function manifest(input, io) {
   for (const s of sealed.signers || []) {
     let ok = false;
     if (text != null && s.signature) {
-      ok = (await manifestDigest(text + '|' + s.email + '|' + s.signedAt)) === s.signature;
+      ok = (await io.digest('sha256', text + '|' + s.email + '|' + s.signedAt)) === s.signature;
     }
     if (!ok) verified = false;
     signers.push({

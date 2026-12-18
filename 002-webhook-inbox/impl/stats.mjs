@@ -1,10 +1,12 @@
 export async function stats(input, io) {
-  const page = await io.find('Event', { limit: 500 });
-  const items = page.items || [];
-  const out = { received: items.length, pending: 0, retrying: 0, delivered: 0, dead: 0 };
-  for (const item of items) {
-    const status = String(item.status || '');
-    if (status in out && status !== 'received') out[status] += 1;
-  }
-  return { result: out };
+  const count = (where) => io.count('Event', { where });
+  return {
+    result: {
+      received: Number((await count({})) || 0),
+      pending: Number((await count({ status: 'pending' })) || 0),
+      retrying: Number((await count({ status: 'retrying' })) || 0),
+      delivered: Number((await count({ status: 'delivered' })) || 0),
+      dead: Number((await count({ status: 'dead' })) || 0),
+    },
+  };
 }

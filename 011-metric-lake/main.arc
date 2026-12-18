@@ -197,7 +197,8 @@ service MetricLake : http {
 
     // Retention is the ClickHouse TTL. Sweep reports how many raw rows are
     // already past the horizon and removes the control rows (Batch) that
-    // point at them; a returned point count is not a deleted count.
+    // point at them; a returned point count is not a deleted count. The manual
+    // route stays for operators; the runtime runs the same body nightly.
     public op sweep(horizonHours: int = 24) -> Sweep {
       route: "POST /v1/admin/sweep"
       effects: analytics.select, store.find, store.remove, archive.put
@@ -212,6 +213,14 @@ service MetricLake : http {
       errors: NotFound
       post: result != null
       on error NotFound: metric != null
+    }
+
+    // The nightly retention pass is scheduled by the runtime itself: no
+    // external runner has to remember the admin route.
+    job retention() {
+      cron: "0 3 * * *"
+      effects: analytics.select, store.find, store.remove, archive.put
+      errors: none
     }
 
     // The consumer checks one accepted batch against the monitor. The raw

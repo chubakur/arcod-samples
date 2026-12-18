@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + s3 + redis queue + service, queue consumer, retry, errors.
+# End-to-end: postgres + s3 + redis queue + service, queue consumer, retry, errors.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -21,7 +21,7 @@ for _ in $(seq 1 90); do
   sleep 1
 done
 curl -fsS "$BASE/healthz" >/dev/null
-say "health: ok (service + mysql + s3 + redis queue)"
+say "health: ok (service + postgres + s3 + redis queue)"
 
 REPORT=$(curl -fsS -X POST "$BASE/v1/reports" -H 'content-type: application/json' \
   -d '{"name":"daily.txt","body":"hello world\nsecond line here"}')
@@ -39,6 +39,11 @@ DONE=$(curl -fsS "$BASE/v1/reports/$ID")
 [ "$(printf '%s' "$DONE" | jq -r .lines)" = "2" ]
 [ "$(printf '%s' "$DONE" | jq -r .words)" = "5" ]
 say "consumer: done, lines=2 words=5"
+
+LIST=$(curl -fsS "$BASE/v1/reports?status=done")
+[ "$(printf '%s' "$LIST" | jq -r '.items | length')" -ge 1 ]
+[ "$(printf '%s' "$LIST" | jq -r '.items[0].id')" = "$ID" ]
+say "list: GET /v1/reports?status=done returns the report"
 
 RETRY=$(curl -fsS -X POST "$BASE/v1/reports/$ID/retry")
 [ "$(printf '%s' "$RETRY" | jq -r .status)" = "queued" ]
