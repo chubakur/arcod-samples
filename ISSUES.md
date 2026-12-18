@@ -150,6 +150,7 @@
 | [#148](https://github.com/chubakur/arcod/issues/148) | go: `encoding/csv` нет в allowlist — CSV-валидатор разбирает строки `strings.Split` | 090, `impl/UsageGuard/validate.go` | fixed (проверено 15.12, 7b98fa7: ops.go получает `encoding/csv`) | 15.12.2026 |
 | [#149](https://github.com/chubakur/arcod/issues/149) | go: тело операции требует третьего аргумента `actor`, check/build молчат | 091, тела Guard | fixed (проверено 15.12, 7b98fa7: A145 на 2 аргумента, build отказывает) | 15.12.2026 |
 | [#150](https://github.com/chubakur/arcod/issues/150) | python: в ките нет OLAP — консьюмер не может писать метрики в ClickHouse (A115) | 094, `ClusterStudy` + `uses analytics: olap` | fixed (проверено 15.12, 2450239: Python OLAP-адаптер, test/python-olap + python-olap-live; перепроверено 16.12, fdd75e5: live Python OLAP в 096, board 3 метрики) | 15.12.2026 |
+| [#151](https://github.com/chubakur/arcod/issues/151) | mysql: `index` на строковом поле рендерится как `KEY` по `TEXT` — миграция падает с 1170 | 101, `index Order.state`; в примере индексы убраны | открыт (новая, 18.12) | 18.12.2026 |
 
 
 ## Перепроверка 01.12.2026 (перед 061 и 063)
@@ -577,3 +578,31 @@ README существует только для фиксации реально 
 69 примеров (003–095 и 096–100) удалены разделы «Чего не хватило» и
 «На чём построено» — они перечисляли давно закрытые issue. Правило
 закреплено в корневом README.
+
+
+## Прогон 18.12.2026 — 101-geofence-pricing
+
+Перепроверка закрытых: `gh issue list --state all` — после проверки перед 099
+(последний закрытый #133, 16.12 19:08 UTC, проверен 17.12) новых закрытых
+issue нет. Чистый worktree не поднимался.
+
+Идея 065 (geo zones) взята из IDEAS как последняя `todo`: geometry уже есть
+после #125 (`geometry` + `contains`/`intersects` в MySQL 8). Система —
+доставка по геозонам: MySQL + Redis (KV и очередь) + S3 + Keycloak + Mailpit +
+ClickHouse + мок RouteDesk; Node Api (дверь, SQL, геометрия), Go Planner
+(потребитель: полигоны, лимиты, KV.Claim), Python Pricer (потребитель:
+io.remote, тариф, CSV, io.olapAppend), Node job finalizeOrder (fence, Invoice,
+счётчики зоны, письмо). `check` 0 ошибок (11 W012), `smoke.sh` PASS: 2 зоны,
+4 заказа (2 priced: 2754 и 6442 цента; 2 rejected: too_far, too_heavy),
+2 счёта, 9196 центов выручки, 4 OrderMetric, 2 вызова RouteDesk.
+
+Новый пробел: **#151** — `index Order.state` (строка) в MySQL дал
+`TEXT`-столбец с `KEY (state)` и `mysql 1170`; `unique` на строке при этом
+рендерит `VARCHAR(191)`. В примере `index Order.state` и
+`index Order.dropoffZone` убраны.
+
+### Контроль фидбека (101)
+
+| Пункт README «Чего не хватило» | Issue |
+|---|---|
+| MySQL: `index` на строковом поле рендерится как `KEY` по `TEXT` — миграция падает с 1170 | [#151](https://github.com/chubakur/arcod/issues/151) |
