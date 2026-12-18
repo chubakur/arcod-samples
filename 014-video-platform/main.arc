@@ -75,7 +75,7 @@ service VideoPlatform : http {
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, uuid.new, events.publish, files.put, files.get, Hook.ready
+    allow store.insert, store.fetch, store.update, store.find, store.count, store.aggregate, uuid.new, events.publish, files.put, files.get, Hook.ready
     deny net, fs, exec
   }
 
@@ -152,7 +152,7 @@ service VideoPlatform : http {
 
     public op stats() -> Stats {
       route: "GET /v1/stats"
-      effects: store.count, store.find
+      effects: store.count, store.aggregate
       errors: none
       post: result.total >= 0
     }
@@ -172,6 +172,13 @@ service VideoPlatform : http {
       on: events.ready
       retry: 1
       effects: store.fetch, store.find, store.insert, uuid.new, Hook.ready
+      errors: none
+    }
+
+    // Runtime-scheduled stale-work sweep; the admin route calls the same body.
+    job sweeper() {
+      every: 300s
+      effects: store.find, store.update, events.publish
       errors: none
     }
   }

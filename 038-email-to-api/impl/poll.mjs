@@ -1,5 +1,4 @@
-// The cron hook stays cheap: it checks the mailbox row and hands one job to
-// the queue. Everything expensive (provider call, S3, rows) happens in ingest.
+// Manual poll: checks the mailbox row and hands one job to the queue.
 export async function poll(input, io) {
   const id = String(input.id || '');
   const mailbox = await io.fetch('Mailbox', id);

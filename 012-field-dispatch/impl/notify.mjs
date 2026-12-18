@@ -1,4 +1,4 @@
-// Second consumer: customer notification through the SMS gateway.
+// Second consumer: the customer hears about the closed ticket by mail.
 export async function notify(input, io) {
   const id = String(input.ticketId || '');
   if (!id) return { result: false };
@@ -6,10 +6,11 @@ export async function notify(input, io) {
   const ticket = await io.fetch('Ticket', id);
   if (!ticket) return { result: false };
 
-  await io.remote('Router', 'notify', {
-    ticketId: id,
-    code: ticket.code,
-    message: 'Work ' + ticket.code + ' is closed: ' + String(ticket.note || ''),
+  await io.mailSend({
+    from: 'dispatch@field.test',
+    to: String(ticket.email),
+    subject: 'Ticket ' + ticket.code + ' closed',
+    text: 'Work ' + ticket.code + ' is closed: ' + String(ticket.note || ''),
   });
   return { result: true };
 }

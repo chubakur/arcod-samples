@@ -1,7 +1,7 @@
 # 012 — Field dispatch (диспетчер выездов)
 
 Система сервисной компании: заявки на выезд мастера, подбор техника по городу
-и навыку, фотоотчёт в S3, уведомление клиента через внешний шлюз. Заявка
+и навыку, фотоотчёт в S3, уведомление клиента письмом через mailpit. Заявка
 создаётся по HTTP и сразу получает ответ; назначение техника и уведомление —
 фоновые консьюмеры очереди.
 
@@ -9,7 +9,7 @@
 
 ```
              POST /v1/tickets                    ┌──────────────┐
- клиент ───────────────────────────► FieldDispatch ─── insert ──► MySQL (ticket, tech)
+ клиент ───────────────────────────► FieldDispatch ─── insert ──► PostgreSQL (ticket, tech)
              GET  /v1/tickets/:id         │      │
              POST .../complete            │      ├── blobPut ───► S3 (ticket/<id>/*)
                                           │      │
@@ -21,9 +21,9 @@
                                           │        │                 │
                                           │        └── update ticket ◄┘
                                           │
-                                          └── notify (job) ───► Router.notify (HTTP)
+                                          └── notify (job) ───► mailpit (mail)
 
- Router — внешний сервис (маршрутизация + SMS). В dev его изображает
+ Router — внешний сервис маршрутизации. В dev его изображает
  mock/router.mjs на :9098, в проде — чужой сервис, адрес из ROUTER_URL.
 ```
 
@@ -31,14 +31,15 @@
 
 | Компонент | Возможность | Provider (dev) | Что делает |
 |-----------|-------------|----------------|------------|
-| Заявки, техники | `sql` | MySQL 8.4 | таблицы `ticket`, `tech`, миграции из модели |
+| Заявки, техники | `sql` | PostgreSQL 16 | таблицы `ticket`, `tech`, миграции из модели |
 | Очередь задач | `queue` | Redis 7 | `dispatch`, `notify`; at-least-once, retry, dead letter |
 | Фотоотчёты | `blob` | S3 (moto) | `ticket/<id>/<key>` |
-| Маршрутизация и SMS | `endpoint` (external service) | mock HTTP :9098 | `POST /v1/offers`, `POST /v1/notify` |
+| Маршрутизация | `endpoint` (external service) | mock HTTP :9098 | `POST /v1/offers` |
+| Письма клиенту | `mail` | mailpit | `io.mailSend` в `notify` |
 | ID | `ids` | local | uuid заявок и техников |
 
-Четыре внешние системы (MySQL, Redis, S3, Router) и один фоновый консьюмер
-на каждый job.
+Внешние системы: PostgreSQL, Redis, S3, mailpit и Router; на каждый job — свой
+фоновый консьюмер.
 
 ## API
 
@@ -60,7 +61,7 @@
 ```bash
 arcod check
 arcod build --impl --port 8097
-arcod run --impl --port 8097      # mysql + redis + s3
+arcod run --impl --port 8097      # postgres + redis + s3 + mailpit
 ./smoke.sh                        # сборка, запуск, HTTP-проверки, PASS
 ```
 
@@ -83,23 +84,15 @@ arcod run --impl --port 8097      # mysql + redis + s3
   удобно, но нет декларации «сколько фото и какого размера»; ограничение
   живо только в коде.
 
-## Чего не хватило (issue в chubakur/arcod)
+## Что изменилось после закрытия старых issue
 
-- **postgres** — эмиттится pg-клиент, но SCRAM-рукопожатие падает:
-  `08P01 malformed SCRAM message` (клиент шлёт client-first без `n,,`).
-  Проект переведён на MySQL. [#29](https://github.com/chubakur/arcod/issues/29)
-- **rabbitmq** — `bind events -> rabbitmq` поднимает брокер, но рантайм
-  слушает только Redis/in-memory; job исполнялся в процессе и терял
-  сообщения при рестарте. Переведено на `bind events -> redis`.
-  [#30](https://github.com/chubakur/arcod/issues/30)
-- **list в сущности** — `list<string>` не вставляется в MySQL JSON
-  (`3144 binary charset`); навыки и ключи фото хранятся строкой через
-  запятую. [#31](https://github.com/chubakur/arcod/issues/31)
-- **io.remote** — возвращает `{status, body}`, а README показывает тело;
-  на этом потерялся час отладки. [#32](https://github.com/chubakur/arcod/issues/32)
-- **mail** — `arcod providers` обещает mailpit, но у capability нет
-  эффектов (A076), поэтому уведомления ушли во внешний HTTP-шлюз.
-  [#33](https://github.com/chubakur/arcod/issues/33)
-- **cron внутри job** — расписание есть только у `workflow`, а workflow в
-  v0.1 не исполняется (W022); периодический обход SLA пришлось оставить
-  оператору/внешнему планировщику.
+- **postgres снова основной стор (#29).** `bind store -> postgres`, smoke
+  поднимает PostgreSQL 16; SCRAM-рукопожатие работает.
+- **Навыки — настоящий `list<string>` (#31).** `Tech.skills` хранится
+  массивом, `dispatch` ищет по `t.skills.includes(category)`; строка через
+  запятую больше не нужна.
+- **Уведомление — письмо (#33).** `notify` зовёт `io.mailSend` через
+  capability `mail` (`bind mail -> mailpit`); внешний Router остался только
+  для маршрутизации `offer`, его ответ читается как `{status, body}` (#32).
+- **Расписание job доступно (#12).** `job` умеет `every`/`cron`; периодический
+  обход SLA можно повесить на рантайм (в демо SLA считается при открытии).

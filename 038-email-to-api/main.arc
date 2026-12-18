@@ -9,6 +9,7 @@ module email_bridge @0.1.0 {
 use capability arcod.std.sql @1
 use capability arcod.std.queue @1
 use capability arcod.std.blob @1
+use capability arcod.std.hash @1
 use capability arcod.std.ids @1
 
 type MailboxId = uuid
@@ -158,6 +159,7 @@ type WebhookPayload = {
 }
 
 type SinkAck = { received: boolean, id: string }
+type DeadDrop = { dropped: bool }
 
 external service Inbox : http {
   contract {
@@ -184,9 +186,10 @@ service Bridge : http {
   uses events: queue
   uses files: blob
   uses uuid: ids
+  uses hasher: hash
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, events.publish, events.dead, files.put, files.get, uuid.new, Inbox.pull, Sink.deliver
+    allow store.insert, store.fetch, store.update, store.find, store.count, events.publish, events.dead, events.drop, files.put, files.get, uuid.new, hasher.digest, hasher.hmac, Inbox.pull, Sink.deliver
   }
 
   contract {
@@ -267,12 +270,27 @@ service Bridge : http {
       errors: none
     }
 
+    public op dropDead(payload: string) -> DeadDrop {
+      route: "POST /v1/dead/drop"
+      status: 200
+      effects: events.drop
+      errors: none
+      post: result.dropped != null
+    }
+
+    // Runtime-scheduled mailbox poll; POST /v1/mailboxes/:id/poll stays manual.
+    job poller() {
+      every: 300s
+      effects: store.find, events.publish
+      errors: none
+    }
+
     // The consumer: pulls new mail, writes body and attachments to object
     // storage, inserts the durable rows, then queues one delivery per message.
     job ingest(mailboxId: string) {
       on: events.ingest
       retry: 3
-      effects: store.fetch, store.find, store.insert, store.update, files.put, uuid.new, Inbox.pull, events.publish
+      effects: store.fetch, store.find, store.insert, store.update, files.put, uuid.new, hasher.digest, Inbox.pull, events.publish
       errors: none
     }
 
@@ -281,7 +299,7 @@ service Bridge : http {
     job deliver(deliveryId: string) {
       on: events.deliver
       retry: 2
-      effects: store.fetch, store.find, store.update, Sink.deliver
+      effects: store.fetch, store.find, store.update, hasher.hmac, Sink.deliver
       errors: none
     }
   }
@@ -292,6 +310,7 @@ environment dev {
   bind events -> redis(host: "queue", port: 6379)
   bind files -> s3(host: "s3", port: 9000)
   bind uuid -> local
+  bind hasher -> local
   bind Inbox -> endpoint(url: "http://inbox:9097")
   bind Sink -> endpoint(url: "http://sink:9098")
   deploy docker

@@ -11,9 +11,7 @@ export async function registerTech(input, io) {
     id: await io.new(),
     name,
     city,
-    // list<string> columns are not insertable into mysql JSON yet (issue #30),
-    // so the model stores a comma-separated string and splits it in the body.
-    skills: skills.join(','),
+    skills,
     active: true,
     load: 0,
   };

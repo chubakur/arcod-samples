@@ -1,15 +1,6 @@
 // The ingest job is idempotent: the external id plus mailbox is the key, so a
 // redelivered job after a crash rewrites the same S3 object at worst and
 // inserts nothing twice.
-function ingestHex(buffer) {
-  return Array.from(new Uint8Array(buffer)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function ingestSha256(value) {
-  const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value;
-  return ingestHex(await crypto.subtle.digest('SHA-256', bytes));
-}
-
 function base64Bytes(text) {
   const bin = atob(String(text || ''));
   const out = new Uint8Array(bin.length);
@@ -73,7 +64,7 @@ export async function ingest(input, io) {
       receivedAt: Number(raw.receivedAt || 0),
       bodyKey,
       bodyBytes: new TextEncoder().encode(text).length,
-      digest: await ingestSha256(text),
+      digest: await io.digest('sha256', text),
       attachmentCount: attachments.length,
       topic,
       status,
@@ -84,9 +75,9 @@ export async function ingest(input, io) {
     for (const att of attachments) {
       const bytes = base64Bytes(att && att.contentBase64);
       const key = 'mail/' + mailboxId + '/' + externalId + '/att/' + index + '.bin';
-      // The blob port takes text, so the object is base64 with an explicit
-      // encoding hint; the row carries the decoded size and digest.
-      await io.blobPut(key, String((att && att.contentBase64) || ''), 'application/octet-stream; encoding=base64');
+      // Attachments travel as real bytes now: blobPutBytes stores the decoded
+      // payload, not a base64 string with a hint.
+      await io.blobPutBytes(key, Buffer.from(bytes), String((att && att.contentType) || 'application/octet-stream'));
       await io.insert('Attachment', {
         id: await io.new(),
         messageId,
@@ -94,7 +85,7 @@ export async function ingest(input, io) {
         contentType: String((att && att.contentType) || 'application/octet-stream'),
         key,
         bytes: bytes.length,
-        sha256: await ingestSha256(bytes),
+        sha256: await io.digest('sha256', Buffer.from(bytes)),
       });
       index += 1;
     }

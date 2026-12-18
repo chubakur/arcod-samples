@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# End-to-end: mysql + rabbitmq + s3 + external routing gateway.
+# End-to-end: postgres + redis queue + s3 + mailpit + external routing gateway.
 # Open ticket -> queue consumer assigns a technician -> complete with photos
-# in S3 -> notification consumer -> queue drained.
+# in S3 -> notification consumer mails the customer -> queue drained.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -14,6 +14,11 @@ MOCK_PID=""
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 say() { echo "- $*"; }
+COMPOSE=.arcod/build/docker-compose.yml
+mail_count() {
+  docker compose -f "$COMPOSE" exec -T mailpit wget -qO- \
+    "http://127.0.0.1:8025/api/v1/messages?limit=50" | jq --arg s "$1" '[.messages[] | select(.Subject | contains($s))] | length'
+}
 
 cleanup() {
   if [ -n "$MOCK_PID" ]; then
@@ -42,7 +47,7 @@ for _ in $(seq 1 150); do
   sleep 1
 done
 curl -fsS "$BASE/healthz" >/dev/null || fail "service did not become healthy"
-say "health: ok (service + mysql + redis + s3 + router mock)"
+say "health: ok (service + postgres + redis + s3 + mailpit + router mock)"
 
 # 1. Two technicians on shift in Moscow.
 T1=$(curl -fsS -X POST "$BASE/v1/technicians" -H 'content-type: application/json' \
@@ -102,14 +107,14 @@ STATS2=$(curl -fsS "$BASE/v1/stats?city=Moscow")
 [ "$(printf '%s' "$STATS2" | jq -r .done)" = "1" ] || fail "stats.done != 1 after close"
 [ "$(printf '%s' "$STATS2" | jq -r .assigned)" = "0" ] || fail "stats.assigned != 0 after close"
 
-# 6. Second consumer: notification through the gateway.
+# 6. Second consumer: the customer gets the closure mail.
+WANT_MAIL="Ticket $CODE closed"
 for _ in $(seq 1 30); do
-  grep -q '"kind":"notify"' "$ROUTER_LOG" && break
+  [ "$(mail_count "$WANT_MAIL")" -ge 1 ] && break
   sleep 0.5
 done
-grep -q '"kind":"notify"' "$ROUTER_LOG" || fail "notification consumer never called the gateway"
-grep -q "$CODE" "$ROUTER_LOG" || fail "notification does not carry the ticket code"
-say "notify consumer: gateway got $CODE"
+[ "$(mail_count "$WANT_MAIL")" -ge 1 ] || fail "notification consumer never mailed the customer"
+say "notify consumer: mail with $CODE delivered"
 
 # 7. Errors behave.
 CODE404=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/v1/tickets/00000000-0000-0000-0000-000000000000")

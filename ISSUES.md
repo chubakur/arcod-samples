@@ -485,3 +485,18 @@ issue).
 
 Новых issue нет: всё, что не хватало переписанным примерам, уже закрыто
 (#3, #7, #12, #15, #20, #22–#24, #34, #39, #44, #83, #131, #141–#144).
+
+### Второй батч пересмотра 18.12.2026
+
+- **012** — `bind store -> postgres` (#29), `Tech.skills: list<string>` (#31),
+  уведомление через `io.mailSend`/#33 вместо `Router.notify`, `smoke.sh` PASS.
+- **014** — `stats` через `io.count`/`io.aggregate` (#34), рантаймовый
+  `job sweeper` (`every: 300s`, #12) с общим `impl/lib/sweep.mjs`,
+  `smoke.sh` PASS.
+- **016-auction** — `job closer` (`every: 30s`, #12) и общий
+  `impl/lib/closer.mjs`; ручной `POST /v1/admin/close` остался,
+  `smoke.sh` PASS.
+- **038** — `io.blobPutBytes` для вложений (#48), `io.digest`/`io.hmac`
+  вместо `crypto.subtle`, `POST /v1/dead/drop` через `queueDeadDrop` (#49),
+  `job poller` (`every: 300s`, #12) с `impl/lib/poller.mjs`,
+  `smoke.sh` PASS.

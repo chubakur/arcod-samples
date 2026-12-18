@@ -11,7 +11,7 @@ export async function dispatch(input, io) {
   const found = await io.find('Tech', { where: { city: ticket.city }, limit: 100 });
   const candidates = (found.items || [])
     .filter((t) => t.active !== false)
-    .filter((t) => String(t.skills || '').split(',').includes(ticket.category))
+    .filter((t) => (Array.isArray(t.skills) ? t.skills : []).includes(ticket.category))
     .sort((a, b) => Number(a.load || 0) - Number(b.load || 0));
 
   const tech = candidates[0];

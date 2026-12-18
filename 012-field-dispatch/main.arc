@@ -9,6 +9,7 @@ module field_dispatch @0.1.0 {
 use capability arcod.std.sql @1
 use capability arcod.std.queue @1
 use capability arcod.std.blob @1
+use capability arcod.std.mail @1
 use capability arcod.std.ids @1
 
 type TicketId = uuid
@@ -39,7 +40,7 @@ type Tech = {
   id: TechId,
   name: string,
   city: string,
-  skills: string,
+  skills: list<string>,
   active: boolean,
   load: int
 }
@@ -51,16 +52,12 @@ type Stats = { city: string, open: int, assigned: int, done: int }
 type Offer = { ticketId: TicketId, city: string, category: string, priority: int }
 type OfferAck = { accepted: boolean, technician: string?, eta: int? }
 
-type Notice = { ticketId: TicketId, code: string, message: string }
 type Ack = { ok: boolean, ref: string }
 
 external service Router : http {
   contract {
     op offer(ticket: Offer) -> OfferAck {
       route: "POST /v1/offers"
-    }
-    op notify(notice: Notice) -> Ack {
-      route: "POST /v1/notify"
     }
   }
 }
@@ -73,10 +70,11 @@ service FieldDispatch : http {
   uses store: sql(ttl: 2592000s)
   uses events: queue
   uses files: blob
+  uses mail: mail
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, uuid.new, events.publish, files.put, files.get, Router.offer, Router.notify
+    allow store.insert, store.fetch, store.update, store.find, store.count, uuid.new, events.publish, files.put, files.get, Router.offer, mail.send
     deny net, fs, exec
   }
 
@@ -150,16 +148,17 @@ service FieldDispatch : http {
     job notify(ticketId: TicketId) {
       on: events.notify
       retry: 2
-      effects: store.fetch, Router.notify
+      effects: store.fetch, mail.send
       errors: none
     }
   }
 }
 
 environment dev {
-  bind store -> mysql(host: "db", port: 3306)
+  bind store -> postgres(host: "db", port: 5432)
   bind events -> redis(host: "queue", port: 6379)
   bind files -> s3(host: "s3", port: 9000)
+  bind mail -> mailpit
   bind uuid -> local
   bind Router -> endpoint(url: "http://localhost:9098")
   deploy docker

@@ -138,6 +138,13 @@ service Auction : http {
       effects: store.fetch, store.find, store.insert, mail.send, uuid.new
       errors: none
     }
+
+    // Runtime-scheduled closing tick; POST /v1/admin/close calls the same body.
+    job closer() {
+      every: 30s
+      effects: store.find, store.update, events.publish
+      errors: none
+    }
   }
 
   effects {

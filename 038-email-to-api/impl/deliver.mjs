@@ -2,22 +2,6 @@
 // subscriber is about to trust, so a body swap after the fact breaks it.
 const MAX_ATTEMPTS = 3;
 
-function deliverHex(buffer) {
-  return Array.from(new Uint8Array(buffer)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function deliverSign(secret, text) {
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(String(secret)),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  );
-  return deliverHex(await crypto.subtle.sign('HMAC', key, encoder.encode(text)));
-}
-
 export async function deliver(input, io) {
   const deliveryId = String(input.deliveryId || '');
   const delivery = await io.fetch('Delivery', deliveryId);
@@ -62,7 +46,7 @@ export async function deliver(input, io) {
       bytes: Number(item.bytes || 0),
       sha256: String(item.sha256),
     })),
-    signature: await deliverSign(String(mailbox.secret), canonical),
+    signature: await io.hmac('sha256', String(mailbox.secret), canonical),
   };
 
   try {
