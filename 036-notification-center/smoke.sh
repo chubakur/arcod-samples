@@ -144,7 +144,11 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 [ -n "$FAILED_ID" ] || fail "delivery never failed while the transport was down"
-DEAD=$(curl -fsS "$BASE/v1/dead")
+for _ in $(seq 1 30); do
+  DEAD=$(curl -fsS "$BASE/v1/dead")
+  [ "$(echo "$DEAD" | jq -r .total)" = "1" ] && break
+  sleep 0.25
+done
 [ "$(echo "$DEAD" | jq -r .total)" = "1" ] || fail "dead letter has $(echo "$DEAD" | jq -r .total) messages, want 1"
 echo "$DEAD" | jq -e --arg id "$FAILED_ID" '.ids | index($id)' >/dev/null \
   || fail "dead letter does not carry the failed delivery id"
