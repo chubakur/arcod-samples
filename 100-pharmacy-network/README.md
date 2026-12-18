@@ -190,18 +190,18 @@ Manufacturer stats rmaCalls 2, credit 120; счётчики CEN
   3 выдачи, 2 возврата, 5850 copay, 3525 covered, 225 rebate, 120 credit,
   3 + 2 метрики.
 
-### Чего не хватило (issue заведены ранее и уже закрыты)
+### На чём построено (возможности Arcod из закрытых issue)
 
-| Пункт | Статус | Issue |
+На момент написания примера открытых issue в `arcod` не было: все
+перечисленные возможности уже давно закрыты и доступны в текущем компиляторе,
+поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
+
+| Возможность | Где в примере | Issue |
 |---|---|---|
-| Python-кит не нёс OLAP (A115, `io.olapAppend`) — Dispenser и Returner пишут `DispenseMetric`/`ReturnMetric` в ClickHouse | fixed, перепроверено на чистом `fdd75e5` и подтверждено 100 | #150 |
-| Python-джоб не мог звать внешний HTTP на холодном старте (Errno 101/-2) — Dispenser зовёт `Manufacturer.verifyBatch`, Returner — `requestRma` через `io.remote` | fixed, перепроверено на чистом `fdd75e5` и подтверждено 100 | #143 |
-| Compose не отдавал URL внешнего сервиса Python-консьюмеру — оба Python-сервиса получают `MANUFACTURER_URL` из bind `Manufacturer` | fixed, проверено здесь | #131 |
-| Go-консьюмер не читал blob — Labeler читает `prescriptions/<id>.json` и `stock/<branch>/<sku>.json` | fixed, проверено здесь | #76 |
-| Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `prescriptions/`/`stock/`/`returns/`, Go читает и пишет `checked/`, Python пишет `prepared/`/`labels/` и акты, Node отдаёт CSV | fixed, проверено здесь | #93 |
+| Python-кит с OLAP (A115, `io.olapAppend`) | Dispenser и Returner пишут `DispenseMetric`/`ReturnMetric` в ClickHouse | #150 (fixed) |
+| Python-джоб зовёт внешний HTTP на холодном старте (`io.remote`) | Dispenser зовёт `Manufacturer.verifyBatch`, Returner — `requestRma` | #143 (fixed) |
+| Compose отдаёт URL внешнего сервиса Python-консьюмеру | оба Python-сервиса получают `MANUFACTURER_URL` из bind `Manufacturer` | #131 (fixed) |
+| Go-консьюмер читает blob | Labeler читает `prescriptions/<id>.json` и `stock/<branch>/<sku>.json` | #76 (fixed) |
+| Межъязыковой адрес S3-объекта | Node пишет `prescriptions/`/`stock/`/`returns/`, Go читает и пишет `checked/`, Python пишет `prepared/`/`labels/` и акты, Node отдаёт CSV | #93 (fixed) |
 
-Все пять пробелов были найдены не в этом прогоне: соответствующие issue
-заведены раньше, при ревизии примеров 068, 076, 083, 088, 094/096 (#93, #76,
-#131, #143, #150), и к написанию 100 уже закрыты в `arcod`. Поэтому новых
-issue нет — пример 100 лишь подтверждает, что закрытые возможности работают
-в трёхъязычном сценарии.
+Новых issue не требовалось: пробелов в текущем `arcod` пример 100 не выявил.
