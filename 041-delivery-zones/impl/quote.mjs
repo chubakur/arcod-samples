@@ -32,8 +32,8 @@ export async function quote(input, io) {
   let cachedZone = false;
   let zone = null;
 
-  const hit = await io.load(cacheKey);
-  const zoneId = hit && hit.b ? hit.b.zoneId : null;
+  const hit = await io.get(cacheKey);
+  const zoneId = hit && hit.zoneId ? String(hit.zoneId) : null;
   if (zoneId) {
     try {
       zone = await io.fetch('Zone', String(zoneId));
@@ -69,8 +69,8 @@ export async function quote(input, io) {
 
   const geoKey = 'geo:' + lat.toFixed(4) + ':' + lng.toFixed(4);
   let address = null;
-  const geoHit = await io.load(geoKey);
-  if (geoHit && geoHit.b && geoHit.b.label) address = String(geoHit.b.label);
+  const geoHit = await io.get(geoKey);
+  if (geoHit && geoHit.label) address = String(geoHit.label);
 
   if (!address) {
     try {
@@ -81,7 +81,7 @@ export async function quote(input, io) {
       address = 'unknown';
     }
     if (address && address !== 'unknown') {
-      await io.save(geoKey, { b: { label: address }, h: null });
+      await io.set(geoKey, { label: address });
     }
   }
 
@@ -102,7 +102,7 @@ export async function quote(input, io) {
 
   // Cache the winning zone for this rounded coordinate. A later quote within
   // the same 0.001-degree cell skips the polygon scan.
-  await io.save(cacheKey, { b: { zoneId: String(zone.id) }, h: null });
+  await io.set(cacheKey, { zoneId: String(zone.id) });
 
   return { result: quoteRow };
 }

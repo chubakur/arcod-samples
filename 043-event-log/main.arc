@@ -227,6 +227,7 @@ service Ledger : http {
 environment dev {
   bind store -> postgres(host: "db", port: 5432)
   bind events -> redis(host: "queue", port: 6379)
+  bind cursor -> redis(host: "queue", port: 6379)
   bind archive -> s3(host: "s3", port: 9000)
   bind uuid -> local
   deploy docker

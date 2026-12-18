@@ -11,7 +11,7 @@ export async function evaluate(input, io) {
 
   if (!deviceId || !metric || !Number.isFinite(value)) return { result: false };
 
-  const device = await io['fetch']('Device', deviceId);
+  const device = await io.fetch('Device', deviceId);
   if (!device) return { result: false };
 
   const own = await io.find('Rule', { where: { deviceId, metric, active: true }, limit: 50 });

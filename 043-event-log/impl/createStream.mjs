@@ -33,6 +33,6 @@ function csNowIso() {
   return new Date().toISOString();
 }
 
-export function csIsConflict(error) {
+function csIsConflict(error) {
   return Boolean(error) && (error.error === 'Conflict' || error.name === 'Conflict');
 }

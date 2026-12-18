@@ -1,7 +1,7 @@
 export async function readings(input, io) {
   const id = String(input.id || '');
   if (!id) return { error: 'NotFound' };
-  const device = await io['fetch']('Device', id);
+  const device = await io.fetch('Device', id);
   if (!device) return { error: 'NotFound' };
 
   const limit = Math.min(Math.max(Number(input.limit) || 50, 1), 200);

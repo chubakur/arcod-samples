@@ -4,7 +4,7 @@ export async function buildReport(input, io) {
   const id = String(input.reportId || '');
   if (!id) return { result: false };
 
-  const row = await io['fetch']('Report', id);
+  const row = await io.fetch('Report', id);
   if (!row) return { result: false };
 
   const found = await io.find('Reading', { limit: 5000 });

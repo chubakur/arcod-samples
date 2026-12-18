@@ -81,11 +81,7 @@ async function pjMark(io, event, seq) {
   } catch (error) {
     if (!pjIsConflict(error)) throw error;
   }
-  // kv envelope: { b: body, h: hash|null }
-  await io.save('project:seq:' + event.streamId, {
-    b: { seq, eventId: event.id, updatedAt: now },
-    h: null,
-  });
+  await io.set('project:seq:' + event.streamId, { seq, eventId: event.id, updatedAt: now });
 }
 
 function pjParse(text) {

@@ -65,5 +65,14 @@ export async function deliver(input, io) {
   if (invite.kind === 'invite') {
     await io.update('Booking', booking.id, { inviteKey: key });
   }
+  const cancel = invite.kind === 'cancel';
+  await io.mailSend({
+    from: host.email,
+    to: booking.guestEmail,
+    subject: (cancel ? 'Cancelled: meeting with ' : 'Meeting confirmed with ') + host.name,
+    text: 'Host time: ' + booking.hostLocal + String.fromCharCode(10)
+      + 'Guest time: ' + booking.guestLocal + String.fromCharCode(10)
+      + 'Calendar file: ' + key + String.fromCharCode(10),
+  });
   return { delivered: true, key };
 }

@@ -9,6 +9,7 @@ module meeting_scheduler @0.1.0 {
 use capability arcod.std.sql @1
 use capability arcod.std.queue @1
 use capability arcod.std.blob @1
+use capability arcod.std.mail @1
 use capability arcod.std.ids @1
 
 // Booking windows are kept in UTC; every human-facing label is rendered in the
@@ -105,10 +106,11 @@ service Scheduler : http {
   uses store: sql(ttl: 31536000s)
   uses events: queue
   uses files: blob
+  uses mail: mail
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.remove, store.find, store.count, events.publish, files.put, files.get, uuid.new
+    allow store.insert, store.fetch, store.update, store.updateWhere, store.remove, store.find, store.count, events.publish, files.put, files.get, mail.send, uuid.new
     deny net, fs, exec
   }
 
@@ -175,9 +177,16 @@ service Scheduler : http {
     // only claims due reminders and enqueues them, it never sends inline.
     public op dispatch(now: string) -> Dispatch {
       route: "POST /v1/reminders/dispatch"
-      effects: store.find, store.update, events.publish
+      effects: store.find, store.updateWhere, events.publish
       errors: none
       post: result != null
+    }
+
+    // Runtime-scheduled reminder claim; POST /v1/reminders/dispatch stays manual.
+    job reminderTick() {
+      every: 60s
+      effects: store.find, store.updateWhere, events.publish
+      errors: none
     }
 
     public op stats() -> Stats {
@@ -191,7 +200,7 @@ service Scheduler : http {
     job deliver(inviteId: string) {
       on: events.invite
       retry: 3
-      effects: store.fetch, store.update, files.put, files.get
+      effects: store.fetch, store.update, files.put, files.get, mail.send
       errors: none
     }
 
@@ -199,7 +208,7 @@ service Scheduler : http {
     job remind(reminderId: string) {
       on: events.reminder
       retry: 2
-      effects: store.fetch, store.update, files.put
+      effects: store.fetch, store.update, files.put, mail.send
       errors: none
     }
   }
@@ -209,6 +218,7 @@ environment dev {
   bind store -> postgres(host: "db", port: 5432)
   bind events -> redis(host: "redis", port: 6379)
   bind files -> s3(host: "s3", port: 9000)
+  bind mail -> mailpit
   bind uuid -> local
   deploy docker
 }

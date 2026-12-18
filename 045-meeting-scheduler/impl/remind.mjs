@@ -57,5 +57,12 @@ export async function remind(input, io) {
   const key = 'reminders/' + booking.id + '.ics';
   await io.blobPut(key, remindIcs(booking, host), 'text/calendar; charset=utf-8');
   await io.update('Reminder', reminder.id, { status: 'sent' });
+  await io.mailSend({
+    from: host.email,
+    to: booking.guestEmail,
+    subject: 'Reminder: meeting with ' + host.name,
+    text: 'Starts ' + booking.guestLocal + ' (guest) / ' + booking.hostLocal + ' (host).'
+      + String.fromCharCode(10) + 'Calendar file: ' + key + String.fromCharCode(10),
+  });
   return { reminded: true, key };
 }

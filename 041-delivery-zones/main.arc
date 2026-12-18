@@ -107,7 +107,7 @@ service DeliveryZones : http {
   contract {
     public op addZone(name: string, polygon: string, basePrice: int, perKm: int) -> Zone {
       route: "POST /v1/zones"
-      effects: store.find, store.insert, events.publish, uuid.new
+      effects: store.insert, events.publish, uuid.new
       errors: Invalid, Conflict
       post: result != null
       on error Invalid: name != null
@@ -167,6 +167,7 @@ service DeliveryZones : http {
 
 environment dev {
   bind store -> postgres(host: "db", port: 5432)
+  bind zoneCache -> redis(host: "redis", port: 6379)
   bind events -> redis(host: "redis", port: 6379)
   bind files -> s3(host: "s3", port: 9000)
   bind uuid -> local

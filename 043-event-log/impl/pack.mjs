@@ -44,10 +44,7 @@ export async function pack(input, io) {
     // A retried pack rewrites the same object and row.
     if (!pkIsConflict(error)) throw error;
   }
-  await io.save('archive:last:' + streamId, {
-    b: { key, events: row.events, bytes: row.bytes },
-    h: null,
-  });
+  await io.set('archive:last:' + streamId, { key, events: row.events, bytes: row.bytes });
   return { result: true };
 }
 

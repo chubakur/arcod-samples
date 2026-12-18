@@ -500,3 +500,21 @@ issue).
   вместо `crypto.subtle`, `POST /v1/dead/drop` через `queueDeadDrop` (#49),
   `job poller` (`every: 300s`, #12) с `impl/lib/poller.mjs`,
   `smoke.sh` PASS.
+
+### Третий батч пересмотра 18.12.2026
+
+- **039** — `ack`/`resolve` через условный `io.updateWhere` (#58),
+  прямой `io.fetch` (#6), свежие пометки о `olap`/`cron`/`impl/lib`,
+  `smoke.sh` PASS.
+- **041** — `bind zoneCache -> redis` (#63), `io.get`/`io.set` без конверта
+  (#52), `addZone` без pre-check (#54), `smoke.sh` PASS.
+- **043** — `bind cursor -> redis` (#63), `io.set` вместо `io.save {b,h}`
+  (#52); убран лишний `export` у helper'а `csIsConflict`, из-за которого
+  `build --impl` падал с `Identifier 'implCreateStream' has already been
+  declared`; `smoke.sh` PASS.
+- **045** — `uses mail: mail` + `bind mail -> mailpit`: `deliver`/`remind`
+  шлют письма, `job reminderTick` (`every: 60s`, #12) и атомарный
+  `runDispatch` через `io.updateWhere`/`find dueAt <= now` (#58),
+  `smoke.sh` PASS.
+- **046** — `sweep` фильтрует `readyBy <= now` в `io.find` вместо JS,
+  пометки о `io.claim`/`queuePublishLater`/`updateWhere`, `smoke.sh` PASS.

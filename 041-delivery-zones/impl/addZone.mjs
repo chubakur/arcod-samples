@@ -23,13 +23,6 @@ export async function addZone(input, io) {
     if (!Number.isFinite(lat) || lat < -90 || lat > 90) return { error: 'Invalid' };
   }
 
-  // Pre-check the unique name: a raw unique violation currently leaves the
-  // generated service's SQL connection checked out and the whole process
-  // stops answering (issue filed against arcod). The unique rule stays as the
-  // final arbiter for the race between two creators.
-  const existing = await io.find('Zone', { where: { name }, limit: 1 });
-  if ((existing.items || []).length > 0) return { error: 'Conflict' };
-
   const id = await io.new();
   const zone = {
     id,

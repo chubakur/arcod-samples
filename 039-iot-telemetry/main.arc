@@ -128,7 +128,7 @@ service Telemetry : http {
   uses uuid: ids
 
   effects {
-    allow store.insert, store.fetch, store.update, store.find, store.count, readings.publish, readings.dead, readings.drop, files.put, files.get, uuid.new, Pager.notify
+    allow store.insert, store.fetch, store.update, store.updateWhere, store.find, store.count, readings.publish, readings.dead, readings.drop, files.put, files.get, uuid.new, Pager.notify
   }
 
   contract {
@@ -192,7 +192,7 @@ service Telemetry : http {
     public op ack(id: AlertId) -> Alert {
       route: "POST /v1/alerts/:id/ack"
       status: 200
-      effects: store.fetch, store.update
+      effects: store.fetch, store.updateWhere
       errors: NotFound, Conflict
       post: result.id != null
       on error NotFound: id != null
@@ -202,7 +202,7 @@ service Telemetry : http {
     public op resolve(id: AlertId) -> Alert {
       route: "POST /v1/alerts/:id/resolve"
       status: 200
-      effects: store.fetch, store.update
+      effects: store.fetch, store.updateWhere
       errors: NotFound, Conflict
       post: result.id != null
       on error NotFound: id != null

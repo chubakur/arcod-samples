@@ -6,7 +6,7 @@ export async function ingest(input, io) {
   if (!id || !samples || samples.length === 0) return { error: 'Invalid' };
   if (samples.length > 100) return { error: 'Invalid' };
 
-  const device = await io['fetch']('Device', id);
+  const device = await io.fetch('Device', id);
   if (!device) return { error: 'NotFound' };
 
   const receivedAt = new Date().toISOString();

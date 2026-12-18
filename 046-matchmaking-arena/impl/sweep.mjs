@@ -28,8 +28,11 @@ async function sweepTicket(io, member, now) {
 export async function sweep(input, io) {
   const now = String(input.now || new Date().toISOString());
   const cutoff = new Date(now).getTime();
-  const page = await io.find('ArenaMatch', { where: { status: 'ready' }, limit: 200 });
-  const due = (page.items || []).filter((m) => new Date(m.readyBy).getTime() <= cutoff);
+  const page = await io.find('ArenaMatch', {
+    where: { status: 'ready', readyBy: { lte: now } },
+    limit: 200
+  });
+  const due = page.items || [];
   let requeued = 0;
 
   for (const match of due) {

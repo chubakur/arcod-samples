@@ -81,10 +81,7 @@ async function rbMark(io, streamId, last, count) {
   } catch (error) {
     if (!rbIsConflict(error)) throw error;
   }
-  await io.save('rebuild:seq:' + streamId, {
-    b: { seq: row.seq, events: count, updatedAt: now },
-    h: null,
-  });
+  await io.set('rebuild:seq:' + streamId, { seq: row.seq, events: count, updatedAt: now });
 }
 
 function rbParse(text) {
