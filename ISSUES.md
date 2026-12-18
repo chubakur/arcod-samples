@@ -534,3 +534,13 @@ issue).
 - **051** — `resolveCase` через условный `io.updateWhere` (#58),
   `job sweepTick` (`every: 60s`, #12), пометки о #63/#56/#53/#48/#59;
   smoke ждёт асинхронное открытие кейса после declined/review; `smoke.sh` PASS.
+
+### Пятый батч пересмотра 18.12.2026
+
+- **052** — `job plannerTick` (`every: 600s`, #12) через общий
+  `impl/lib/planner.mjs`; `POST /v1/planner/run` остался ручным;
+  пометки о `transactional op` (#98), файловом ответе (#53),
+  `blobPutBytes` (#48), kv рядом с sql (#63); `smoke.sh` PASS.
+- **054** — мультиязычный `attempt-multilingual/` проходит `arcod check`
+  0 ошибок (#69 закрыт); пометки в README обновлены.
+- **055** — пометки о закрытых #69/#70/#71 в README.

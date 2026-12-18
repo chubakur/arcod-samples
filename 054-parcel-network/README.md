@@ -95,11 +95,6 @@ docker compose -f .arcod/build/docker-compose.yml up -d --wait
   а не уходит в dead-letter (закрывает #59).
 - **Почта снова есть.** `mail` + `mailpit` + `io.mailSend` отправили
   настоящее письмо; это первый пример после возврата провайдера.
-- **Мультиязычность упирается в ложный A106.** Отдельные сервисы на Python
-  (`examples/tasks-sql-py`) и Go (`test/fixtures/go-project1`) собираются, но
-  один модуль с node + python + go не проходит `arcod check`: A106 называет
-  вложенное `impl/Hub/create.mjs` плоским `impl/create.mjs`, хотя тело лежит
-  в папке сервиса. `build --impl` при этом собирает все три контекста.
-  Спека и тела сохранены в [`attempt-multilingual/`](attempt-multilingual/),
-  issue: [#69](https://github.com/chubakur/arcod/issues/69). Поэтому пример
-  сдан как node-система, а мультиязычный вариант — `partial` до фикса.
+- **Мультиязычность (#69) исправлена.** `attempt-multilingual/` (node +
+  python + go) проходит `arcod check` с 0 ошибок: A106 больше не путает
+  вложенные `impl/<service>/<op>` с плоскими телами.

@@ -360,6 +360,13 @@ service Fulfillment : http {
       on error Invalid: now != null
     }
 
+    // Runtime-scheduled planner (#12); POST /v1/planner/run stays manual.
+    job plannerTick() {
+      every: 600s
+      effects: store.find, store.fetch, store.insert, store.updateWhere, events.publish, uuid.new
+      errors: none
+    }
+
     public op replenishments(status: string = "open") -> list<Replenishment> {
       route: "GET /v1/replenishments"
       effects: store.find

@@ -122,20 +122,11 @@ What worked well:
 
 What was missing or rough:
 
-- **`arcod check` cannot pass a mixed-language module (issue #69).** Any body
-  in a module whose services have more than one language is reported as a
-  flat `impl/<op>.mjs` (A106) even when the files sit at
-  `impl/Api/createSample.mjs`, `impl/Analyzer/analyze.go`,
-  `impl/Billing/quote.py`. `build --impl` and `run --impl` accept the same
-  layout and the system below runs; only the gate says no. The check also
-  reports the Go/Python bodies as missing (W050) for the same reason.
-- **A097 reads every `status: 'literal'` in a body as an outcome.** A record
-  field named `status` with a domain value (`registered`) is reported as an
-  undeclared HTTP outcome; the body has to assign the field after the literal
-  to get past the gate. Filed as issue #70.
-- **Python services cannot own a job/consumer.** The emitter refuses a job, so
-  the Python step must be called synchronously; a Python consumer would have
-  been the natural owner of `result` here. Filed as issue #71.
+- **#69 закрыт**: `check` принимает вложенные `impl/<service>/<op>` в
+  мультиязычном модуле; `check` снова 0 ошибок.
+- **#70 закрыт**: `status: 'registered'` в теле записи больше не считается
+  исходом HTTP-операции.
+- **#71 закрыт**: Python-сервис может владеть job-консьюмером (как в 061/100).
 - **Go SQL is a kv facade, not entity CRUD.** A Go service bound to postgres
   gets `io.StoreGet/Set` and raw `PG.Query`, but no `find`/`insert` on
   entities (#117), so the worker cannot read the order row and must take
