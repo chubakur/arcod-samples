@@ -104,22 +104,6 @@ arcod run --down --impl
   (`attempt 1/4 failed ... moved to dead letter`), ошибка не теряется.
 - Часовые пояса нормально живут в impl: `Intl` доступен, `datetime` — это ISO
   UTC, так что вся арифметика зон осталась в коде, а не в схеме.
-
-Чего не хватило:
-
-1. **Почта работает (#33).** `uses mail: mail` + `bind mail -> mailpit`;
-   `deliver`/`remind` шлют письмо гостю ((`mail.send`), а .ics по-прежнему
-   лежит в S3.
-2. **Расписание и отложенные сообщения есть (#12).** `job reminderTick`
-   (`every: 60s`) сам забирает созревшие напоминания; `io.queuePublishLater`
-   доступен, ручной `POST /v1/reminders/dispatch` остался для smoke.
-3. **Возврат значения job** больше не обязателен для ack (#59).
-4. **CAS для `update` есть (#58).** `runDispatch` помечает напоминание
-   `queued` через `io.updateWhere('Reminder', { id, status: 'pending' }, ...)`
-   и публикует только победитель; `io.find` фильтрует `dueAt <= now`.
-5. **Файловый ответ** поддержан (#53): `invite` может отдать `text/calendar`
-   байтами, а не JSON-полем.
-
 ## Ограничения примера
 
 - Один сервис; масштабирование консьюмеров не проверялось.

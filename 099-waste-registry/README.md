@@ -159,19 +159,3 @@ M5 dan/PLN 100 кг → rejected daily_limit, M6 ann/PLS 500 кг → partial
 * `io.count`/`io.aggregate` по `Disposal` и `io.olapSelect` по
   `EcoMetric` в `board` сходятся: 6 манифестов, 1500 кг принято, 700 кг
   отклонено, 22500 центов, 6 метрик.
-
-### На чём построено (возможности Arcod из закрытых issue)
-
-На момент написания примера открытых issue в `arcod` не было: все
-перечисленные возможности уже закрыты и доступны в текущем компиляторе,
-поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
-
-| Возможность | Где в примере | Issue |
-|---|---|---|
-| Python-джоб зовёт внешний HTTP на холодном старте (`io.remote`) | Monitor зовёт LandfillGate | #143 (fixed) |
-| Compose отдаёт URL внешнего сервиса Python-консьюмеру | Monitor получает `LANDFILLGATE_URL` из bind `LandfillGate` | #131 (fixed) |
-| Python-кит с OLAP (`io.olapAppend`) | Monitor пишет `EcoMetric` в ClickHouse | #150 (fixed) |
-| Go-консьюмер читает blob | Inspector читает `sites/<id>.json` и `manifests/<id>.json` | #76 (fixed) |
-| Межъязыковой адрес S3-объекта | Node пишет `sites/`/`manifests/`, Go читает, Python пишет `tickets/`, Node отдаёт CSV | #93 (fixed) |
-
-Новых issue не требовалось: пробелов в текущем `arcod` пример 099 не выявил.

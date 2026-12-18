@@ -137,11 +137,3 @@ image; the smoke ends with `PASS`.
 - Reserved SQL words in DTO fields (`arm`, `day`, `score`) needed no quoting.
 - `io.find` answers a page object; a body that wants a list reads `.items` —
   worth remembering, but consistent across stores.
-
-## README «Чего не хватило» → issue
-
-| Item | Issue |
-|---|---|
-| OLAP: a `bool` in `where` is sent as JSON `true`; ClickHouse refuses `UInt8` parameter `p2`, the read answers 503 (`Code: 457`); the example filters by `grade >= 3` instead | #137 (new) |
-| Python: a one-parameter job receives `{param: value}` while Node receives the bare value; a body ported between runtimes breaks at runtime and `check` is silent | #138 (new) |
-| Mail: `to` is one address, no `cc`/`bcc`, a comma-separated list is 400; a sponsor+DSMB safety notice is two separate letters | #139 (new) |

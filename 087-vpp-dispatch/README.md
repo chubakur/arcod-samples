@@ -178,10 +178,3 @@ Go body and the Python body inside their images; the smoke ends with `PASS`.
 - **Node sees `io.messageId`, Go and Python do not** (#142). The dedupe key is
   therefore a payload field written by Node and trusted by Go — a convention,
   not the broker's identity.
-
-## README «Чего не хватило» → issue
-
-| Item | Issue |
-|---|---|
-| Queue: a topic has no type. A payload field the job does not declare is dropped, a body that then takes a default acks the message, and neither `check` nor the runtime says a word (the window never closed with no log line) | [#140](https://github.com/chubakur/arcod/issues/140) (new) |
-| Kit parity: `io.messageId` exists in a Node job body; Go and Python bodies cannot see the delivery identity, so an idempotent consumer must invent a payload field (this example's `readingId`) | [#142](https://github.com/chubakur/arcod/issues/142) (new; #141 is the duplicate GitHub created on a 504) |

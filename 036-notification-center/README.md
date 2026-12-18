@@ -124,25 +124,6 @@ docker compose -f .arcod/build/docker-compose.yml down -v
   `DayStat`, без OLAP-движка;
 - CSV в S3 — `io.blobPut`/`io.blobGet`, тип `bytes` объявляется на месте
   (`type Csv = bytes(min: 1, max: 512kb)`).
-
-Чего не хватило и что выяснилось:
-
-1. **`olap` (clickhouse) объявлен провайдером, но адаптера нет.** Идея 036
-   предполагала аналитику в OLAP; `uses analytics: olap` теперь честно падает
-   на check (`capability olap has no effects and no adapter`, #26). Аналитика
-   сделана строками в MySQL, а `clickhouse` в compose не поднимается.
-2. **postgres + queue не собирается на чистом состоянии.** Outbox-DDL для
-   postgres содержит запятую перед `)` (`src/migrate.ts`), postgres отвечает
-   `syntax error at or near ")"`, сервис не проходит миграции. Пример на MySQL,
-   потому что postgres-путь заблокирован. [#43](https://github.com/chubakur/arcod/issues/43).
-3. **Поля сообщения должны быть объявлены параметрами job.** `job fanout(campaignId)`
-   получает только `campaignId`; `audience`, положенная в payload, в теле не
-   появляется. Это не баг, но неочевидно: пришлось хранить аудиторию отдельной
-   таблицей — в итоге даже лучше, потому что перезапуск консьюмера её не теряет.
-4. **`io.queueDead` возвращает разобранные сообщения** (`{payload, attempts,
-   lastError}`), но публичного HTTP-снимка dead letter нет — пришлось заводить
-   операцию `dead()` с эффектом `events.dead`.
-
 ## Замечания по эксплуатации
 
 - Отказ транспорта воспроизводится остановкой Mailpit: письмо для новой

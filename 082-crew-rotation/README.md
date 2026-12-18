@@ -130,13 +130,3 @@ published. Повторная публикация → 409, 3 письма block
 - `datetime`-параметр принимает `2026-12-01` и нормализуется; ISO-строки из
   SQL и из S3 пришлось один раз привести к ISO в Node — Go сравнивает даты
   лексикографически, и это стоило бы отдельного типа, но работает.
-
-## Чего не хватило
-
-| Пункт | Issue |
-|---|---|
-| Три SQL-сервиса в одной базе не живут: общий `arcod_migrations` и разные по ширине планы дают `checksum mismatch`; `Scorer` пришлось оставить без `store: sql` | [#110](https://github.com/chubakur/arcod/issues/110) (комментарий с 082) |
-| `check` не видит расходящиеся планы миграций SQL-сервисов — 0 ошибок, падение только в рантайме через healthcheck | [#130](https://github.com/chubakur/arcod/issues/130) (новый) |
-| Go-рекорд-вербы берут имя таблицы `lower(type)` без snake_case: таблица типа `LegalityCheck` — это `legalitycheck` | [#127](https://github.com/chubakur/arcod/issues/127) (комментарий) |
-| Python: `import csv` уже работает, но `io.StringIO` нет — для `csv.writer` нужен свой `_Sink` | [#128](https://github.com/chubakur/arcod/issues/128) (комментарий) |
-| Go-хелперы только в файле операции: `helpers.go` без `func op<Name>` отклоняется сборкой | [#129](https://github.com/chubakur/arcod/issues/129) (комментарий) |

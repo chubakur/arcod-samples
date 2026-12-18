@@ -136,29 +136,3 @@ Mailpit, ClickHouse и мок национального реестра — се
 * Роли Keycloak, `io.actor().email`, `io.mailSend`, `io.aggregate`,
   `io.olapAppend`/`olapSelect`, `io.remote` — работают в заявленных
   сигнатурах.
-
-Чего не хватило (и что обошли):
-
-1. **Go: сигнатура тела операции — теперь три аргумента.**
-   Сгенерированный `main.go` (B305 slice 1) вызывает `opX(io, in, nil)`,
-   то есть тело должно принимать `actor *arcodio.Actor` третьим параметром.
-   `arcod check` с двухаргументным телом даёт 0 ошибок, `build --impl`
-   завершается успешно, а Docker-сборка guard падает с `too many arguments in
-   call to opValidate`. Сигнатуру пришлось исправить вручную. —
-   [#149](https://github.com/chubakur/arcod/issues/149).
-2. **Compose: оверрайд не берётся из корня модуля.** `arcod build --impl`
-   не копирует `compose.override.yml` в `.arcod/build/docker-compose.override.yml`;
-   smoke делает `cp` руками. —
-   [#147](https://github.com/chubakur/arcod/issues/147).
-3. **Почта — один адресат.** Два победителя — два отдельных письма,
-   `mail.to` не принимает список/cc. —
-   [#139](https://github.com/chubakur/arcod/issues/139).
-4. **OLAP append без ключа идемпотентности.** `finalizeAuction` защищён
-   состоянием аукциона и проверкой `License`, но падение между
-   `olapAppend` и `update Auction` на ретрае даст дубль `AuctionMetric`. —
-   [#118](https://github.com/chubakur/arcod/issues/118).
-
-Ограничения примера: клиринг считается один раз на аукцион (повторное закрытие
-— 409); взаимные помехи разрешаются в пользу более дорогой заявки; реестр-мок
-хранит выданные лицензии в памяти; аукцион не проверяет `closesAt` по часам —
-закрывает регулятор операцией.

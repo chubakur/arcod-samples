@@ -151,18 +151,3 @@ CSV оценки, 3 письма Power overage alert, 3 вызова UtilityMete
   повторная доставка `assessment_ready` не создаёт вторую `Assessment`.
 * `io.count`/`io.aggregate` с `where` по `contractId` и `io.olapSelect` в
   `board` сходятся: 3 оценки, 19450 Wh перерасхода, 439 центов, 3 метрики.
-
-### На чём построено (возможности Arcod из закрытых issue)
-
-На момент написания примера открытых issue в `arcod` не было: все
-перечисленные возможности уже закрыты и доступны в текущем компиляторе,
-поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
-
-| Возможность | Где в примере | Issue |
-|---|---|---|
-| Python-джоб зовёт внешний HTTP на холодном старте (`io.remote`) | Settlement зовёт UtilityMeter | #143 (fixed) |
-| Python-кит с OLAP (`io.olapAppend`) | Settlement пишет `PowerMetric` в ClickHouse | #150 (fixed) |
-| Compose отдаёт URL внешнего сервиса Python-консьюмеру | Settlement получает `UTILITY_METER_URL` | #131 (fixed) |
-| Межъязыковой адрес S3-объекта | Node пишет `pdu/…`, Go читает тот же ключ | #93 (fixed) |
-
-Новых issue не требовалось: пробелов в текущем `arcod` пример 097 не выявил.

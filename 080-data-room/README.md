@@ -123,15 +123,3 @@ arcod run --down --impl
   экранированы правильно.
 - Go-кит после #96/#117 умеет `BlobOpen`, рекорд-вербы и `OlapAppend`;
   один Go-сервис пишет строку в ту же таблицу, что Node.
-
-## Чего не хватило
-
-| Пункт | Issue |
-|---|---|
-| `bytes(max:)` работает, только если байтовый параметр — **первый**; с `roomId` первым тело снова режется на 64 КиБ | [#115](https://github.com/chubakur/arcod/issues/115) (переоткрыт) |
-| Go-рекорд-вербы берут имя типа как quoted identifier: `StoreUpdate("Document", …)` → `relation "Document" does not exist`, работает только `"document"` | [#127](https://github.com/chubakur/arcod/issues/127) |
-| `OlapAppend(..., idempotencyKey)` шлёт `insert_deduplication_token`, но таблица — обычный `MergeTree`, и ClickHouse не дедуплицирует: три rescan дали три строки | [#118](https://github.com/chubakur/arcod/issues/118) (переоткрыт) |
-| Python-тело не может импортировать `io`/`StringIO`: `csv.writer` требует объект с `write`, пришлось писать класс-`_Sink` | [#128](https://github.com/chubakur/arcod/issues/128) |
-| Сага и `internal op` доступны только Node-сервису; Go/Python шаг саги не написать (A140) | [#121](https://github.com/chubakur/arcod/issues/121) |
-| Ответ-файл собирается в памяти: стрима на отдачу нет, `blobReadStream` копится в Buffer перед ответом | [#119](https://github.com/chubakur/arcod/issues/119) |
-| Тело запроса несёт файл целиком (base64 +33 %); для больших объектов нужен presigned upload | [#97](https://github.com/chubakur/arcod/issues/97) |

@@ -157,10 +157,3 @@ Gaps this example ran into:
 3. **Nothing else blocked the example.** Optional datetime, conditional
    `updateWhere`, ClickHouse aggregation, the Python CSV sink and the
    cross-runtime queue all behaved as documented.
-
-### README «Чего не хватило» → issue
-
-| Item | Issue |
-|---|---|
-| A kv claim cannot be released: `io.claim` writes the raw key, `io.del` writes `msg:`; a denied driver holds the connector for the whole TTL | #135 (new) |
-| Go docs show `io.QueuePublish(topic, message)` as a statement, but the function returns `(id, error)`; the documented form fails the build | #136 (new) |

@@ -153,15 +153,3 @@ docker compose -f .arcod/build/docker-compose.yml down -v
 * `io.find` без `order` вернул места в произвольном порядке (A2, A1, A3).
   Для карты мест это нормально, но smoke пришлось писать по `label`, а не по
   индексу.
-
-## Чего не хватило
-
-| Пункт | Issue |
-|---|---|
-| Go-сервис не может нести `auth`/`roles`: турникет обязан быть публичным, роль оператора не проверить | [#145](https://github.com/chubakur/arcod/issues/145) (новый) |
-| `arcod impl` генерирует только Node-тела; для Go/Python нет даже заглушек по контракту | [#146](https://github.com/chubakur/arcod/issues/146) (новый) |
-| Python-джоб `io.remote` падает на холодном старте — платёжный вызов оставлен в Node | [#143](https://github.com/chubakur/arcod/issues/143) |
-| `olapAppend` без ключа идемпотентности — вход держится на claim, а не на append | [#118](https://github.com/chubakur/arcod/issues/118) |
-
-Статус: **done**. `check` — 0 ошибок, `smoke.sh` — PASS; три рантайма и семь
-внешних систем работают.

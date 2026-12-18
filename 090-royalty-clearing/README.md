@@ -125,26 +125,3 @@ Mailpit, ClickHouse и мок общества — семь.
   `http://society:9096`, без `host.docker.internal`. Это живая проверка #144.
 * Роли Keycloak, `io.actor().email`, `io.mailSend`, `io.aggregate`,
   `io.olapAppend`/`olapSelect`, `io.remote` — работают в заявленных сигнатурах.
-
-Чего не хватило (и что обошли):
-
-1. **Go: `encoding/csv` нет в allowlist.** Тело может импортировать
-   `encoding/json`, `regexp`, `strconv`, `strings`, но не `encoding/csv`.
-   CSV разбирается `strings.Split` по запятой; кавычки и запятые в полях не
-   поддерживаются. — [#148](https://github.com/chubakur/arcod/issues/148).
-2. **Compose: оверрайд не берётся из корня модуля.** `arcod build` сохраняет
-   `.arcod/build/docker-compose.override.yml`, но файл `compose.override.yml`
-   рядом с `main.arc` сам не копируется: smoke делает `cp` руками. — [#147](https://github.com/chubakur/arcod/issues/147).
-3. **Python-джоб и внешний сервис.** `io.remote` из Python-консьюмера на
-   холодном старте даёт `Errno 101`/`-2` (#143), поэтому отчёт обществу
-   делает Node, а Python остаётся на S3 и очереди. — [#143](https://github.com/chubakur/arcod/issues/143).
-4. **Почта — один адресат.** `mail.to` не принимает список/cc, поэтому три
-   выписки — три отдельных письма. — [#139](https://github.com/chubakur/arcod/issues/139).
-5. **Go-тела по-прежнему руками.** `arcod impl` помечает go-операции
-   `skipped: go body is hand-written` и не пишет для них файл (#146); сигнатуру
-   `func opValidate(io *arcodio.IO, in map[string]any)` приходится помнить.
-   — [#146](https://github.com/chubakur/arcod/issues/146).
-
-Ограничения примера: один сеттлмент на период (повторный батч того же периода
-сливается в те же выписки, но `PeriodRun` уже отчитан — для демо периоды
-разные); мок общества хранит отчёты в памяти; CSV без кавычек.

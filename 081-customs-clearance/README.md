@@ -128,11 +128,3 @@ inspection без вызова шлюза), отказ шлюза (причин�
   исключение. Это документировано, но легко пропустить: без явной проверки
   `reply.status >= 500` job молча трактует 503 как бизнес-отказ и не
   ретраится. В примере проверка есть.
-
-## Чего не хватило
-
-| Пункт | Issue |
-|---|---|
-| Go-хелпер в отдельном файле отклоняется: `helpers.go` без `func op<Name>` не собирается, общие функции приходится вставлять в файл операции | [#129](https://github.com/chubakur/arcod/issues/129) |
-| Go-рекорд-вербы берут имя таблицы из типа в нижнем регистре без snake_case: `DeclarationLine` → `declarationline`; `"DeclarationLine"` — quoted identifier и ошибка | [#127](https://github.com/chubakur/arcod/issues/127) |
-| Python-тело не может импортировать `io` (и `io.StringIO`): для `csv.writer` приходится писать свой `_Sink` с `write` | [#128](https://github.com/chubakur/arcod/issues/128) |

@@ -102,28 +102,6 @@ docker compose -f .arcod/build/docker-compose.yml down -v.
 - Python-тело: io.blobGet, io.blobPut и io.counter работают; io.sql и io.kv
   в одном сервисе проходят check (A115 больше нет), но runtime блокирует
   #110.
-
-Чего не хватило (issue):
-
-- #109 (regressed): io.olapAppendMany есть в сгенерированном рантайме,
-  check/build его принимают, но makeIo не выставляет метод — job падает
-  "io.olapAppendMany is not a function" и уходит в dead letter. Обход в
-  примере — io.olapAppend в цикле.
-- #110 (regressed): Python sql-сервис встраивает в MIGRATIONS **все** типы
-  модуля как таблицы (AccountAck, Analytics, Echo, JobAck, Quote, Receipt,
-  Stats, TransferAck, TransferEvent, OpenInput). Второй SQL-сервис на общей
-  базе падает на arcod_migrations: "migration 0003 (accountack) was edited
-  after it was applied: checksum mismatch". Обход — Python не объявляет sql,
-  а получает снимок проводок из S3; поэтому "два SQL-рантайма" в примере не
-  проверены.
-- #113: Python-тело не может импортировать csv (allowlist: base64,
-  datetime, hashlib, hmac, json, math, re). CSV собран вручную.
-- #114: websocket ?token= проверяется для 401, но актор не кладётся в
-  запрос: canJoin видит io.actor() === null и отвечает 403 даже владельцу.
-  Поэтому smoke использует серверный клиент с Authorization.
-- Мелочь: тег docker-образа не меняется вместе с планом миграций, поэтому
-  smoke делает docker compose build перед up (ср. закрытый #25).
-
 ## Проверки
 
 smoke.sh проверяет: check (0 ошибок, нет W048), оба health, 401 на пустой

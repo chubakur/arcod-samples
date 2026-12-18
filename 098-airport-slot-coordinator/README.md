@@ -165,19 +165,3 @@ CSV расписания из 4 выданных заявок (waitlisted не �
 * `io.count`/`io.aggregate` по `Allocation` и `io.olapSelect` по
   `SlotMetric` в `board` сходятся: 6 заявок, 7 выданных слотов, 840
   центов, 6 метрик.
-
-### На чём построено (возможности Arcod из закрытых issue)
-
-На момент написания примера открытых issue в `arcod` не было: все
-перечисленные возможности уже закрыты и доступны в текущем компиляторе,
-поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
-
-| Возможность | Где в примере | Issue |
-|---|---|---|
-| Python-джоб зовёт внешний HTTP на холодном старте (`io.remote`) | Clearing зовёт SlotATC | #143 (fixed) |
-| Compose отдаёт URL внешнего сервиса Python-консьюмеру | Clearing получает `SLOT_ATC_URL` из bind `SlotATC` | #131 (fixed) |
-| Python-кит с OLAP (`io.olapAppend`) | Clearing пишет `SlotMetric` в ClickHouse | #150 (fixed) |
-| Go-консьюмер читает blob | Capacity читает `seasons/<id>.json` и `requests/<id>.json` | #76 (fixed) |
-| Межъязыковой адрес S3-объекта | Node пишет `seasons/`/`requests/`, Go читает, Python читает `checked/` | #93 (fixed) |
-
-Новых issue не требовалось: пробелов в текущем `arcod` пример 098 не выявил.

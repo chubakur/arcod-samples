@@ -141,13 +141,3 @@ Mailpit, ClickHouse и мок ассистента/платежей — семь
   allowlist проверен отдельно. Python импортирует `csv`, `json`, `datetime`.
 * `arcod check` — 0 ошибок, `arcod build --impl` — успешно, `smoke.sh` — PASS
   на чистом компиляторе `origin/main` (`7b98fa7`).
-
-## Чего не хватило
-
-* `bytes`-параметр приходит в JSON как base64-текст; тело само декодирует
-  его через `Buffer.from(..., 'base64')`, а объявленный `max` считается по
-  длине base64-строки. Пришлось держать декодирование и проверку размера в
-  `uploadEvidence` — [#134](https://github.com/chubakur/arcod/issues/134).
-* У `io.olapAppend` нет ключа идемпотентности: `finalizeClaim` защищён
-  состоянием Claim, но повтор после append и до update даст дубль
-  `LossMetric` в ClickHouse — [#118](https://github.com/chubakur/arcod/issues/118).

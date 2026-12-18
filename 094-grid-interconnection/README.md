@@ -150,13 +150,3 @@ Mailpit, ClickHouse и ISO-мок — семь. `arcod check` — 0 ошибок
   и распределение остатков центов работает без внешних библиотек.
 * `compose.override.yml` подхватывается сборкой; ISO-мок доступен как
   `http://services:9097` из `io.remote`.
-
-## Чего не хватило
-
-* **Python-кит не несёт OLAP.** `ClusterStudy` — естественный писатель
-  метрики `GridMetric` в ClickHouse, но `uses analytics: olap` у сервиса на
-  `language: python` даёт `A115: the Python kit does not carry uses analytics:
-  olap yet`, а в сгенерированном `arcodio.py` нет `io.olapAppend`. Пришлось
-  отдавать метрику в Node-job `finalizeStudy` через `study_done` — лишний
-  hop и лишний Node-писатель. Заведено:
-  [#150](https://github.com/chubakur/arcod/issues/150).

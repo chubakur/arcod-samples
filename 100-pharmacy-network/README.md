@@ -189,19 +189,3 @@ Manufacturer stats rmaCalls 2, credit 120; счётчики CEN
   `io.olapSelect` по `DispenseMetric`/`ReturnMetric` в `board` сходятся:
   3 выдачи, 2 возврата, 5850 copay, 3525 covered, 225 rebate, 120 credit,
   3 + 2 метрики.
-
-### На чём построено (возможности Arcod из закрытых issue)
-
-На момент написания примера открытых issue в `arcod` не было: все
-перечисленные возможности уже давно закрыты и доступны в текущем компиляторе,
-поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
-
-| Возможность | Где в примере | Issue |
-|---|---|---|
-| Python-кит с OLAP (A115, `io.olapAppend`) | Dispenser и Returner пишут `DispenseMetric`/`ReturnMetric` в ClickHouse | #150 (fixed) |
-| Python-джоб зовёт внешний HTTP на холодном старте (`io.remote`) | Dispenser зовёт `Manufacturer.verifyBatch`, Returner — `requestRma` | #143 (fixed) |
-| Compose отдаёт URL внешнего сервиса Python-консьюмеру | оба Python-сервиса получают `MANUFACTURER_URL` из bind `Manufacturer` | #131 (fixed) |
-| Go-консьюмер читает blob | Labeler читает `prescriptions/<id>.json` и `stock/<branch>/<sku>.json` | #76 (fixed) |
-| Межъязыковой адрес S3-объекта | Node пишет `prescriptions/`/`stock/`/`returns/`, Go читает и пишет `checked/`, Python пишет `prepared/`/`labels/` и акты, Node отдаёт CSV | #93 (fixed) |
-
-Новых issue не требовалось: пробелов в текущем `arcod` пример 100 не выявил.

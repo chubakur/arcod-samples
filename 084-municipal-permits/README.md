@@ -147,11 +147,3 @@ Gaps this example ran into:
    (a string, not an object) is the documented shape and its 400 names the
    field; `io.count` and `io.find` agree on `where`; a public op takes query
    parameters from the request without extra wiring.
-
-### README «Чего не хватило» → issue
-
-| Item | Issue |
-|---|---|
-| A141: a second SQL service with a different plan fails `check` and blocks `build`; a previously working module (082) breaks, no read-only/merge mode | #133 (new) |
-| `bytes` request parameters are base64 text: `max` counts the encoded length, so a 2 MiB binary is refused and every upload costs +33 % | #134 (new) |
-| Go helper-only body file must omit `package`; A138 says a valid Go file is "not valid Go" | #129 (comment, recheck) |

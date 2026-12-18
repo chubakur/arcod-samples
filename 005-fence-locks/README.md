@@ -143,19 +143,6 @@ arcod run --down --impl
   опечатку в параметре до генерации. ~arcod test~ прогоняет примеры против
   настоящего хранилища и поймал ошибку в правиле replay (равный fence с
   другим значением), которую smoke бы пропустил.
-
-## Чего не хватило
-
-- **Составной unique** — ~unique Fence.(name, fence)~ вместо поля ~slot~.
-  ([#13](https://github.com/chubakur/arcod/issues/13))
-- **Тело ошибки** — вернуть текущий fence и ~expiresAt~ в 409, чтобы клиент
-  знал, сколько ждать и какой номер бить. ([#14](https://github.com/chubakur/arcod/issues/14))
-- **Атомарный примитив в теле** — ~store.claim(key)~ / ~insertIfAbsent~ вместо
-  уникального поля-обманки. ([#10](https://github.com/chubakur/arcod/issues/10))
-- **Отложенный запуск** для sweeper'а аренд. ([#12](https://github.com/chubakur/arcod/issues/12))
-- **Общий модуль тел** — сейчас любая общая функция обязана быть продублирована
-  с уникальным именем. ([#11](https://github.com/chubakur/arcod/issues/11))
-
 ## Ограничения примера
 
 - Guard-ресурс читает и пишет двумя шагами: это демонстрация правила, а не

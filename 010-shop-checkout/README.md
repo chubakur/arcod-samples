@@ -70,21 +70,6 @@ docker compose -f .arcod/build/docker-compose.yml up -d
   из operation; ответ `io.remote` читается как документированный `{ status, body }`.
 - `rules { unique Product.sku }` и outbox + `queue.publish` + `job` остались как
   были: повторный `insert` — `409 Conflict`, упаковка пишет счёт в S3.
-
-Чего не хватило:
-
-- `io.find` со `sql` не работает: сгенерированный `entityFind` объявляет
-  `const q = query` и затеняет хелпер `q(name)` — `TypeError: q is not a
-  function`. Поэтому листинг каталога (`GET /v1/products`) из API убран;
-  дубликат `sku` ловится по `ArcodError('Conflict')` от `insert` (issue #22).
-- Нет условного обновления (compare-and-set): остаток списывается
-  read-modify-write, два параллельных заказа могут уйти в минус (issue #10).
-- `arcod build --impl` перегенерирует файлы, но не пересобирает docker-образ;
-  `docker compose up` молча поднимает старый код, пока не сделаешь
-  `docker compose build` (issue #25).
-- Листинг с курсором/сортировкой без `find` нечем выразить; после починки #22
-  `GET /v1/products` возвращается одной строкой в impl и спеке.
-
 ## Проверки
 
 `./smoke.sh` проверяет: health, создание товара, уникальность sku (409),

@@ -115,20 +115,6 @@ fetch('http://idp:8080/realms/arcod/protocol/openid-connect/token', {
 - `io.blobPut`/`blobGet` для текста и NDJSON — без сюрпризов.
 - `auth op` с tenant-ролями в SQL оказался удобнее realm-ролей: роль в одном
   workspace не протекает в другой.
-
-Чего не хватило:
-
-- **#64 закрыт**: `auth op` без `error Unauthorized` теперь отвечает 401, а не
-  500; объявления остались для явности контракта.
-- **#48 закрыт**: `io.blobPutBytes`/`blobGetBytes` есть для бинарных вложений;
-  текстовые вложения по-прежнему пишутся строкой.
-- **#12 закрыт**: `job slaTick` (`every: 60s`) сам прогоняет SLA-sweep через
-  общий `impl/lib/sweep.mjs`; `POST /v1/sweep` остался ручным.
-- **#60 закрыт**: `mail` и внешний `endpoint` доступны из op/job.
-- **#63 закрыт**: `kv(ttl:)` можно биндить рядом с `uses store: sql`.
-- **#58 закрыт**: `io.updateWhere` даёт условную запись вместо «последний
-  выиграл».
-
 ## Проверки smoke.sh
 
 Аноним → 401; создание tenant, дубль slug → 409; неверный invite → 403;
