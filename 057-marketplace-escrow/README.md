@@ -164,3 +164,9 @@ Known limits of the example: the payment mock is a host process, not a real
 processor; `mail` is at-most-once per call, so a crash between send and the
 `mailedAt` write can duplicate a letter (the ledger cannot duplicate); refunds
 reverse the seller payout but do not re-charge the buyer.
+
+## Обновление 18.12.2026
+
+Закрыты и проверены: #69 (A106/W050 на смешанном модуле), #70 (A097 на
+литералах домена), #71 (Python-job), #75 (пустой `migrations-service-*` больше
+не пишется).

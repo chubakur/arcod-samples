@@ -168,3 +168,9 @@ What was missing (filed as issues):
 Known limits of the example: the "video" is a text payload in JSON (no multipart
 upload yet), the transcoder mock only derives a duration and checksum from the
 byte count, and the platform has no payments or per-lesson access control.
+
+## Обновление 18.12.2026
+
+Закрыты и проверены: #69/#70/#71/#75/#76/#77/#78 — смешанный модуль проходит
+`check` без ложных W050/A097/A003, Python владеет джобом, Go-джоб читает blob,
+одноимённые операции в разных сервисах больше не путаются.

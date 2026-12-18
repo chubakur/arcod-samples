@@ -158,3 +158,9 @@ What was missing or needed a workaround:
   [#39](https://github.com/chubakur/arcod/issues/39).
 - `arcod check` reports 17 warnings: W012 for every operation without examples
   and the two W050 above; there are no errors.
+
+## Обновление 18.12.2026
+
+Закрыты и проверены: #69/#71/#75/#76 — Go-джобы читают S3/blob, Python-сервис
+может владеть job-консьюмером, пустой SQL-чейнджлог не генерируется, а общие
+хелперы живут в `impl/lib/*.mjs`.

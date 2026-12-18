@@ -143,3 +143,10 @@ What was missing or sharp:
   an HTTP outcome name. Statuses are assigned after the literal.
 - **#56 (fixed, used).** The second POST of a create really answers 200 with
   `status: created 201, existed 200`; no workaround needed.
+
+## Обновление 18.12.2026
+
+Закрыты и проверены в текущем Arcod: #69 (W050 на Go-телах больше не шумит),
+#70 (A097 на доменных `status`), #71 (Python-job), #72 (datetime в OLAP `where`
+уходит корректно), #73 (`run` применяет `clickhouse/schema.sql`), #74/#39
+(коллизии top-level имён и общий `impl/lib/*.mjs`).
