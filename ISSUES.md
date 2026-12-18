@@ -406,3 +406,45 @@ issue).
 | Go-консьюмер не читал blob — Inspector читает `sites/<id>.json` и `manifests/<id>.json` | #76 (fixed, проверено здесь) |
 | Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `sites/`/`manifests/`, Go читает, Python пишет `tickets/`, Node отдаёт CSV | #93 (fixed, проверено здесь) |
 
+
+
+## Прогон 18.12.2026 — 100-pharmacy-network
+
+Проверка на компиляторе `381bb72` (`origin/main`; глобальный `arcod` —
+symlink на этот checkout, сборка через `node bin/arcod.mjs`; чистый worktree
+не поднимался, потому что новых закрытых issue нет). Перепроверка закрытых:
+после проверки перед 099 последний закрытый — #133 (16.12 19:08 UTC, проверен
+в прогоне 098); новых закрытых после этой даты нет, открытых issue тоже нет.
+Чистый worktree не поднимался, переоткрывать нечего.
+
+100-pharmacy-network — **PASS**: 3 языка (Node Api, Go Labeler, Python
+Dispenser + Returner), 7 внешних систем (postgres, redis cache+queue, s3,
+keycloak, mailpit, clickhouse, мок Manufacturer), 5 консьюмеров
+(`prescription_entered` → Go, `prescription_checked` → Python Dispenser,
+`prescription_prepared` → Node job, `return_requested` → Python Returner,
+`return_decided` → Node job). Сценарий: 2 филиала (CEN, NOR), 4 препарата
+(MED-001 covered 1200, MED-002 not covered 900, MED-003 counterfeit 1500,
+MED-004 broken label 500), 6 партий (валидная, FAKE-партия, просроченная,
+битый GTIN check digit); 7 рецептов: P1 covered 2×1200 (rebate 50, covered
+1410, copay 940), P2 NOR 3×1200 (75/2115/1410), P3 not covered 4×900
+(100/0/3500), P4 out_of_stock, P5 expired, P6 counterfeit, P7 invalid_gtin;
+3 выдачи, 4 отказа; возвраты: R1 sealed_damage → RMA-0001, credit 120,
+restock +2, P1 returned; R2 opened → rejected, P2 остаётся dispensed; повтор
+возврата 409; этикетка и акт CSV, 9 писем; Manufacturer stats verifyCalls 4 /
+rebate 225 / rmaCalls 2 / credit 120; борд
+2/4/7/2/1/4/3/2/1/5850/3525/225/120/3/2. `check` 0 ошибок (17 W012),
+`smoke.sh` PASS.
+
+Новых issue нет: README «Чего не хватило» покрыт закрытыми существующими
+#150, #143, #131, #76, #93; все подтверждены примером 100 (комментарии в
+issue).
+
+### README «Чего не хватило» → issue
+
+| Пункт README | Issue |
+|---|---|
+| Python-кит не нёс OLAP (A115, `io.olapAppend`) — Dispenser и Returner пишут `DispenseMetric`/`ReturnMetric` в ClickHouse | #150 (fixed, перепроверен на `fdd75e5`) |
+| Python-джоб не мог звать внешний HTTP на холодном старте (Errno 101/-2) — Dispenser зовёт `Manufacturer.verifyBatch`, Returner — `requestRma` | #143 (fixed, перепроверен на `fdd75e5`) |
+| Compose не отдавал URL внешнего сервиса Python-консьюмеру — оба Python-сервиса получают `MANUFACTURER_URL` из bind `Manufacturer` | #131 (fixed, проверено здесь) |
+| Go-консьюмер не читал blob — Labeler читает `prescriptions/<id>.json` и `stock/<branch>/<sku>.json` | #76 (fixed, проверено здесь) |
+| Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `prescriptions/`/`stock/`/`returns/`, Go читает и пишет `checked/`, Python пишет `prepared/`/`labels/` и акты, Node отдаёт CSV | #93 (fixed, проверено здесь) |
