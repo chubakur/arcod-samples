@@ -152,14 +152,17 @@ CSV оценки, 3 письма Power overage alert, 3 вызова UtilityMete
 * `io.count`/`io.aggregate` с `where` по `contractId` и `io.olapSelect` в
   `board` сходятся: 3 оценки, 19450 Wh перерасхода, 439 центов, 3 метрики.
 
-### Чего не хватило
+### На чём построено (возможности Arcod из закрытых issue)
 
-| Пункт | Статус | Issue |
+На момент написания примера открытых issue в `arcod` не было: все
+перечисленные возможности уже закрыты и доступны в текущем компиляторе,
+поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
+
+| Возможность | Где в примере | Issue |
 |---|---|---|
-| Python-джоб не мог звать внешний HTTP на холодном старте (Errno 101/-2) — Settlement зовёт UtilityMeter через `io.remote` | fixed, перепроверено на чистом `fdd75e5` (16.12.2026) и подтверждено 097 | #143 |
-| Python-кит не нёс OLAP (A115, `io.olapAppend`) — Settlement пишет PowerMetric в ClickHouse | fixed, проверено здесь | #150 |
-| Compose не отдавал URL внешнего сервиса Python-консьюмеру — Settlement получает `UTILITY_METER_URL` | fixed, проверено здесь | #131 |
-| Межъязыковой адрес S3-объекта (Node `objects/` vs Go) — Node пишет `pdu/…`, Go читает тот же ключ | fixed, проверено здесь | #93 |
+| Python-джоб зовёт внешний HTTP на холодном старте (`io.remote`) | Settlement зовёт UtilityMeter | #143 (fixed) |
+| Python-кит с OLAP (`io.olapAppend`) | Settlement пишет `PowerMetric` в ClickHouse | #150 (fixed) |
+| Compose отдаёт URL внешнего сервиса Python-консьюмеру | Settlement получает `UTILITY_METER_URL` | #131 (fixed) |
+| Межъязыковой адрес S3-объекта | Node пишет `pdu/…`, Go читает тот же ключ | #93 (fixed) |
 
-Новых issue в этом прогоне нет: все пункты закрыты существующими issue и
-перепроверены на примере 097.
+Новых issue не требовалось: пробелов в текущем `arcod` пример 097 не выявил.

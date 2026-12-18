@@ -166,15 +166,18 @@ CSV расписания из 4 выданных заявок (waitlisted не �
   `SlotMetric` в `board` сходятся: 6 заявок, 7 выданных слотов, 840
   центов, 6 метрик.
 
-### Чего не хватило
+### На чём построено (возможности Arcod из закрытых issue)
 
-| Пункт | Статус | Issue |
+На момент написания примера открытых issue в `arcod` не было: все
+перечисленные возможности уже закрыты и доступны в текущем компиляторе,
+поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
+
+| Возможность | Где в примере | Issue |
 |---|---|---|
-| Python-джоб не мог звать внешний HTTP на холодном старте (Errno 101/-2) — Clearing зовёт SlotATC через `io.remote` | fixed, перепроверено на чистом `b7f7b58` (17.12.2026) и подтверждено 098 | #143 |
-| Compose не отдавал URL внешнего сервиса Python-консьюмеру — Clearing получает `SLOT_ATC_URL` из bind `SlotATC` | fixed, проверено здесь | #131 |
-| Python-кит не нёс OLAP (A115, `io.olapAppend`) — Clearing пишет `SlotMetric` в ClickHouse | fixed, проверено здесь | #150 |
-| Go-консьюмер не читал blob — Capacity читает `seasons/<id>.json` и `requests/<id>.json` | fixed, проверено здесь | #76 |
-| Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `seasons/`/`requests/`, Go читает, Python читает `checked/` | fixed, проверено здесь | #93 |
+| Python-джоб зовёт внешний HTTP на холодном старте (`io.remote`) | Clearing зовёт SlotATC | #143 (fixed) |
+| Compose отдаёт URL внешнего сервиса Python-консьюмеру | Clearing получает `SLOT_ATC_URL` из bind `SlotATC` | #131 (fixed) |
+| Python-кит с OLAP (`io.olapAppend`) | Clearing пишет `SlotMetric` в ClickHouse | #150 (fixed) |
+| Go-консьюмер читает blob | Capacity читает `seasons/<id>.json` и `requests/<id>.json` | #76 (fixed) |
+| Межъязыковой адрес S3-объекта | Node пишет `seasons/`/`requests/`, Go читает, Python читает `checked/` | #93 (fixed) |
 
-Новых issue в этом прогоне нет: все пункты закрыты существующими issue и
-подтверждены примером 098.
+Новых issue не требовалось: пробелов в текущем `arcod` пример 098 не выявил.

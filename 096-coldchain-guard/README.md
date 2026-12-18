@@ -119,14 +119,17 @@ critical, повтор решения 409, 3 письма Disposition, борд 
 * `io.aggregate`/`io.count` в SQL и `io.olapSelect` в `board` сходятся:
   3 экскурсии, 90 потерянных единиц, 3 метрики.
 
-### Чего не хватило
+### На чём построено (возможности Arcod из закрытых issue)
 
-| Пункт | Статус | Issue |
+На момент написания примера открытых issue в `arcod` не было: все
+перечисленные возможности уже закрыты и доступны в текущем компиляторе,
+поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
+
+| Возможность | Где в примере | Issue |
 |---|---|---|
-| Python-кит не нёс OLAP (A115, `io.olapAppend`/OLAP-адаптер) — использован `ColdMetric` из Python | fixed, проверено на чистом компиляторе `fdd75e5` (16.12.2026): live append/select, сумма 30; в 096 — 3 метрики | #150 |
-| Python-джоб не мог читать S3-объект (blob-кит) — Assessor читает `checked/<batchId>.json` из S3 | fixed, проверено здесь (Python blobGet) | #88 |
-| Go-консьюмер не читал blob — Ingest читает `readings/<batchId>.ndjson` из S3 | fixed, проверено здесь | #76 |
-| Межъязыковой адрес S3-объекта (Node `objects/` vs Go) — Node пишет `readings/...`, Go читает тот же ключ | fixed, проверено здесь | #93 |
+| Python-кит с OLAP (`io.olapAppend`/OLAP-адаптер) | `ColdMetric` пишется из Python, 3 метрики | #150 (fixed) |
+| Python-джоб читает S3-объект (blob-кит) | Assessor читает `checked/<batchId>.json` из S3 | #88 (fixed) |
+| Go-консьюмер читает blob | Ingest читает `readings/<batchId>.ndjson` из S3 | #76 (fixed) |
+| Межъязыковой адрес S3-объекта | Node пишет `readings/...`, Go читает тот же ключ | #93 (fixed) |
 
-Новых issue в этом прогоне нет: все пункты закрыты существующими issue и
-перепроверены на примере 096.
+Новых issue не требовалось: пробелов в текущем `arcod` пример 096 не выявил.

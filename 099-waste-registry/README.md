@@ -160,15 +160,18 @@ M5 dan/PLN 100 кг → rejected daily_limit, M6 ann/PLS 500 кг → partial
   `EcoMetric` в `board` сходятся: 6 манифестов, 1500 кг принято, 700 кг
   отклонено, 22500 центов, 6 метрик.
 
-### Чего не хватило
+### На чём построено (возможности Arcod из закрытых issue)
 
-| Пункт | Статус | Issue |
+На момент написания примера открытых issue в `arcod` не было: все
+перечисленные возможности уже закрыты и доступны в текущем компиляторе,
+поэтому раздел фиксирует, какие именно закрытые issue использует сценарий.
+
+| Возможность | Где в примере | Issue |
 |---|---|---|
-| Python-джоб не мог звать внешний HTTP на холодном старте (Errno 101/-2) — Monitor зовёт LandfillGate через `io.remote` | fixed, перепроверено на чистом `b7f7b58` (17.12.2026) и подтверждено 099 | #143 |
-| Compose не отдавал URL внешнего сервиса Python-консьюмеру — Monitor получает `LANDFILLGATE_URL` из bind `LandfillGate` | fixed, проверено здесь | #131 |
-| Python-кит не нёс OLAP (A115, `io.olapAppend`) — Monitor пишет `EcoMetric` в ClickHouse | fixed, проверено здесь | #150 |
-| Go-консьюмер не читал blob — Inspector читает `sites/<id>.json` и `manifests/<id>.json` | fixed, проверено здесь | #76 |
-| Межъязыковой адрес S3-объекта (Node `objects/` vs Go/Python) — Node пишет `sites/`/`manifests/`, Go читает, Python пишет `tickets/`, Node отдаёт CSV | fixed, проверено здесь | #93 |
+| Python-джоб зовёт внешний HTTP на холодном старте (`io.remote`) | Monitor зовёт LandfillGate | #143 (fixed) |
+| Compose отдаёт URL внешнего сервиса Python-консьюмеру | Monitor получает `LANDFILLGATE_URL` из bind `LandfillGate` | #131 (fixed) |
+| Python-кит с OLAP (`io.olapAppend`) | Monitor пишет `EcoMetric` в ClickHouse | #150 (fixed) |
+| Go-консьюмер читает blob | Inspector читает `sites/<id>.json` и `manifests/<id>.json` | #76 (fixed) |
+| Межъязыковой адрес S3-объекта | Node пишет `sites/`/`manifests/`, Go читает, Python пишет `tickets/`, Node отдаёт CSV | #93 (fixed) |
 
-Новых issue в этом прогоне нет: все пункты закрыты существующими issue и
-подтверждены примером 099.
+Новых issue не требовалось: пробелов в текущем `arcod` пример 099 не выявил.
