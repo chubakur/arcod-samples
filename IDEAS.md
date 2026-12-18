@@ -110,6 +110,10 @@
 | 089 | Сеть аптек: рецепты, резервы, маркировка, возвраты, мок производителя | sql, kv, queue, blob, mail, identity, endpoint | done — [100-pharmacy-network](100-pharmacy-network/) (3 рантайма node+go+python, 7 систем: postgres, redis cache+queue, s3, keycloak, mailpit, clickhouse, мок Manufacturer; 5 консьюмеров: Go Labeler — GTIN/срок/остаток/KV.Claim, Python Dispenser — verifyBatch/покрытие/копей/CSV/OLAP, Python Returner — RMA/акт/OLAP, Node job'ы финализируют выдачу и возврат; 7 рецептов, 2 возврата; `check` 0 ошибок (17 W012), smoke PASS) |
 | 090 | Реестр отходов: лицензии перевозчиков, веса, талоны полигона, экомониторинг | sql, kv, queue, blob, mail, identity, olap, endpoint | done — [099-waste-registry](099-waste-registry/) (3 рантайма node+go+python, 7 систем: postgres, redis cache+queue, s3, keycloak, mailpit, clickhouse, мок LandfillGate; Go Inspector — классы + суточная квота веса через KV.GetRaw/IncrTTL, Python Monitor — io.remote в LandfillGate, tariff+levy, CSV и EcoMetric; check 0 ошибок (14 W012), smoke PASS) |
 
+| 091 | Музейные выставки: заявки на выдачу экспонатов, климат короба, внешний страховщик, полисы | sql, kv, queue, blob, mail, identity, olap, endpoint | done — [102-museum-loans](102-museum-loans/) (3 рантайма node+go+python, 7 систем: mysql, redis cache+queue, s3, keycloak, mailpit, clickhouse, мок Insurer; Go Conservator проверяет доступность, лимиты хрупких и климат короба; Python Actuary считает премию, пишет CSV-полис и LoanMetric; check 0 ошибок, smoke PASS) |
+| 092 | Железнодорожная отправка: заявки на вагоны, лимиты пути, внешний перевозчик, счета | sql, kv, queue, blob, mail, identity, olap, endpoint | todo |
+| 093 | Лесная сертификация: партии древесины, проверка происхождения, лабораторная экспертиза, отчёт | sql, kv, queue, blob, mail, identity, olap, endpoint | todo |
+
 ## Покрытие capability (по `use capability` в 54 проектах)
 
 | capability | примеров | где |

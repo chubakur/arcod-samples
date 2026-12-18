@@ -606,3 +606,27 @@ io.remote, тариф, CSV, io.olapAppend), Node job finalizeOrder (fence, Invoi
 | Пункт README «Чего не хватило» | Issue |
 |---|---|
 | MySQL: `index` на строковом поле рендерится как `KEY` по `TEXT` — миграция падает с 1170 | [#151](https://github.com/chubakur/arcod/issues/151) |
+
+## Прогон 18.12.2026 — 102-museum-loans
+
+Перепроверка закрытых: `gh issue list --state all` — после проверки перед 101
+(последний закрытый #133, 16.12 19:08 UTC) новых закрытых issue нет. Чистый
+worktree не поднимался. Открытых issue 8 (#151–#158): #152 (брокеры) и #158
+(паритет Go/Python) — стратегические, пример их не блокируют.
+
+Идея 091 (museum loans) добавлена в IDEAS, поскольку todo-строк не осталось
+(добавлены 091–093). Система — выдача музейных экспонатов на выставки: MySQL +
+Redis (KV и очередь) + S3 + Keycloak + Mailpit + ClickHouse + мок Insurer;
+Node Api (дверь, SQL, снапшоты, письма), Go Conservator (потребитель:
+доступность, лимиты хрупких, климат короба, KV.Claim), Python Actuary
+(потребитель: io.remote, премия/налог, CSV-полис, io.olapAppend), Node job
+finalizeLoan (fence, InsurancePolicy, счётчики, письмо). `check` 0 ошибок
+(11 W012), `smoke.sh` PASS: 3 экспоната, 4 заявки (2 insured: 242400 и
+88680 центов; 2 rejected: fragile_too_long, climate_out_of_range), 2 полиса,
+331080 центов, 4 LoanMetric, 2 вызова Insurer. Новых пробелов Arcod нет.
+
+### Контроль фидбека (102)
+
+| Пункт README «Чего не хватило» | Issue |
+|---|---|
+| Раздел не заводился: пробелов, мешавших сборке и прогону, не выявлено | — |
